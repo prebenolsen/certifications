@@ -127,7 +127,7 @@ export const whatIsDatabricksAnalystLesson: Lesson = {
         },
         {
           id: 'b',
-          text: 'A proprietary database engine that stores your tables in a closed format inside Databricks’ own data centres.',
+          text: 'A proprietary database engine that stores your tables in a closed format inside Databricks’ own data centers.',
         },
         {
           id: 'c',

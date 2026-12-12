@@ -144,7 +144,7 @@ export const aibiDashboardsLesson: Lesson = {
         d: 'Splitting one report across many dashboards makes it unnavigable and impossible to keep aligned.',
       },
       explanation:
-        'Datasets are defined once and reused; **pages** organise the audience; a **global filter** drives everything at once. That is the structure the dashboard product is built around.',
+        'Datasets are defined once and reused; **pages** organize the audience; a **global filter** drives everything at once. That is the structure the dashboard product is built around.',
       examObjective:
         'Build dashboards using AI/BI Dashboards, including multi-tabs/page layouts, multiple data sources/datasets, and widgets (visualizations, text, images).',
     },

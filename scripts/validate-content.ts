@@ -23,8 +23,12 @@ const warnings: string[] = []
 const error = (where: string, msg: string) => errors.push(`${where}: ${msg}`)
 const warn = (where: string, msg: string) => warnings.push(`${where}: ${msg}`)
 
-/** "No walls of text": flag any single text field longer than this. */
-const MAX_TEXT_LENGTH = 700
+/**
+ * "No walls of text": flag any single text field longer than this. Raised from
+ * 700 in v1.x after learner feedback that lessons cut explanations short — a
+ * card may carry one *complete* idea (about 150 words), never two.
+ */
+const MAX_TEXT_LENGTH = 900
 
 function checkDuplicates(where: string, kind: string, ids: string[]) {
   const seen = new Set<string>()

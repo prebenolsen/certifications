@@ -20,7 +20,7 @@ export const unityCatalogIntroLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'Three teams, three tables called customers',
-      body: 'Sales, support and marketing each built a `customers` table. Two of them exclude cancelled accounts; nobody remembers which two.\n\nAccess is managed by handing out storage keys, tracked in a spreadsheet. A contractor who left in March still has one. When a column is renamed, the way you find out what broke is that someone complains.\n\nEvery individual table here is a well-behaved Delta table. The problem is that nothing sits above them.',
+      body: 'Sales, support and marketing each built a `customers` table. Two of them exclude canceled accounts; nobody remembers which two.\n\nAccess is managed by handing out storage keys, tracked in a spreadsheet. A contractor who left in March still has one. When a column is renamed, the way you find out what broke is that someone complains.\n\nEvery individual table here is a well-behaved Delta table. The problem is that nothing sits above them.',
       atWork:
         'Ask "who can read this, and where did the number come from?" If answering takes a week, that is the gap this lesson is about.',
     },

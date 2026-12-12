@@ -38,7 +38,7 @@ export const piiOwnershipLesson: Lesson = {
       id: 'concept-classify',
       type: 'concept',
       title: 'Classify before you protect',
-      body: 'You cannot protect what nobody has labelled. **Tag the columns** that hold personal data — `pii = email`, `pii = national_id` — at the column level, in Unity Catalog.\n\nThat classification does two jobs: analysts searching the catalog can see what is sensitive before they build on it, and governance policies have something concrete to act on. Classification is the step teams skip, and it is the step everything else depends on.',
+      body: 'You cannot protect what nobody has labeled. **Tag the columns** that hold personal data — `pii = email`, `pii = national_id` — at the column level, in Unity Catalog.\n\nThat classification does two jobs: analysts searching the catalog can see what is sensitive before they build on it, and governance policies have something concrete to act on. Classification is the step teams skip, and it is the step everything else depends on.',
       takeaways: [
         'Tag personal data at the **column** level.',
         'Tags make sensitivity visible in search and Catalog Explorer.',
@@ -49,7 +49,7 @@ export const piiOwnershipLesson: Lesson = {
       id: 'concept-masking',
       type: 'concept',
       title: 'Show different people different data',
-      body: 'Rather than making filtered copies, keep **one table** and vary what each person sees:\n\n• A **column mask** replaces a value for unauthorised users — the column stays present and joins still work, but the value is redacted or partially shown.\n• A **row filter** hides entire rows — a regional analyst sees only their region.\n• A **dynamic view** does either, in SQL: `CASE WHEN is_account_group_member(\'support\') THEN … ELSE \'REDACTED\' END`.\n\nAll three are enforced by the platform on every access path, so there is no unprotected copy for someone to find.',
+      body: 'Rather than making filtered copies, keep **one table** and vary what each person sees:\n\n• A **column mask** replaces a value for unauthorized users — the column stays present and joins still work, but the value is redacted or partially shown.\n• A **row filter** hides entire rows — a regional analyst sees only their region.\n• A **dynamic view** does either, in SQL: `CASE WHEN is_account_group_member(\'support\') THEN … ELSE \'REDACTED\' END`.\n\nAll three are enforced by the platform on every access path, so there is no unprotected copy for someone to find.',
       takeaways: [
         'Column mask = hide the value; row filter = hide the row.',
         'A dynamic view expresses either using group membership.',

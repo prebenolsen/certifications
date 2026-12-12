@@ -12,7 +12,7 @@ export const queryInsightsHistoryLesson: Lesson = {
   id: 'query-insights-history',
   title: 'Finding and fixing a slow query',
   summary:
-    'Query history to spot which query is slow and since when, the query profile to see why, caching to avoid the work entirely — and the everyday query mistakes worth recognising.',
+    'Query history to spot which query is slow and since when, the query profile to see why, caching to avoid the work entirely — and the everyday query mistakes worth recognizing.',
   estimatedMinutes: 11,
   status: 'complete',
   cards: [
@@ -29,7 +29,7 @@ export const queryInsightsHistoryLesson: Lesson = {
       id: 'concept-history',
       type: 'concept',
       title: 'Query history: what ran, by whom, and how long it took',
-      body: '**Query history** records the queries executed on your SQL warehouses. You can **filter by user, date range, compute resource, and status** (finished, failed, cancelled) to find the run you care about.\n\nEach entry carries **execution metrics**: total duration, how much of it was compilation, rows and bytes read, and how much came from cache. That is enough to answer both "which query is slow?" and "was it always this slow?"',
+      body: '**Query history** records the queries executed on your SQL warehouses. You can **filter by user, date range, compute resource, and status** (finished, failed, canceled) to find the run you care about.\n\nEach entry carries **execution metrics**: total duration, how much of it was compilation, rows and bytes read, and how much came from cache. That is enough to answer both "which query is slow?" and "was it always this slow?"',
       takeaways: [
         'Filter by user, date range, compute, and status.',
         'Metrics per query: duration, rows and bytes read, cache hits.',
@@ -68,7 +68,7 @@ export const queryInsightsHistoryLesson: Lesson = {
         b: 'Those four filters are how you narrow thousands of executions down to the one you care about.',
         c: 'History is retained well beyond a day; comparing against last week is a standard use of it.',
         d: 'Duration, rows and bytes read, and cache usage are all recorded per query.',
-        e: 'Query history is not gated behind an enterprise-only licence.',
+        e: 'Query history is not gated behind an enterprise-only license.',
       },
       explanation:
         'Query history is the fleet view: **filterable** (user, date, compute, status) and **metric-rich** (duration, I/O). Pick the slow execution here, then open its profile.',

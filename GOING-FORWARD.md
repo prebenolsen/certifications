@@ -15,10 +15,10 @@ its gaps, and the decisions queued up. Prune items as they land.
 | | |
 |---|---|
 | Tracks registered | 6 (5 certifications + 1 intro course) |
-| Lessons authored | 105 of 160 |
+| Lessons authored | 122 of 177 |
 | **Lessons still to write** | **55** (31 GenAI · 24 GH-300) |
 | Quality gate | `npm run check` — typecheck + lint + validate, enforced in CI |
-| Module quizzes | 31/31 complete modules, 175 questions, generated from lesson checks |
+| Module quizzes | 31/31 complete modules, 287 questions, generated from lesson checks |
 | Authoring support | 3 skills, `docs/AUTHORING.md`, `docs/ARCHITECTURE.md`, content validator |
 
 The foundations are in good shape. The three skills (`add-certification`,
@@ -224,8 +224,14 @@ from it rather than from this list.
 2. **10 `⚠️` forward references** — a term used a lesson or two before the one
    that introduces it. Mostly benign now that the popover exists, but each is
    worth a glance: some want a one-line gloss at first mention.
-3. **The glossary covers 31 terms.** That is a seed, not a sweep. Every future
-   module should add its terms as it is authored (now in the loop, step 5).
+3. **The glossary covers 97 terms** (54 added by the Data Engineer Associate v2
+   rebuild). Every future module should add its terms as it is authored (now in
+   the loop, step 5).
+5. **New terms exposed old gaps in other tracks.** Terms added for the DE
+   Associate are also used, undefined, in earlier tracks: *job cluster* (Intro);
+   *time travel*, *serverless compute*, *hive_metastore*, *service principal*
+   (Data Analyst). The popover now defines them there, but each wants a one-line
+   gloss at first mention — see `docs/GLOSSARY.md`.
 4. **One certification still never says what *Databricks* is** — the GenAI Engineer
    Associate. Each certification has to stand on its own, so each needs its own
    orientation lesson (Data Engineer Associate got one in v1.5.0, Data Analyst

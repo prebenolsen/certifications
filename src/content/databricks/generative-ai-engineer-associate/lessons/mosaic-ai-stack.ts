@@ -43,7 +43,7 @@ export const mosaicAiStackLesson: Lesson = {
       id: 'concept-vector-search',
       type: 'concept',
       title: 'Mosaic AI Vector Search — the retrieval engine',
-      body: 'The vector database built into the platform. It stores embeddings and answers nearest-neighbour queries, using **HNSW with L2 distance**.\n\n*(Current documentation calls this **Databricks AI Search**. The exam guide says **Mosaic AI Vector Search** — expect the older name on the exam, the newer one in the console.)*\n\nWhat makes it different from a bolt-on vector database is that it is **governed by Unity Catalog** and can stay **automatically in sync** with a Delta table. Your index is not a copy you babysit; it is a view of your data that keeps up.',
+      body: 'The vector database built into the platform. It stores embeddings and answers nearest-neighbor queries, using **HNSW with L2 distance**.\n\n*(Current documentation calls this **Databricks AI Search**. The exam guide says **Mosaic AI Vector Search** — expect the older name on the exam, the newer one in the console.)*\n\nWhat makes it different from a bolt-on vector database is that it is **governed by Unity Catalog** and can stay **automatically in sync** with a Delta table. Your index is not a copy you babysit; it is a view of your data that keeps up.',
       takeaways: [
         'Purpose: store vectors, return the nearest ones.',
         'Auto-syncs with a source **Delta table**.',
@@ -140,7 +140,7 @@ export const mosaicAiStackLesson: Lesson = {
         a: 'This works, but it is precisely the operational overhead they asked to avoid — a job to own, schedule, monitor and repair. Direct Vector Access is for when you *want* manual control.',
         b: '**Correct.** Delta Sync follows the source table automatically, and Databricks-computed embeddings mean no embedding pipeline either. Minimum moving parts for a Delta-backed source.',
         c: 'BM25 keyword search would miss the semantic matching RAG depends on — the “can I expense my car?” problem. Useful *combined* with vectors as hybrid search, not instead of them.',
-        d: 'Fine-tuning teaches behaviour, not facts, and a nightly retraining loop is far more overhead than an auto-syncing index — while still being a day out of date.',
+        d: 'Fine-tuning teaches behavior, not facts, and a nightly retraining loop is far more overhead than an auto-syncing index — while still being a day out of date.',
       },
       explanation:
         'Match the index type to the source. A **Delta table** as the system of record points at a **Delta Sync** index; let Databricks compute the embeddings unless you have a specific reason to manage them yourself.',

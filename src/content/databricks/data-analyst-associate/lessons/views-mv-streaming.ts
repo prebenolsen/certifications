@@ -135,7 +135,7 @@ export const viewsMvStreamingLesson: Lesson = {
         },
         {
           id: 'c',
-          text: 'A materialized view for both, to maximise freshness.',
+          text: 'A materialized view for both, to maximize freshness.',
         },
         {
           id: 'd',
@@ -150,7 +150,7 @@ export const viewsMvStreamingLesson: Lesson = {
         d: 'A streaming table appends new rows; it cannot serve a complex aggregate over an existing static dataset.',
       },
       explanation:
-        'Match the object to the **source behaviour**: append-only arrivals → **streaming table**; repeated heavy queries over data that can change → **materialized view**.',
+        'Match the object to the **source behavior**: append-only arrivals → **streaming table**; repeated heavy queries over data that can change → **materialized view**.',
       examObjective:
         'Create a materialized view, including knowing when to use Streaming Tables and Materialized Views, and differentiate between dynamic and materialized views.',
     },

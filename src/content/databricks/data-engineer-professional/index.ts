@@ -16,7 +16,7 @@ import { appendOnlyDeltaLesson } from './lessons/append-only-delta'
 // Module 4 — Transformation, Cleansing & Quality
 import { advancedTransformationsLesson } from './lessons/advanced-transformations'
 import { dataQuarantineLesson } from './lessons/data-quarantine'
-// Module 5 — Data Modelling with Delta
+// Module 5 — Data Modeling with Delta
 import { deltaInternalsLesson } from './lessons/delta-internals'
 import { dimensionalModelingLesson } from './lessons/dimensional-modeling'
 import { liquidClusteringLesson } from './lessons/liquid-clustering'
@@ -45,7 +45,7 @@ import { cicdAssetBundlesLesson } from './lessons/cicd-asset-bundles'
  *
  * Nine modules organized as a learning arc — advanced Python/SQL development →
  * declarative pipelines & streaming → ingestion → transformation → data
- * modelling → optimization → sharing & governance → security → monitoring,
+ * modeling → optimization → sharing & governance → security → monitoring,
  * debugging & CI/CD — each mapped back to the official exam sections (1–10).
  *
  * The exam has 10 outline sections; Section 1 (development) is large enough to
@@ -59,7 +59,7 @@ export const dataEngineerProfessional: Certification = {
   title: 'Databricks Certified Data Engineer Professional',
   provider: 'Databricks',
   summary:
-    'Design, optimize, and operate production-grade data engineering on the Databricks Data Intelligence Platform: modular Python for Asset Bundles, Lakeflow Spark Declarative Pipelines and Structured Streaming, CDC with APPLY CHANGES, Delta modelling and optimization (Liquid Clustering, deletion vectors, CDF), Delta Sharing and Lakehouse Federation, fine-grained security and PII compliance, and observability, debugging and CI/CD.',
+    'Design, optimize, and operate production-grade data engineering on the Databricks Data Intelligence Platform: modular Python for Asset Bundles, Lakeflow Spark Declarative Pipelines and Structured Streaming, CDC with APPLY CHANGES, Delta modeling and optimization (Liquid Clustering, deletion vectors, CDF), Delta Sharing and Lakehouse Federation, fine-grained security and PII compliance, and observability, debugging and CI/CD.',
   officialUrl:
     'https://www.databricks.com/learn/certification/data-engineer-professional',
   // Professional-level content deliberately does not re-teach the Associate
@@ -127,7 +127,7 @@ export const dataEngineerProfessional: Certification = {
     {
       id: 'modelling',
       order: 5,
-      title: 'Data Modelling with Delta',
+      title: 'Data Modeling with Delta',
       summary:
         'Delta Lake internals and ACID, clones, choosing partition keys, dimensional models, and Liquid Clustering over partitioning/ZORDER.',
       examSections: ['Section 10'],

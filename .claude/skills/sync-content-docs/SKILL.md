@@ -17,7 +17,7 @@ npm run check      # typecheck (tsc) + lint (eslint) + validate (content rules)
 `npm run validate` alone runs `scripts/validate-content.ts`. **Errors** fail the
 run (duplicate ids, MCQ answers that aren't options, unregistered `diagramId`,
 malformed `flow` specs, empty complete lessons). **Warnings** don't fail but must
-still be fixed — they encode the teaching philosophy (text field > 700 chars,
+still be fixed — they encode the teaching philosophy (text field > 900 chars,
 a complete lesson with no `mcq`/`truefalse` check or no closing `recap`, < 6 cards).
 Its summary line ("Checked N certification(s), M lessons (K complete), C cards.")
 is the source of truth for the counts in the docs below.

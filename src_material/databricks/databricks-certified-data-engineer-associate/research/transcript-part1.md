@@ -1,0 +1,284 @@
+# Transcript notes — part 1 (lines 1–107)
+
+Source: ExamPro / Andrew Brown, Databricks Certified Data Engineer Associate video course (auto-generated transcript). Most of this part is a **generic data-fundamentals section recycled from an Azure (DP-900-style) course** — the instructor repeatedly says "Azure" and uses Azure services as examples. Only the exam logistics (lines 2–15), the Databricks intro (84–86), signup/workspace labs (87–100), DBUs/DSUs (101–103) and budgets/usage (104–107) are Databricks-specific.
+
+## Topics covered (in order)
+- Course intro and exam logistics (exam code, domains, question count, time, delivery, validity) — lines 1–16
+- Note about clipped audio (no content) — 16–18
+- Data overview: list of fundamental concepts — 18–20
+- What is data — 20–21
+- Data types (numeric, text, composite, binary, boolean, enum) — 21–28
+- Schema vs schemaless — 28–30
+- Data documents (datasets, databases, data stores, warehouses, notebooks) — 31–32
+- Datasets (MNIST, COCO, IMDb, FMA, LibriSpeech) — 32–37
+- Query, data results, querying, query languages — 37–40
+- Batch vs stream processing — 40–43
+- Pivot tables — 43–46
+- Relational data: tables, views, materialized views, indexes, constraints, triggers, keys — 46–49
+- Relationship types (1:1, 1:many, many:many, many:many through a join table) — 50–52
+- Row store vs column store (OLTP vs OLAP) — 52–54
+- Database indexes (B-tree) — 54–56
+- Non-relational data (key-value, document, columnar, graph) — 56–58
+- Data integrity vs data corruption — 58–61
+- Normalized vs denormalized — 61–63
+- Data consistency (strong vs eventual), synchronous vs asynchronous replication — 63–69
+- Data sources, data stores, databases — 69–74
+- Data warehouse, data mart — 74–78
+- Data lake, data swamp — 78–80
+- Data lakehouse (and Delta Lake) — 80–83
+- Data structure (unstructured / semi-structured / structured) — 83–84
+- What Databricks is; Community Edition; Azure Databricks — 84–87
+- Lab: signing up for Databricks (express setup vs existing cloud account; marketplace listings on AWS/GCP/Azure) — 87–94
+- Lab: creating an Azure Databricks workspace to get classic compute — 94–100
+- DBUs and DSUs; tracking consumption — 101–103
+- Budgets — 104–105
+- Lab: usage/consumption pages in the account console and creating a budget — 106–107
+
+## Knowledge inventory
+
+### Exam logistics
+- Exam targets: general knowledge of Databricks; managing data in Databricks; creating ETL workflows/jobs; governing security and quality of data; Apache Spark SQL knowledge. The instructor also mentions PySpark.
+- Exam code cited: **PR000054**. The instructor says it is not marketed and could change. ExamPro's course code is "DBDEA".
+- Focus is **practical over conceptual**: the exam shows a lot of code examples (SQL / PySpark).
+- Delivery: **Kryterion** (transcribed "criterion") online proctoring via Webassessor, the same provider Google Cloud uses. Proctoring is human plus AI-assisted.
+- Content outline domains, as stated:
+  - Databricks Intelligence Platform — **10%** (general offerings).
+  - Development and Ingestion (pipelines, jobs).
+  - Data Processing & Transformations (PySpark, "knowing how to use RDD", general transformations, **medallion architecture**: three layers of data moving through the lakehouse).
+  - Productionizing Data Pipelines.
+  - Data Governance & Quality (security features, how to mask data).
+  - Each domain's weighting determines its share of questions. Only the 10% figure was stated.
+- Passing score **70%**. He thinks it is scored out of 1,000 but is not sure.
+- **45 questions** (his slide wrongly said GCP). He says you can afford about 13 wrong. Note: 30% of 45 = 13.5.
+- No penalty for wrong answers. **Multiple choice only, no multiple select.**
+- Exam time **90 minutes** (about 2 min/question). Seat time **120 minutes**, which covers NDA, workspace check and review.
+- Valid for **24 months** (2 years).
+- Study estimate: 10–20 hours (average 15), about 60% lecture / 40% labs. Lots of SQL and PySpark practice.
+- He recommends Associate → Data Engineer Professional, and calls other Databricks certs low value. Databricks also offers free "fundamentals" accreditations, which are short courses, not certifications.
+- Lab caveat: many things the docs say you can do were not available in his account. One example is transactions-related features that needed contacting a Databricks rep. He also could not find classic "create cluster" in the express/trial account (see labs).
+
+### Data fundamentals (generic; background, mostly not Databricks exam content)
+- **Data**: units of information, such as numbers, text, machine code, images, video, audio, or physical forms like handwriting.
+- **Data type**: a single unit of data that tells a compiler or interpreter how the data is to be used. Varies by programming language.
+  - Numeric: integer (whole, ±; variants such as int32/int64 with different ranges) and float/decimal.
+  - Text: character (a single letter, digit, space or punctuation) and string (a sequence of characters).
+  - Composite: array (same-type elements accessed by index) and hash/dictionary (key → value; a JSON object is basically a hash). These overlap with "data structures", depending on the language.
+  - Binary: bits/bytes (0/1).
+  - Boolean: true/false. Representation varies: MySQL uses 0/1, PostgreSQL displays t/f, Python uses `True`.
+  - Enumeration (enum): a group of constants (e.g., card suits; shake flavours). Often maps to integers.
+- **Schema**: a formal language describing the structure of data, the "blueprint of a database". In a relational DB it can define tables, fields, relationships, views, indexes, procedures, functions, queues, triggers, types, sequences, materialized views, synonyms, DB links and directories. His example was a Rails `schema.rb` (Ruby DSL).
+- **Schemaless**: the primary cell can accept many types. This lets you skip upfront data modeling. Typical schemaless databases are key-value, document, columnar/wide-column and graph (i.e., NoSQL).
+- **Data document**: the collective form in which data exists.
+  - Dataset: a logical grouping of data.
+  - Database: structured data that can be quickly accessed and searched.
+  - Data store: unstructured or semi-structured data.
+  - Data warehouse: structured or semi-structured data, for reports and analytics.
+  - Notebook: data arranged in pages for easy consumption, e.g., Jupyter.
+  - His Azure examples: Azure SQL, Azure Data Lake, Azure Synapse Analytics.
+- **Dataset**: a logical grouping of closely related units of data, or data that shares the same structure. Having a data structure does not mean the data is structured (JSON/XML are semi-structured). Example datasets:
+  - MNIST: handwritten digits.
+  - COCO: about 329k images with JSON annotations, so semi-structured.
+  - IMDb: 25k highly polar reviews, used for sentiment analysis.
+  - Free Music Archive: 100k tracks across 163 genres.
+  - LibriSpeech: 1,000 hours of English speech.
+- **Query**: a request for data results (reads) or for operations such as insert/update/delete (writes). A query can also perform maintenance or analysis operations.
+- **Data result**: what a query returns. Usually tabular, but can be JSON or XML.
+- **Querying**: the act of sending a query (via SDK, CLI, shell or API).
+- **Query language**: e.g., SQL, GraphQL ("GraphSQL" in the transcript).
+- **Batch processing**:
+  - Sends collections of data to be processed, usually on a schedule (e.g., daily at 1 pm) or ad hoc.
+  - Not real-time: you wait for the whole batch.
+  - Ideal for very large workloads and generally **more cost-efficient** than streaming.
+  - Flow: batches → ETL engine → database / warehouse / data store / lakehouse.
+- **Stream processing**:
+  - Processes data as soon as it arrives. Producers send to a stream and consumers pull from it.
+  - The stream holds data for a period, so multiple consumers can reuse it.
+  - Used for real-time analytics and processing. **More expensive** than batch.
+  - His Azure examples: Event Hubs → Stream Analytics → Cosmos DB → Power BI.
+- **Pivot table**: a table of statistics summarizing a larger table. You group or aggregate by factors (year, month; sum, avg, min, max). "Pivot table" was once a Microsoft trademark and is now a generic term.
+- **Relational data**:
+  - Table: a logical grouping of rows and columns. Tabular data means data held in table structures.
+  - View: the result set of a query, a "virtual table". He says it is stored in memory.
+  - Materialized view: like a view but the results are **stored on disk**.
+  - Index: a copy of the data sorted by one or more columns, giving faster reads at the cost of storage.
+  - Constraint: a rule applied to writes to ensure integrity (e.g., no duplicates).
+  - Trigger: a function that runs on a DB event (e.g., generate a UUID after insert).
+  - Primary key: column(s) that uniquely identify a row. Usually `id`.
+  - Foreign key: a column holding another table's primary key, conventionally `<table>_id`.
+  - Relationship: a reference between two tables so their data can be joined.
+- **Relationship types**:
+  - One-to-one (country has a capital).
+  - One-to-many (store has many customers; book has many pages).
+  - Many-to-many (books ↔ authors; projects ↔ tasks).
+  - Many-to-many via a **join/junction table** (students ↔ classes through enrollments).
+- **Row store vs column store**:
+  - Row store: data organized in rows. Traditional relational, general purpose, suited to **OLTP**. Good when you need all columns of a row. Not the best for analytics or massive data.
+  - Column store: data organized in columns. Faster at aggregations (e.g., counting cities over millions of rows). Good for terabytes of data and when you need only a few columns. Suited to **OLAP** (the transcript says "OLTP" by mistake).
+  - He says column stores are "generally NoSQL or SQL-like", and calls this fuzzy.
+- **Database index**:
+  - A data structure that speeds reads by storing redundant (full or partial) data in a more efficient logical order, determined by one or more columns (e.g., sort keys).
+  - Common structure: **B-tree** (balanced tree, not a binary tree).
+  - Example: index a phone-book table by phone number.
+  ```sql
+  -- PostgreSQL
+  CREATE INDEX idx_addresses_phone ON addresses (phone_number);
+  ```
+- **Non-relational (NoSQL)**:
+  - Key-value: simple lookups; designed to scale.
+  - Document: JSON-like documents.
+  - Columnar: table-like, but stored by columns. Sometimes classed as relational.
+  - Graph: nodes and relationships.
+  - Some databases are both key-value and document (Cosmos DB, DynamoDB), because documents are a subset of key-value.
+- **Data integrity**:
+  - Maintaining and assuring accuracy and consistency over the data's whole life cycle. Often a proxy term for **data quality**.
+  - Validation is only a prerequisite, not the whole thing.
+  - Opposite of **data corruption**: data not in its intended state, causing loss or misinformation. Causes include hardware failure, bad input, malicious actors, and unforeseen side effects of code.
+  - Ensuring integrity:
+    - a well-defined, documented data model
+    - logical constraints
+    - redundant or versioned copies to compare and restore
+    - human analysis
+    - hash functions (e.g., MD5) to detect tampering
+    - least privilege
+- **Normalized vs denormalized**:
+  - Normalized: non-redundant, consistent data. Integrity is maintained; many tables; optimized for storage.
+  - Denormalized: data combined for fast reads. Redundancy is common; fewer tables; integrity needs extra work; less optimal storage.
+  - NoSQL is generally denormalized: harder to keep integrity, but faster at scale.
+- **Data consistency**:
+  - Strongly consistent: never returns stale data, but you wait up to a defined time.
+  - Eventually consistent: returns whatever is there now, possibly stale, and up to date after a short wait.
+- **Synchronous vs asynchronous replication**:
+  - Synchronous: continuous stream synced by a clock; guaranteed timing; access only after the transfer completes; guaranteed consistency; slower. Maps to strong consistency.
+  - Asynchronous: data separated by start/stop bits; no timing guarantee; accessible anytime but may return old or empty data; faster.
+  - Scenarios: a standby backup DB that cannot lose data → **synchronous**. A read replica for heavy analytics reports → **asynchronous**.
+- **Data source**: where data originates. Examples: a data lake, warehouse, data store, database, an API endpoint, or flat files (Excel). A connector links a source to its consumer (warehouse, ETL engine, data lake, BI tool). Extraction can pull at report time, pull on a schedule, or stream, and the mechanism varies per source.
+- **Data store**:
+  - A repository for persistently storing unstructured or semi-structured data. A very broad term.
+  - Databases are technically a subset.
+  - Can be specialized: flat files, email, distributed storage, directory services.
+- **Database**:
+  - A data store for semi-structured and structured data that requires formal design and modeling.
+  - Relational = structured, tabular, row- or column-oriented. Non-relational = semi-structured.
+  - Has a specialized query language and modeling strategies.
+  - "Database" usually implies a relational row store (MySQL, PostgreSQL, MariaDB).
+- **Data warehouse**:
+  - A relational data store designed for analytic workloads, generally **column-oriented**.
+  - Used for terabytes or millions of rows and fast analytic reports. Performs aggregations (totals, averages).
+  - Designed to be "hot": returns fast despite vast data.
+  - **Infrequently accessed**: reports once or twice a day or week, not real-time.
+  - Fed from relational DBs via ETL on a regular basis.
+  - Generally **read-only**, not transactional.
+- **Data mart**:
+  - A subset of a warehouse, generally **<100 GB**, with a single business focus. Gives a team or department control over its own data.
+  - Read-only and pulls from the main warehouse.
+  - Cheaper to query, so it is accessed more frequently.
+- **Data lake**:
+  - A centralized repository for vast amounts of raw data (big data), semi-structured or unstructured.
+  - Stores data without careful design or knowing its future use ("hoarding for data scientists").
+  - Used for BI visualization, real-time analytics, ML and on-prem data.
+  - Hard to use for BI reporting because it needs extra steps.
+  - Poorly maintained lakes become **data swamps**.
+- **Data lakehouse**:
+  - Combines the best elements of a data lake and a data warehouse.
+  - Compared with a warehouse:
+    - supports video, audio and text files
+    - supports data science and ML workloads
+    - supports both streaming and ETL
+    - works with **open-source formats**, where warehouses usually use proprietary formats
+    - data resides in the data lake / blob storage
+  - Compared with a lake:
+    - performs BI tasks well
+    - is easier to set up and maintain
+    - has management features that prevent a data swamp
+    - is more performant
+  - He names **Delta Lake** (open source; Databricks offers it managed) as where you would find a lakehouse.
+  - He says "Azure has no offering for this", which is a stale line from the Azure course.
+- **Data structure**: data organized in a specific storage format for easy access and modification.
+  - Unstructured: loose files.
+  - Semi-structured: browsable or searchable with limits, e.g., XML/JSON.
+  - Structured: easily browsed or searched, e.g., relational.
+
+### What Databricks is
+- **Databricks**: a software company specializing in providing **fully managed Apache Spark clusters**. Its founders created **Apache Spark, Delta Lake and MLflow**, all open source.
+- The Databricks platform is a cloud-based Spark platform with a web UI. You can:
+  - launch fully managed Spark clusters
+  - launch notebooks to write code and interact with Spark
+  - create workspaces to collaborate with team members
+  - use role-based access control (RBAC)
+  - create jobs for ETL or analysis that run immediately or on a schedule
+  - create ML workflows
+- Available on **AWS, Azure and GCP**.
+- **Databricks Community Edition**: free, for education. He describes it as a free "micro" cluster that **terminates after 2 hours idle**, with no workspace collaboration, jobs or RBAC — a subset of the platform. (Outdated: see the suspect section.)
+- **Azure Databricks**: a partnership between Microsoft and Databricks, offering the platform inside the Azure portal on Azure compute.
+  - Integrates with Azure Data Factory (batch), Kafka / Event Hubs / IoT Hub (streaming), and Azure Blob Storage / ADLS (storage).
+  - He describes two environments: workspaces, and "Azure Databricks SQL Analytics" (run SQL on the data lake, visualizations, dashboards).
+  - Launch flow: create workspace → choose plan → launch → **SSO** in.
+
+### DBUs and DSUs
+- **DBU (Databricks Unit)**: a unit of compute (processing capability) in Databricks, billed per hour of use. Marketing pages price everything "per DBU".
+- **DSU (Databricks Storage Unit)**: described as the equivalent unit for Databricks managed storage services. He could not find DSUs in the usage UI. Unverified; see the suspect section.
+- Tracking:
+  - The **account console → Usage** has a "Consumption" (legacy) view showing total DBUs and dollars.
+  - Databricks now recommends the newer **usage dashboard** (built as a Databricks dashboard), which is more robust.
+- The default SQL warehouse in a new workspace is the **Serverless Starter Warehouse**. Its edit page showed **12 DBU/hour**. Larger sizes ("Medium" to "4X-Large") were greyed out in his account, perhaps because of the plan tier (Premium vs Enterprise) or the trial.
+
+### Budgets
+- **Budgets**: a cost-management feature in the account console. You set an amount threshold and receive an **email** when spend exceeds it. It was in Preview at recording.
+- Fields:
+  - name
+  - scope: workspaces (all or some) and tags
+  - threshold amount in **USD**
+- You **cannot set a percentage threshold**; it always alerts at 100% of the amount.
+- Alerts go **only to email**.
+- His example: a $100 budget across all workspaces and all tags.
+- Location: account console → Usage → Budgets.
+
+## Lab-derived facts
+- **Signup paths** on databricks.com free trial:
+  - **Express setup**: Databricks manages your account and cloud infrastructure. This gave him a serverless-only environment with $40 of trial credit.
+  - **Use an existing cloud account**: for significant data volume or to manage compute and storage in your own cloud.
+- Databricks is listed in each cloud's marketplace:
+  - AWS Marketplace: "Databricks Data Intelligence Platform", deployable as a free trial.
+  - GCP: "Databricks" product to enable.
+  - Azure: first-party "Azure Databricks" resource.
+  - In-cloud deployment gives direct integrations with that cloud's services.
+- Signup asks for an account name (typically the organization name) and country. He signed up with a Google account.
+- In the express/serverless account he could only create a **SQL warehouse** (only one) and found **no "Create cluster" button** under Compute. The exam still expects knowledge of classic cluster types and options, so he created an Azure Databricks workspace to see classic compute.
+- **Azure Databricks workspace creation**:
+  - workspace name
+  - region (may affect feature availability)
+  - pricing tier: **Premium** ("role-based access controls"), **Standard** ("Apache Spark, secured with Microsoft Entra ID"), or a **Trial** (14 days of free DBUs)
+  - **managed resource group** name
+  - Deployment took about 5 minutes.
+- In the Azure workspace, **Compute** has a "Create compute" button (classic all-purpose compute) with:
+  - Databricks Runtime version dropdown
+  - options for "personal compute" and "power user compute"
+  - separate tabs for **All-purpose compute** and **SQL warehouses**
+  - a default SQL warehouse of type **Pro**
+- He plans to use the SQL warehouse in the express account for most labs and the Azure workspace when classic compute is needed.
+- The Usage page showed "Consumption" (legacy) with DBUs and dollars, plus "Budgets (Preview)". The trial credit did not appear to be consumed in the legacy view.
+
+## Suspect or possibly outdated claims
+- **Exam outline**: only the 10% weighting for "Databricks Intelligence Platform" was stated.
+  - The current guide (2025+) has domains such as Databricks Intelligence Platform, Development and Ingestion, Data Processing & Transformations, Productionizing Data Pipelines, and Data Governance & Quality.
+  - Verify the percentages and question count against `exam-guide.md`. He says 45 questions; Databricks has also published "45 scored" plus possibly unscored items.
+- **"Scored out of 1,000"**: he is unsure. Databricks reports pass/fail at 70%. Do not teach a 1,000-point scale.
+- **Exam code PR000054**: the instructor himself is unsure.
+- **"Knowing how to use RDD"**: RDDs are not emphasized in the current exam, which centres on DataFrames, Spark SQL, Lakeflow and Unity Catalog. Treat this as suspect.
+- **Data fundamentals section is recycled from an Azure course**:
+  - It references Azure services (Synapse, Stream Analytics, Event Hubs, Cosmos DB, Power BI, HDInsight).
+  - It says "Azure has no lakehouse offering", which is false today (Microsoft Fabric, Azure Databricks).
+  - It says "it may not be on your exam". None of these Azure specifics is Databricks exam material.
+- **"Views are stored in memory"**: inaccurate. A standard SQL view stores only the query definition and is recomputed on read. In Databricks, a materialized view is a precomputed, persisted dataset refreshed by a pipeline (Lakeflow Spark Declarative Pipelines / Databricks SQL). That is the platform-specific meaning the course must teach.
+- **Row/column store**: says "OLAP OLTP" for column stores, a slip. Column stores suit OLAP. Calling column stores "generally NoSQL" is misleading: Parquet/Delta, Snowflake and Redshift are columnar SQL systems.
+- **"Data warehouses are generally read-only / infrequently accessed"**: an oversimplification. Modern warehouses, including Databricks SQL warehouses, serve frequent interactive BI queries.
+- **Data mart "<100 GB"**: a heuristic, not a rule.
+- **Delta Lake / lakehouse**: he conflates "Apache data lake" with Delta Lake. **Delta Lake** is an open-source storage format/layer (Linux Foundation project) that adds ACID transactions and a transaction log over Parquet files in cloud object storage. It is not "a managed data lake".
+- **Databricks Community Edition**: his description (2-hour idle micro cluster) is outdated. Databricks has replaced or is replacing Community Edition with the **Databricks Free Edition** (serverless-only, launched 2025). Verify before teaching.
+- **"Azure Databricks SQL Analytics"**: old name. It became **Databricks SQL** (SQL warehouses, queries, dashboards). The "two environments" framing (workspace vs SQL Analytics) is obsolete; today it is one workspace with persona-based UI areas (Data Engineering, SQL, ML).
+- **DSU (Databricks Storage Unit)**: not a widely documented billing unit. Verify before teaching it as a real unit. Billing is in DBUs; managed storage is billed differently.
+- **"Consumption (legacy)" vs new usage dashboards**: the UI is volatile. The current guidance is account console usage dashboards and **system tables** (`system.billing.usage`) for cost tracking. Budgets may have moved from Preview to GA, and budget policies / serverless budget policies exist now.
+- **Serverless Starter Warehouse at "12 DBU/hour"**: plan- and size-specific. Do not teach as a fixed number.
+- **Express-setup account had no classic clusters**: reflects the serverless-only trial environment. The exam still covers classic compute concepts (all-purpose vs job compute, access modes, Databricks Runtime), and current terminology says "compute" rather than "cluster" in the UI.
+- **Azure tier description**: he says Standard is "secured with Microsoft ID" (Microsoft Entra ID) and Premium adds RBAC. Azure Databricks has announced retirement of the **Standard** tier in favour of Premium; Unity Catalog requires Premium. Verify the current status.
+- **"Transactions require contacting a rep"**: unclear which feature this was (possibly multi-statement transactions, which were in preview). Do not generalize it.

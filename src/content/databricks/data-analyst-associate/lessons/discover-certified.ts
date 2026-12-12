@@ -91,7 +91,7 @@ export const discoverCertifiedLesson: Lesson = {
       id: 'mcq-tag-lineage',
       type: 'mcq',
       question:
-        'A governance team wants every column holding email addresses labelled so that a masking policy can find them, and wants to know which dashboards would be affected before applying it. What should they do in Catalog Explorer?',
+        'A governance team wants every column holding email addresses labeled so that a masking policy can find them, and wants to know which dashboards would be affected before applying it. What should they do in Catalog Explorer?',
       options: [
         {
           id: 'a',

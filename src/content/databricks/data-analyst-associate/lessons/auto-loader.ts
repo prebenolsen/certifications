@@ -74,7 +74,7 @@ export const autoLoaderLesson: Lesson = {
       id: 'concept-schema',
       type: 'concept',
       title: 'When the incoming files change shape',
-      body: 'Auto Loader infers the schema from the files and remembers it. Two behaviours follow.\n\n**Schema evolution**: when a genuinely new column appears in incoming files, the table can grow to include it rather than failing forever.\n\n**Rescued data**: a value that does not fit its column’s type is not silently dropped — it is captured in a `_rescued_data` column, so you can see what arrived and decide what to do.',
+      body: 'Auto Loader infers the schema from the files and remembers it. Two behaviors follow.\n\n**Schema evolution**: when a genuinely new column appears in incoming files, the table can grow to include it rather than failing forever.\n\n**Rescued data**: a value that does not fit its column’s type is not silently dropped — it is captured in a `_rescued_data` column, so you can see what arrived and decide what to do.',
       takeaways: [
         'New columns can extend the table automatically.',
         '`_rescued_data` catches values that did not fit — nothing disappears quietly.',

@@ -26,18 +26,18 @@ export const ragVsAlternativesLesson: Lesson = {
       id: 'concept-three-levers',
       type: 'concept',
       title: 'Three levers, three different jobs',
-      body: 'When a model does not do what you need, you can change exactly three things:\n\n• **Prompt engineering** — change the *instructions*. Cheapest, instant, no infrastructure.\n• **RAG** — change the *information available* at question time, by retrieving relevant text and putting it in the prompt.\n• **Fine-tuning** — change the *model itself*, by continuing training on your examples.\n\nThe decisive question is not “which is best?” It is **what is actually missing** — instructions, knowledge, or behaviour.',
+      body: 'When a model does not do what you need, you can change exactly three things:\n\n• **Prompt engineering** — change the *instructions*. Cheapest, instant, no infrastructure.\n• **RAG** — change the *information available* at question time, by retrieving relevant text and putting it in the prompt.\n• **Fine-tuning** — change the *model itself*, by continuing training on your examples.\n\nThe decisive question is not “which is best?” It is **what is actually missing** — instructions, knowledge, or behavior.',
       takeaways: [
         'Prompting fixes **unclear instructions**.',
         'RAG fixes **missing knowledge**.',
-        'Fine-tuning fixes **wrong behaviour, format or style**.',
+        'Fine-tuning fixes **wrong behavior, format or style**.',
       ],
     },
     {
       id: 'analogy-new-hire',
       type: 'analogy',
       title: 'Briefing a new colleague',
-      body: 'A capable new hire joins. They know their profession but nothing about your company.\n\n• You could **explain the task better** — “summarise in three bullets, always cite the section.” That is prompt engineering.\n• You could **hand them the policy binder** to consult while they work. That is RAG.\n• You could **send them on a months-long training programme** until your house style is second nature. That is fine-tuning.\n\nNobody sends a new hire on a training course to teach them this quarter’s prices. You hand them the price list.',
+      body: 'A capable new hire joins. They know their profession but nothing about your company.\n\n• You could **explain the task better** — “summarize in three bullets, always cite the section.” That is prompt engineering.\n• You could **hand them the policy binder** to consult while they work. That is RAG.\n• You could **send them on a months-long training program** until your house style is second nature. That is fine-tuning.\n\nNobody sends a new hire on a training course to teach them this quarter’s prices. You hand them the price list.',
       mapping: [
         { from: 'Clearer instructions', to: 'Prompt engineering' },
         { from: 'The binder on the desk', to: 'Retrieved context (RAG)' },
@@ -76,10 +76,10 @@ export const ragVsAlternativesLesson: Lesson = {
     {
       id: 'concept-finetuning',
       type: 'concept',
-      title: 'Fine-tuning changes behaviour, not facts',
-      body: 'Fine-tuning continues training on your own examples, adjusting the weights. It is powerful for teaching the model **how to act**:\n\n• A rigid output format you cannot reliably prompt for.\n• A specialised tone or domain vocabulary.\n• A narrow task done so often that a smaller, cheaper fine-tuned model beats a large general one.\n\nWhat it is **bad** at is facts. Training does not file information away for accurate recall — it shifts the patterns the model tends to produce. Fine-tuned facts blur, and they go stale the moment the source changes.',
+      title: 'Fine-tuning changes behavior, not facts',
+      body: 'Fine-tuning continues training on your own examples, adjusting the weights. It is powerful for teaching the model **how to act**:\n\n• A rigid output format you cannot reliably prompt for.\n• A specialized tone or domain vocabulary.\n• A narrow task done so often that a smaller, cheaper fine-tuned model beats a large general one.\n\nWhat it is **bad** at is facts. Training does not file information away for accurate recall — it shifts the patterns the model tends to produce. Fine-tuned facts blur, and they go stale the moment the source changes.',
       takeaways: [
-        'Best for **format, tone, and specialised behaviour**.',
+        'Best for **format, tone, and specialized behavior**.',
         'Needs curated training examples — the real cost is the dataset.',
         'New facts mean **retraining**; there is no cheap update path.',
       ],
@@ -115,7 +115,7 @@ export const ragVsAlternativesLesson: Lesson = {
           items: [
             'Output format or tone is the problem',
             'The task is narrow and repeated',
-            'Behaviour is stable over time',
+            'Behavior is stable over time',
             'You want a smaller, cheaper model',
           ],
         },
@@ -127,7 +127,7 @@ export const ragVsAlternativesLesson: Lesson = {
       id: 'scenario-combine',
       type: 'scenario',
       title: 'They are not mutually exclusive',
-      body: 'A mature system often uses all three: a **fine-tuned** model that reliably emits your JSON schema, fed **retrieved** policy chunks, under a carefully **engineered** prompt.\n\nThe exam tends to ask which lever solves a *specific* stated problem — so read for what is actually missing. “Answers are outdated” is a knowledge problem. “Answers are correct but the format is wrong” is a behaviour problem.',
+      body: 'A mature system often uses all three: a **fine-tuned** model that reliably emits your JSON schema, fed **retrieved** policy chunks, under a carefully **engineered** prompt.\n\nThe exam tends to ask which lever solves a *specific* stated problem — so read for what is actually missing. “Answers are outdated” is a knowledge problem. “Answers are correct but the format is wrong” is a behavior problem.',
       atWork:
         'Sequence them by cost: prompt first, then RAG, and only fine-tune once you can show the other two cannot get you there.',
     },
@@ -166,12 +166,12 @@ export const ragVsAlternativesLesson: Lesson = {
       correct: ['b'],
       optionFeedback: {
         a: 'Retrieval is already working — the right documents are being found and the answers are accurate. The failure is in output *shape*, which more documents cannot fix.',
-        b: '**Correct.** The knowledge problem is solved by RAG; the remaining problem is behaviour — a consistent output format. That is exactly what fine-tuning is for, and the two compose.',
+        b: '**Correct.** The knowledge problem is solved by RAG; the remaining problem is behavior — a consistent output format. That is exactly what fine-tuning is for, and the two compose.',
         c: 'This would discard the part that works and apply fine-tuning to the part it is worst at — facts. Accuracy and freshness would both degrade.',
         d: 'Nothing indicates responses are being truncated. The output is the wrong *format*, not the wrong length.',
       },
       explanation:
-        'Diagnose before choosing. Split the complaint into knowledge and behaviour: knowledge → RAG, behaviour → fine-tuning, instructions → prompting. Here knowledge was fine and behaviour was not, and the fix keeps both levers.',
+        'Diagnose before choosing. Split the complaint into knowledge and behavior: knowledge → RAG, behavior → fine-tuning, instructions → prompting. Here knowledge was fine and behavior was not, and the fix keeps both levers.',
       examObjective:
         'Select the model task(s) and chain components (tools, retrievers, prompts) needed to produce a desired output for a given input.',
     },
@@ -179,16 +179,16 @@ export const ragVsAlternativesLesson: Lesson = {
       id: 'flashcard-choose',
       type: 'flashcard',
       front: 'RAG or fine-tuning — what is the one-line rule?',
-      back: '**RAG adds knowledge; fine-tuning changes behaviour.** If the model needs to *know* something (especially something that changes), retrieve it. If it needs to *act* differently — format, tone, style — fine-tune it. Try prompting before either.',
+      back: '**RAG adds knowledge; fine-tuning changes behavior.** If the model needs to *know* something (especially something that changes), retrieve it. If it needs to *act* differently — format, tone, style — fine-tune it. Try prompting before either.',
     },
     {
       id: 'recap',
       type: 'recap',
       title: 'You now understand which lever to pull',
       points: [
-        'Three levers: **prompting** (instructions), **RAG** (knowledge), **fine-tuning** (behaviour).',
+        'Three levers: **prompting** (instructions), **RAG** (knowledge), **fine-tuning** (behavior).',
         'RAG leaves the model untouched and keeps knowledge fresh, editable and citable.',
-        'Fine-tuning teaches format, tone and specialised behaviour — **not facts**.',
+        'Fine-tuning teaches format, tone and specialized behavior — **not facts**.',
         'Training on documents does not make a model “know” them; it makes it *sound* like them.',
         'They combine. Sequence by cost: prompt → retrieve → fine-tune.',
       ],

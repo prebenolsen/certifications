@@ -232,7 +232,8 @@ The current inventory — what's built, what's planned — lives in
    common misconception? How does it show up on the exam and at work?*
    Write it the way an engineer explains something to another engineer:
    *concept → explanation → example or analogy → certification takeaway*, each
-   idea said once, nothing padded. A lesson's prose should read in 2–5 minutes.
+   idea said once, nothing padded. A lesson's prose usually reads in 3–8 minutes —
+   complete before short: every exam-relevant fact and its *why*.
 4. Author the lesson as a typed `Lesson` object; flip its `status` to
    `complete`; run `npm run check` **and `npm run glossary`** — add any term you
    introduced to `src/content/glossary.ts`.

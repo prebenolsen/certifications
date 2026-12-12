@@ -62,13 +62,13 @@ export const platformComponentsLesson: Lesson = {
       title: 'This one has had three names',
       myth: '"Delta Live Tables, Lakeflow Spark Declarative Pipelines, and Lakeflow Pipelines are three different products I need to learn."',
       reality:
-        'They are the **same product**, renamed twice: **Delta Live Tables (DLT)** → **Lakeflow Spark Declarative Pipelines** → **Lakeflow Pipelines**.\n\nThe exam guide still writes "DeltaLive tables"; the console today says Lakeflow. Recognise all three names — the thing underneath never changed.',
+        'They are the **same product**, renamed twice: **Delta Live Tables (DLT)** → **Lakeflow Spark Declarative Pipelines** → **Lakeflow Pipelines**.\n\nThe exam guide still writes "DeltaLive tables"; the console today says Lakeflow. Recognize all three names — the thing underneath never changed.',
     },
     {
       id: 'concept-mosaic-dbie',
       type: 'concept',
       title: 'Mosaic AI and the Data Intelligence Engine',
-      body: '**Mosaic AI** is the AI side of the platform: building, serving, and monitoring models and AI applications on the same governed data. An analyst rarely builds there, but it explains why data scientists are querying your tables.\n\nThe **Data Intelligence Engine** is the layer that *learns your organisation’s data* — the semantics behind your table and column names — so the platform can answer natural-language questions and suggest better queries. It is what makes Genie and the Assistant more than generic chatbots.',
+      body: '**Mosaic AI** is the AI side of the platform: building, serving, and monitoring models and AI applications on the same governed data. An analyst rarely builds there, but it explains why data scientists are querying your tables.\n\nThe **Data Intelligence Engine** is the layer that *learns your organization’s data* — the semantics behind your table and column names — so the platform can answer natural-language questions and suggest better queries. It is what makes Genie and the Assistant more than generic chatbots.',
       takeaways: [
         'Mosaic AI = building and serving models on governed data.',
         'The Data Intelligence Engine = the platform understanding *your* data’s meaning.',

@@ -19,6 +19,68 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
 
 ### Changed
 
+- **Data Engineer Associate rebuilt for depth (v2): 27 → 44 lessons, 272 → 857
+  cards, 40 → 152 quiz questions.** The learner's verdict on v1 was "here is a
+  small piece of data, I hope it is not too much": lessons gave headlines, not
+  understanding. Every lesson was re-authored against a full video-course
+  transcript used as a coverage checklist, with every version-specific fact
+  checked against current Databricks docs (sources in
+  `src_material/.../research/verify-*.md`). 17 new lessons fill the gaps the
+  transcript exposed: *How Spark runs your code*, *Delta history & maintenance*,
+  *Unity Catalog's object model*, *Configuring classic compute*, *Working in the
+  workspace*, *Reading files*, *Streaming basics*, *JDBC & REST ingestion*, *SQL
+  and PySpark together*, *Nested data*, *Delta writes & MERGE*, *Pipelines in
+  practice*, *Job parameters*, *Notifications & alerts*, *The CLI & CI/CD*,
+  *Caching*, and *Lineage, audit & sharing*. Every existing card id is kept, so
+  saved review links still resolve.
+- **Length guidance: complete before short.** A card may now carry one
+  *complete* idea (text-field limit 700 → 900 characters, about 150 words);
+  lessons usually read in 3–8 minutes. `CLAUDE.md`, `docs/AUTHORING.md`,
+  `README.md` and both skills say the same.
+- **Plain-English pass over all 44 Data Engineer Associate lessons.** Written for
+  a fluent non-native reader: tangle removed rather than vocabulary simplified.
+  Sentences over ~30 words or stacked with asides went from 226 to 92 (the rest
+  are lists and quiz options); long inline lists became bullets. No facts, code,
+  card ids or quiz answers changed. The rule is now in `CLAUDE.md` and
+  `docs/AUTHORING.md`.
+- **American spelling across all content** (185 words), matching Databricks' docs
+  and the exams. Card ids keep their original spelling so saved links still work.
+- Module 3 of the Data Engineer Associate is now *Transforming with PySpark &
+  SQL*; all seven module summaries describe the v2 lessons.
+- **Renamed products taught under current names**, with the exam guide's name
+  alongside: Declarative Automation Bundles (formerly Databricks Asset Bundles),
+  OpenSharing (formerly Delta Sharing), Genie Code (formerly Databricks
+  Assistant), Standard/Dedicated access modes (formerly Shared/Single user),
+  AUTO CDC (formerly APPLY CHANGES).
+
+### Fixed
+
+- **Unity Catalog has no `DENY`.** *GRANT, REVOKE, DENY & the hierarchy* taught
+  `DENY` as a Unity Catalog statement; it exists only on the legacy
+  `hive_metastore`. The lesson now teaches the grant-only model and how
+  exclusions are actually done (narrow grants, separate schemas, row filters and
+  masks, ABAC `EXCEPT`), with a quiz question on exactly this.
+- Auto Loader's `addNewColumns` quiz answer: the stream **stops** on a new column
+  and picks it up on restart; it does not carry on uninterrupted.
+- Removed the "thousands of files → COPY INTO, millions → Auto Loader" rule of
+  thumb, which current docs no longer give.
+- `gold-layer`'s streaming-table example now uses `CREATE OR REFRESH`, a
+  `/Volumes` path and current `SCHEDULE` / `TRIGGER ON UPDATE` syntax.
+- ANSI mode is the default on Databricks Runtime 17.0+ as well as serverless and
+  SQL warehouses; `bronze-to-silver` said serverless and warehouses only.
+- `mcq.examObjective` strings quoted verbatim from the exam guide where they had
+  drifted.
+
+### Added
+
+- **Glossary: 54 new terms** for the Data Engineer Associate (metastore, volume,
+  storage credential, external location, Structured Streaming, checkpoint
+  location, Spark UI, AQE, service principal, task values, Quartz cron, …).
+  Every forward reference in the track now carries a one-line gloss at first
+  mention; `npm run glossary` reports no `⚠️`/`❌` for it.
+
+### Changed (UI)
+
 - **The card player now shows where you are in the module, not just the
   lesson.** A learner clicking through lessons back-to-back had no sense of
   how much of the module was left — the header now carries a persistent

@@ -104,11 +104,11 @@ export const unityPermissionsLesson: Lesson = {
       id: 'concept-ownership-sharing',
       type: 'concept',
       title: 'Ownership, and sharing beyond the workspace',
-      body: 'Every object has an **owner** — by default whoever created it — who can grant, revoke, alter, and transfer ownership. Objects owned by a person who leaves become somebody’s problem, so transfer ownership of shared assets to a **group**.\n\nSharing settings reach further out too: a dashboard can be shared with people who have no workspace access, and **Delta Sharing** exposes tables to other organisations entirely. Both are deliberate acts — check what a share contains before it leaves the building.',
+      body: 'Every object has an **owner** — by default whoever created it — who can grant, revoke, alter, and transfer ownership. Objects owned by a person who leaves become somebody’s problem, so transfer ownership of shared assets to a **group**.\n\nSharing settings reach further out too: a dashboard can be shared with people who have no workspace access, and **Delta Sharing** exposes tables to other organizations entirely. Both are deliberate acts — check what a share contains before it leaves the building.',
       takeaways: [
         'The creator owns the object; move ownership of shared assets to a group.',
         'Dashboards can reach account users without workspace access.',
-        'Delta Sharing sends data outside the organisation — review before sharing.',
+        'Delta Sharing sends data outside the organization — review before sharing.',
       ],
     },
     {

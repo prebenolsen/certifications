@@ -51,7 +51,7 @@ export const dataEngineeringIntroLesson: Lesson = {
       body: 'Deliveries arrive at the back door in whatever crates the suppliers happen to use. Nothing goes straight to a customer: it is unpacked, washed, chopped and portioned first. Only then is a dish plated and carried out.\n\nA kitchen that skipped the prep station would be faster — right up until it served something raw.',
       mapping: [
         { from: 'Crates at the back door', to: 'Ingestion — data exactly as the source systems send it' },
-        { from: 'The prep station', to: 'Transformation — cleaning and standardising' },
+        { from: 'The prep station', to: 'Transformation — cleaning and standardizing' },
         { from: 'The plated dish', to: 'Serving — the dashboard or model the business consumes' },
         { from: 'Prep happens every morning, not once', to: 'A pipeline runs on a schedule, forever' },
       ],

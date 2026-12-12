@@ -106,7 +106,7 @@ export const genieBuildOptimizeLesson: Lesson = {
     {
       id: 'concept-optimize',
       type: 'concept',
-      title: 'Optimising: close the loop',
+      title: 'Optimizing: close the loop',
       body: 'A space improves by review, not by hope. Four habits:\n\n• **Read the questions users actually asked** and check the answers were right.\n• **Collect feedback** — users flag good and bad responses; each bad one names a missing instruction or a table nobody described.\n• **Update instructions and trusted assets** in response, rather than explaining the same caveat in person again.\n• **Validate with benchmarks** — keep a set of questions with known-correct answers and re-run them after changes, so an improvement for one question does not quietly break another.\n\nAnd keep the **Unity Catalog metadata fresh**: renamed columns and new tables need comments before Genie can use them well.',
       takeaways: [
         'Review real questions and their accuracy; act on user feedback.',

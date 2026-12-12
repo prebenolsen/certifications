@@ -138,6 +138,13 @@ meets and therefore a term that needs defining.
 **Maximum understanding per word.** An experienced engineer explaining something
 to another engineer — not documentation read aloud, and not a textbook.
 
+**Plain English for a fluent second-language reader.** The learner is Norwegian
+and reads English well — idioms ("the catch", "pays off") are fine, and
+vocabulary must never be dumbed down. What costs them is *tangle*, not words:
+one idea per sentence, at most one aside (bracket or dash) per sentence, no
+sentence a reader has to parse twice. American spelling throughout (it matches
+Databricks' docs and the exam).
+
 The shape of an explanation: **concept → explanation → example or analogy →
 certification takeaway.** Not: concept → long explanation → background → edge
 cases → repetition.
@@ -151,8 +158,11 @@ cases → repetition.
   is intelligent; they are just new to *this* platform's version of the idea.
 - **Contrast what the exam confuses.** When two things are commonly mixed up,
   put them side by side (that is what a `compare` diagram is for).
-- **Length follows the concept.** A lesson is usually 2–5 minutes of reading. If
-  300 words does it, use 300. If it genuinely needs 800, use 800.
+- **Length follows the concept — complete before short.** A lesson is usually
+  3–8 minutes of reading. If 300 words does it, use 300; if it needs 1,500, use
+  1,500, split across more cards. The learner has said they would rather read
+  more than be left with headlines: when unsure whether a fact is
+  exam-relevant, teach it briefly rather than cut it.
 
 Examples and analogies earn their place or they go. A good example is concrete,
 realistic, short, and directly about the concept ("a company receives millions

@@ -41,10 +41,10 @@ export const unityCatalogExplainedLesson: Lesson = {
     {
       id: 'analogy-library',
       type: 'analogy',
-      title: 'The catalogue and the membership desk',
-      body: 'A library needs two things that have nothing to do with the shelves: a **catalogue** saying what exists and where, and a **membership desk** deciding who may borrow what.\n\nUnity Catalog is both, for your data. The files on cloud storage are the shelves — Unity Catalog is what makes them findable and what stops the wrong person walking out with them.',
+      title: 'The catalog and the membership desk',
+      body: 'A library needs two things that have nothing to do with the shelves: a **catalog** saying what exists and where, and a **membership desk** deciding who may borrow what.\n\nUnity Catalog is both, for your data. The files on cloud storage are the shelves — Unity Catalog is what makes them findable and what stops the wrong person walking out with them.',
       mapping: [
-        { from: 'The catalogue of holdings', to: 'Catalogs, schemas, and the objects inside them' },
+        { from: 'The catalog of holdings', to: 'Catalogs, schemas, and the objects inside them' },
         { from: 'The membership desk', to: 'Grants: who may read or change each object' },
         { from: 'The borrowing record', to: 'Lineage and audit logs' },
       ],
@@ -150,7 +150,7 @@ export const unityCatalogExplainedLesson: Lesson = {
       id: 'concept-for-free',
       type: 'concept',
       title: 'What else you get, without doing anything',
-      body: 'Because every query goes through Unity Catalog, four things come along automatically:\n\n• **Lineage** — which tables and dashboards were built from this one, captured as queries run.\n• **Audit logs** — who ran what, and when.\n• **Discovery** — search across table and column names and their comments, filtered to what you are allowed to see.\n• **Sharing** — the same governance extends outside the company through **Delta Sharing**, an open protocol for letting another organisation query your live tables without copying them.',
+      body: 'Because every query goes through Unity Catalog, four things come along automatically:\n\n• **Lineage** — which tables and dashboards were built from this one, captured as queries run.\n• **Audit logs** — who ran what, and when.\n• **Discovery** — search across table and column names and their comments, filtered to what you are allowed to see.\n• **Sharing** — the same governance extends outside the company through **Delta Sharing**, an open protocol for letting another organization query your live tables without copying them.',
       takeaways: [
         'Lineage and audit are automatic, not something you switch on per table.',
         'Search results are permission-filtered: you cannot find what you cannot access.',

@@ -135,7 +135,7 @@ export const aggregationsGroupByLesson: Lesson = {
       title: 'Summary statistics before you aggregate anything',
       body: 'Before writing a single `GROUP BY`, get the shape of the data. Running a notebook cell that returns a DataFrame gives you a **data profile** alongside the results: for every column, summary statistics — count, mean, standard deviation, min, max and quartiles for numeric columns, plus null counts — and a **histogram** of how the values are distributed.\n\nStrings and dates get profiled too, not just numbers. It is the fastest way to spot the problems that would otherwise surface as a wrong average: unexpected nulls, a suspicious maximum, a category that dominates everything.',
       takeaways: [
-        'The notebook data profile summarises **every** column type, not only numerics.',
+        'The notebook data profile summarizes **every** column type, not only numerics.',
         'You get distributions (histograms) as well as summary statistics.',
         'Profile first — it catches the data-quality problems that corrupt aggregates.',
       ],
@@ -163,8 +163,8 @@ export const aggregationsGroupByLesson: Lesson = {
       correct: ['b'],
       optionFeedback: {
         a: 'That is the bare schema — the profile goes considerably further.',
-        b: 'The profile covers numeric, string and date columns and visualises each distribution.',
-        c: 'Profiling is not limited to numeric columns; strings and dates are summarised too.',
+        b: 'The profile covers numeric, string and date columns and visualizes each distribution.',
+        c: 'Profiling is not limited to numeric columns; strings and dates are summarized too.',
         d: 'Execution metrics describe how a query ran, not what the data contains.',
       },
       explanation:
@@ -195,7 +195,7 @@ export const aggregationsGroupByLesson: Lesson = {
         'You can filter before (WHERE) and after (HAVING) aggregation.',
       ],
       closing:
-        'One table summarised. Next: pulling several tables together. 🤝',
+        'One table summarized. Next: pulling several tables together. 🤝',
     },
   ],
 }

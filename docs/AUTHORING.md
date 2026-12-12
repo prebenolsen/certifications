@@ -43,6 +43,12 @@ every lesson needs every part.
 
 - Get to the point. Short paragraphs.
 - Simple, precise language over academic language.
+- Plain English, fewest words. The reader is fluent in English but not a native
+  speaker: idioms and full technical vocabulary are fine; tangled sentences are
+  not. One idea per sentence, at most one aside (bracket or dash) per sentence.
+  If a sentence passes 30 words, split it.
+- American spelling (`optimize`, `behavior`, `catalog`) — it matches the vendors'
+  docs and the exams.
 - Explain the important **why**, not just the definition.
 - Introduce terminology naturally, then use the correct term consistently.
 - Say it once — no restating the same idea in different words, and no closing
@@ -100,11 +106,19 @@ plain parallel sentences:
 
 ### Length
 
-Default short-to-medium: the prose in a lesson should read in **2–5 minutes**
-(`estimatedMinutes` is higher — 8–10 for a 10–15 card lesson — because it counts
-answering the checks, not just reading). Length follows the concept, never a
-target: if 300 words explains it properly, use 300; if it genuinely needs 800,
-use 800.
+**Completeness of understanding first, then economy.** The measure is learning
+per word — *not* fewest words. A learner who finishes a lesson must be able to
+answer every exam question on its topic and say *why*; a lesson that stays
+short by leaving facts out has failed, however tidy it reads. Learner feedback
+on the first versions was exactly this: "here is a small piece of data, I hope
+it is not too much".
+
+So: a lesson's prose usually reads in **3–8 minutes** (`estimatedMinutes` is
+higher — 10–16 for a 12–20 card lesson — because it counts answering the
+checks). A big topic gets more cards, or a second lesson; never longer cards
+holding two ideas. Length still follows the concept: if 300 words explains it,
+use 300. What changes is the default direction of doubt — when unsure whether a
+fact is exam-relevant, **teach it** (briefly) rather than cut it.
 
 ### The final test
 

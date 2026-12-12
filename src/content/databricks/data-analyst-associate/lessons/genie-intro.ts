@@ -113,7 +113,7 @@ export const genieIntroLesson: Lesson = {
       id: 'concept-naming',
       type: 'concept',
       title: 'The name is changing',
-      body: 'The exam guide says **AI/BI Genie spaces**. Current documentation calls them **Genie Agents** — *"formerly known as Genie Spaces"* — inside a wider Genie family: **Genie One** (where users ask questions and browse), **Genie Agents** (curated spaces like this one), and **Genie Code** (the coding assistant, previously the Databricks Assistant).\n\nSame product, newer label. Recognise both.',
+      body: 'The exam guide says **AI/BI Genie spaces**. Current documentation calls them **Genie Agents** — *"formerly known as Genie Spaces"* — inside a wider Genie family: **Genie One** (where users ask questions and browse), **Genie Agents** (curated spaces like this one), and **Genie Code** (the coding assistant, previously the Databricks Assistant).\n\nSame product, newer label. Recognize both.',
       takeaways: [
         'Genie space (exam) = Genie Agent (current docs).',
         'The family: Genie One, Genie Agents, Genie Code.',

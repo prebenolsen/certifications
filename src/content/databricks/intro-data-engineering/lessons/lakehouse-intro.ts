@@ -28,7 +28,7 @@ export const lakehouseIntroLesson: Lesson = {
       id: 'concept-warehouse',
       type: 'concept',
       title: 'The data warehouse',
-      body: 'A **data warehouse** stores structured, carefully modelled data for analysis. Every table has a defined shape, decided before anything is loaded, and the loading process rejects whatever does not fit.\n\nThat discipline is exactly why finance trusts it: queries are fast, the numbers are consistent, and permissions are enforced.\n\nThe cost of the discipline is rigidity. Adding a new field means changing the model. Data with no obvious shape — logs, images, free text, half-documented JSON from a third party — does not fit at all. And warehouse storage is expensive per terabyte.',
+      body: 'A **data warehouse** stores structured, carefully modeled data for analysis. Every table has a defined shape, decided before anything is loaded, and the loading process rejects whatever does not fit.\n\nThat discipline is exactly why finance trusts it: queries are fast, the numbers are consistent, and permissions are enforced.\n\nThe cost of the discipline is rigidity. Adding a new field means changing the model. Data with no obvious shape — logs, images, free text, half-documented JSON from a third party — does not fit at all. And warehouse storage is expensive per terabyte.',
       takeaways: [
         'Strong on: speed, consistency, governance, trust.',
         'Weak on: anything unstructured, and anything whose shape is not known yet.',
@@ -76,7 +76,7 @@ export const lakehouseIntroLesson: Lesson = {
         },
       },
       caption:
-        'Most organisations ended up running **both**, plus jobs copying data between them. Two systems, two sets of permissions, two versions of every number — and a meeting to work out which one is right.',
+        'Most organizations ended up running **both**, plus jobs copying data between them. Two systems, two sets of permissions, two versions of every number — and a meeting to work out which one is right.',
     },
     {
       id: 'concept-lakehouse',

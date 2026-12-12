@@ -22,7 +22,7 @@ export const medallionIntroLesson: Lesson = {
       title: 'Which customers table is the real one?',
       body: 'A new analyst searches the catalog for customers and finds four tables. One has 2.1 million rows, one has 1.8 million, one is a week stale, one has a column called `email_2`.\n\nAll four are real, all four were built for a reason, and nothing in their names says which one a revenue report should use. So the analyst asks in chat, waits a day, and picks whichever one somebody answers with.',
       atWork:
-        'Trust is not a property of the data. It is a property of the data being labelled.',
+        'Trust is not a property of the data. It is a property of the data being labeled.',
     },
     {
       id: 'concept-bronze',
@@ -38,7 +38,7 @@ export const medallionIntroLesson: Lesson = {
       id: 'concept-silver',
       type: 'concept',
       title: 'Silver: cleaned and agreed on',
-      body: 'The **silver** layer is where the real work happens. Types are fixed, duplicates removed, obviously broken rows dropped or quarantined, and columns renamed to mean the same thing across sources. Related sources are joined so that a customer from the shop and a customer from the support system are recognised as one person.\n\nSilver is where "one definition of a customer" stops being an aspiration. Most of a data engineer\'s time is spent here.',
+      body: 'The **silver** layer is where the real work happens. Types are fixed, duplicates removed, obviously broken rows dropped or quarantined, and columns renamed to mean the same thing across sources. Related sources are joined so that a customer from the shop and a customer from the support system are recognized as one person.\n\nSilver is where "one definition of a customer" stops being an aspiration. Most of a data engineer\'s time is spent here.',
       takeaways: [
         'Cleaned, deduplicated, conformed — one row per real-world thing.',
         'This is the layer other teams build on.',
@@ -91,7 +91,7 @@ export const medallionIntroLesson: Lesson = {
       title: 'There is no button for this',
       myth: '"Medallion architecture is a Databricks feature you enable, and it puts the layers in place for you."',
       reality:
-        'It is a **naming convention**. Nothing enforces it, nothing creates the layers, and nothing stops a dashboard from reading straight out of bronze.\n\nIts value is social rather than technical: once a whole organisation follows it, the position of a table communicates its trustworthiness, and the new analyst from the first card does not have to ask which `customers` table is the real one. A convention everyone follows is worth more than a feature only one team uses.',
+        'It is a **naming convention**. Nothing enforces it, nothing creates the layers, and nothing stops a dashboard from reading straight out of bronze.\n\nIts value is social rather than technical: once a whole organization follows it, the position of a table communicates its trustworthiness, and the new analyst from the first card does not have to ask which `customers` table is the real one. A convention everyone follows is worth more than a feature only one team uses.',
     },
     {
       id: 'check-bronze-dashboard',

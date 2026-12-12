@@ -92,7 +92,7 @@ export const llmBasicsLesson: Lesson = {
       takeaways: [
         'Context window = prompt + history + retrieved text + response.',
         'Nothing persists between calls. Each request starts from an empty desk.',
-        'Exceed it and content must be truncated or summarised away.',
+        'Exceed it and content must be truncated or summarized away.',
       ],
     },
     {

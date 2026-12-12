@@ -26,7 +26,7 @@ export const medallionLesson: Lesson = {
       id: 'concept-layers',
       type: 'concept',
       title: 'Three layers, three jobs',
-      body: '**Bronze** — raw, exactly as ingested. Nothing is corrected, so it stays a faithful record you can replay from. Append-only, and not where reports should read from.\n\n**Silver** — cleaned and conformed: types fixed, nulls handled, duplicates removed, codes standardised, sources joined into consistent entities. This is the trustworthy working layer.\n\n**Gold** — business-ready: aggregated, modelled, named for the business rather than the source system. This is what dashboards and Genie spaces read.',
+      body: '**Bronze** — raw, exactly as ingested. Nothing is corrected, so it stays a faithful record you can replay from. Append-only, and not where reports should read from.\n\n**Silver** — cleaned and conformed: types fixed, nulls handled, duplicates removed, codes standardized, sources joined into consistent entities. This is the trustworthy working layer.\n\n**Gold** — business-ready: aggregated, modeled, named for the business rather than the source system. This is what dashboards and Genie spaces read.',
       takeaways: [
         'Bronze = raw and replayable; silver = cleaned; gold = business-ready.',
         'Each hop raises quality and narrows the audience.',
@@ -52,7 +52,7 @@ export const medallionLesson: Lesson = {
           },
           {
             label: 'Gold',
-            sublabel: 'aggregated and modelled for the business',
+            sublabel: 'aggregated and modeled for the business',
             tone: 'good',
           },
         ],
@@ -80,7 +80,7 @@ export const medallionLesson: Lesson = {
       takeaways: [
         'Star (and snowflake) schemas belong in **gold**.',
         'Data vault is a **silver**-layer integration pattern, served through gold.',
-        'Bronze is deliberately unmodelled.',
+        'Bronze is deliberately unmodeled.',
       ],
     },
     {
@@ -128,12 +128,12 @@ export const medallionLesson: Lesson = {
       correct: ['a'],
       optionFeedback: {
         a: 'Star schemas are shaped for business questions, which is exactly what the gold layer is for.',
-        b: 'Bronze is raw and unmodelled by design; modelling it would destroy the replayable record.',
+        b: 'Bronze is raw and unmodeled by design; modeling it would destroy the replayable record.',
         c: 'Silver conforms and cleans entities; the dimensional shape for consumption is added on the way to gold.',
         d: 'The names are a convention, but the convention is what tells people how much they can trust a table.',
       },
       explanation:
-        'Bronze raw, silver clean, **gold modelled for consumption** — which is where a star schema, aggregates, and the tables your dashboards read all belong.',
+        'Bronze raw, silver clean, **gold modeled for consumption** — which is where a star schema, aggregates, and the tables your dashboards read all belong.',
       examObjective:
         'Understand how industry-standard models align with the Medallion Architecture.',
     },
@@ -150,7 +150,7 @@ export const medallionLesson: Lesson = {
       id: 'flash-layers',
       type: 'flashcard',
       front: 'What happens at each medallion hop, and where does a star schema live?',
-      back: 'Bronze = raw as ingested · silver = cleaned, typed, deduplicated, conformed · gold = aggregated and modelled. A **star schema lives in gold**.',
+      back: 'Bronze = raw as ingested · silver = cleaned, typed, deduplicated, conformed · gold = aggregated and modeled. A **star schema lives in gold**.',
     },
     {
       id: 'recap',
@@ -159,7 +159,7 @@ export const medallionLesson: Lesson = {
       points: [
         'Bronze raw and append-only; silver cleaned and conformed; gold business-ready.',
         'Star and snowflake schemas belong in gold; data vault integrates in silver.',
-        'Bronze is deliberately unmodelled and never edited in place.',
+        'Bronze is deliberately unmodeled and never edited in place.',
         'The layers are a naming convention — back them with permissions.',
         'Build reports on gold; extend gold rather than bypassing it.',
       ],

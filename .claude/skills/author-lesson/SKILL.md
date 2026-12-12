@@ -21,7 +21,7 @@ Read these first (they are the source of truth — do not restate them from memo
 
 1. **Intuition first, terminology second, details last.**
 2. **One idea per card.** If you write "and also…", split the card. The validator
-   warns on any text field over 700 chars.
+   warns on any text field over 900 chars.
 3. For each concept answer: *What is it? Why does it exist? When is it used? How
    does it work? What's the common misconception? How does it relate to what I
    already know?*

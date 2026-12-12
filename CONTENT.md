@@ -176,70 +176,92 @@ Fully authored — every lesson is written, so a learner can finish the track.
 - **Exam:** 45 multiple-choice questions · 90 minutes · USD 200 · valid 2 years
 - **Source of truth:** `src_material/databricks/databricks-certified-data-engineer-associate`
 - **Modules:** 7 (mirroring the 7 official exam sections)
-- **Lessons authored:** 27 of 27 ✅ · **Cards:** 272 · all 5 official sample
+- **Lessons authored:** 44 of 44 ✅ · **Cards:** 857 · all 5 official sample
   questions woven in as MCQs
+- **v2 rebuild (depth pass):** every lesson re-checked against an ExamPro
+  video-course transcript used as a coverage checklist
+  (`course-transcript-exampro.txt`), with volatile facts verified against current
+  Databricks docs (`research/verify-*.md`); plan and per-module author reports in
+  `research/course-plan.md` and `research/author-report-*.md`.
 
-#### Module E1 — The Data Intelligence Platform 🧠 (Section 1, 6%) · ✅
-
-| Lesson | Status | Cards | Checks | Diagrams | Highlights |
-|--------|:------:|:-----:|--------|----------|------------|
-| What Databricks actually is | ✅ | 13 | 1 mcq, 1 t/f, 1 flashcard | platform shape (layers) | orientation lesson — vendor vocabulary only, not generic DE; DBU as the cost lens; "you don't load data into Databricks" |
-| Why the lakehouse exists | ✅ | 11 | 1 mcq, 1 flashcard | architecture (compare) | library/storage-unit analogy; time-travel SQL; sample Q2 |
-| Lakeflow: the word in front of everything | ✅ | 14 | 1 mcq, 1 t/f, 1 flashcard | the four members (flow) | Connect/Pipelines/Designer/Jobs; DLT→Lakeflow renames; Jobs vs Pipelines |
-| Picking the right compute | ✅ | 10 | 1 mcq, 1 t/f, 1 flashcard | compute menu (compare) | DBU cost model; sample Q4 |
-
-#### Module E2 — Ingesting Data 📥 (Section 2, 21%) · ✅
+#### Module E1 — The Data Intelligence Platform 🧠 (Section 1) · ✅
 
 | Lesson | Status | Cards | Checks | Diagrams | Highlights |
 |--------|:------:|:-----:|--------|----------|------------|
-| Batch, streaming, or incremental? | ✅ | 10 | 1 mcq, 1 t/f, 1 flashcard | source→bronze (flow) | audit-log delivery contract; sample Q3 |
-| COPY INTO | ✅ | 8 | 1 mcq, 1 flashcard | — | idempotency; FORMAT/COPY_OPTIONS |
-| Auto Loader | ✅ | 11 | 1 mcq, 1 flashcard | pipeline (flow) | mail-carrier analogy; schema evolution; `_rescued_data`; availableNow |
-| Lakeflow Connect & choosing a method | ✅ | 10 | 1 mcq, 1 t/f | sources (flow) | managed vs standard connectors; JDBC/REST; nested JSON; decision guide |
+| What Databricks actually is | ✅ | 19 | 1 mcq, 2 t/f, 1 flashcard | How the levels nest (layers); The shape of the platform (layers) | Before the exam topics: what the product is, who built it, how accounts and workspaces fit together, where things live in the UI, and how compute is metered and watched. |
+| How Spark actually runs your code | ✅ | 18 | 1 mcq, 1 t/f, 1 flashcard | What moves and what doesn’t (compare); One action, two stages (flow) | Driver and executors, partitions, lazy evaluation, and why some operations shuffle — the mental model every tuning and troubleshooting question assumes. |
+| Why the lakehouse exists | ✅ | 21 | 2 mcq, 1 t/f, 1 flashcard | The two systems the lakehouse replaces (compare); Where things actually run (compare) | Warehouses vs lakes, how Delta Lake’s transaction log brings ACID to cheap files, what Unity Catalog adds, and where Databricks actually runs your work. |
+| Delta tables over time: history, time travel & maintenance | ✅ | 20 | 3 mcq, 1 t/f, 1 flashcard | — | Versions, DESCRIBE HISTORY, time travel and RESTORE, VACUUM and retention, OPTIMIZE and ZORDER — and the small-file problem behind them. |
+| Unity Catalog's object model | ✅ | 20 | 2 mcq, 1 t/f, 1 flashcard | The hierarchy (layers); The exam’s favourite pair (compare) | Metastore, catalogs, schemas, tables, views, volumes, storage credentials and external locations — what each object is, how names resolve, and how to find where data lives. |
+| Lakeflow: the word in front of everything | ✅ | 14 | 1 mcq, 1 t/f, 1 flashcard | The four members, and where each one sits (flow) | Lakeflow is not one tool — it is the family name for how you ingest, transform, and orchestrate data on Databricks. Meet all four members before you meet them individually. |
+| Picking the right compute (without overpaying) | ✅ | 15 | 2 mcq, 1 t/f, 1 flashcard | The whole menu (layers); All-purpose vs job, side by side (compare); Three warehouse types (flow) | All-purpose compute, job compute, SQL warehouses and serverless — what each is for, what each costs, what each cannot do, and how the exam tests the choice. |
+| Configuring classic compute | ✅ | 19 | 2 mcq, 1 t/f, 1 flashcard | Standard vs Dedicated (compare) | Runtimes, access modes, compute policies, autoscaling, auto-termination, Photon, pools and spot — every setting on the create-compute form, and why it exists. |
+| Working in the workspace: notebooks, magic commands & dbutils | ✅ | 17 | 2 mcq, 1 t/f, 1 flashcard | — | Notebooks and their languages, magic commands, dbutils, workspace files vs volumes, the SQL editor, Genie Code (formerly Databricks Assistant), and Databricks Connect. |
 
-#### Module E3 — Transforming with PySpark 🔄 (Section 3, 22%) · ✅
-
-| Lesson | Status | Cards | Checks | Diagrams | Highlights |
-|--------|:------:|:-----:|--------|----------|------------|
-| Bronze to silver | ✅ | 10 | 1 mcq, 1 flashcard | medallion (flow) | restaurant analogy; dropna/fillna/cast; constraints & expectations |
-| Joins & unions | ✅ | 11 | 1 mcq, 1 t/f, 1 flashcard | inner vs left (compare) | broadcast joins; union() = UNION ALL trap |
-| Reshaping tables | ✅ | 10 | 1 mcq, 1 t/f | explode (flow) | withColumn/split/filter/explode; grain awareness |
-| Deduplication & aggregation | ✅ | 9 | 1 mcq, 1 flashcard | — | dropDuplicates keys; approx_count_distinct; summary() |
-| Gold layer objects | ✅ | 10 | 1 mcq, 1 t/f, 1 flashcard | freshness vs speed (compare) | table vs view vs MV vs streaming table |
-| Lakeflow Pipelines | ✅ | 15 | 1 mcq, 1 t/f, 1 flashcard | one pipeline, several tables (flow) | satnav analogy; streaming table vs MV by *source behaviour*; **`ON VIOLATION` defaults to warn** |
-
-#### Module E4 — Orchestrating with Lakeflow Jobs 🗓️ (Section 4, 16%) · ✅
+#### Module E2 — Ingesting Data 📥 (Section 2) · ✅
 
 | Lesson | Status | Cards | Checks | Diagrams | Highlights |
 |--------|:------:|:-----:|--------|----------|------------|
-| Jobs, tasks & the DAG | ✅ | 9 | 1 mcq, 1 flashcard | nightly job (flow) | recipe analogy; fan-out/fan-in; failure isolation |
-| Control flow | ✅ | 9 | 1 mcq, 1 t/f | resilient pipeline (flow) | retries + idempotency; if/else; run-if; for-each |
-| Triggers | ✅ | 8 | 1 mcq, 1 flashcard | time vs data-driven (compare) | cron vs file-arrival vs table-update |
+| Batch, streaming, or incremental? | ✅ | 18 | 2 mcq, 2 t/f, 1 flashcard | Same destination, whatever the rhythm (flow); The two kinds of Lakeflow Connect connector (compare) | The three rhythms data arrives in, the ingestion menu Databricks offers (standard vs managed connectors), where files should land, and how local files get in. |
+| Reading files: formats, paths & first tables | ✅ | 18 | 2 mcq, 1 t/f, 1 flashcard | Two kinds of “table from files” (compare); Parquet vs CSV (compare) | spark.read, querying files directly, read_files, CTAS from files, non-Delta tables over files, and why Parquet beats CSV. |
+| COPY INTO: incremental loading in plain SQL | ✅ | 17 | 2 mcq, 1 t/f, 1 flashcard | — | One SQL command that loads only the files it has not seen before: its clauses, its options, how to force or preview a load, and when to use something else. |
+| Structured Streaming in one lesson | ✅ | 18 | 2 mcq, 1 t/f, 1 flashcard | Choosing the rhythm (compare) | The unbounded-table model, checkpoints, triggers, output modes and watermarks: the engine underneath Auto Loader and streaming tables. |
+| Auto Loader: ingestion that never forgets | ✅ | 20 | 2 mcq, 1 t/f, 1 flashcard | The moving parts (flow); Directory listing vs file notification (compare) | How cloudFiles discovers new files at any scale, keeps exactly-once guarantees with checkpoints, infers schemas, and handles columns that appear under you. |
+| Lakeflow Connect & choosing your ingestion method | ✅ | 22 | 3 mcq, 1 t/f, 1 flashcard | A managed database connector (flow); Federate or ingest? (compare); Every road leads to Unity Catalog (flow) | Managed connectors for databases and SaaS apps, how they capture changes and keep history, when to federate instead of ingest, and a decision guide for every ingestion option. |
+| Custom pulls: JDBC and REST | ✅ | 20 | 2 mcq, 1 t/f, 1 flashcard | — | Reading databases over JDBC (secrets, parallel reads, fetchsize) and landing REST API data incrementally, scheduled with Lakeflow Jobs. |
 
-#### Module E5 — CI/CD & Asset Bundles 🚀 (Section 5, 10%) · ✅
+#### Module E3 — Transforming with PySpark & SQL 🔄 (Section 3) · ✅
 
 | Lesson | Status | Cards | Checks | Diagrams | Highlights |
 |--------|:------:|:-----:|--------|----------|------------|
-| Git folders | ✅ | 8 | 1 mcq, 1 t/f | idea→merged (flow) | PRs live in the provider; branch workflow |
-| Asset Bundles | ✅ | 11 | 1 mcq, 1 flashcard | promotion path (flow) | container analogy; databricks.yml; targets/variables; CLI verbs; sample Q5 |
+| Bronze to silver: making data trustworthy | ✅ | 19 | 2 mcq, 1 t/f, 1 flashcard | The medallion architecture (flow) | What each medallion layer holds and why all three are stored, the cleanup toolkit for strings, dates, nulls and types, profiling bad data, and the constraints Delta enforces versus the ones it only records. |
+| SQL and PySpark, one engine | ✅ | 19 | 2 mcq, 1 t/f, 1 flashcard | Who can see the view? (layers); Where the logic runs (compare) | Passing data between SQL and Python, the three scopes of a view, CTEs, session variables versus Spark settings, notebook parameters, and why a Python UDF is the slowest way to write a transformation. |
+| Joins & unions: combining DataFrames | ✅ | 17 | 2 mcq, 2 t/f, 1 flashcard | Who survives the join? (compare) | Which rows survive each join type (including semi and anti joins), why broadcast joins skip the shuffle, the duplicate-column trap, and the UNION vs union() difference that silently changes row counts. |
+| Reshaping tables: columns, rows & pivots | ✅ | 18 | 2 mcq, 1 t/f, 1 flashcard | What explode does to a row (flow) | The everyday moves — select, add, rename, drop, split, filter — the date and string functions every job uses, explode() for arrays, and pivoting between long and wide shapes. |
+| Nested and semi-structured data | ✅ | 21 | 2 mcq, 1 t/f, 1 flashcard | Typed struct or VARIANT? (compare); explode vs flatten (compare) | Structs, arrays and maps; reaching inside them with dots and indexes; parsing JSON strings or storing them as VARIANT; explode vs explode_outer vs flatten; and the array functions that avoid exploding at all. |
+| Deduplication & aggregation | ✅ | 17 | 2 mcq, 1 t/f, 1 flashcard | — | Choosing which duplicate survives (and why dropDuplicates can’t), keep-latest with window functions, the count family, approximate distinct counts, HAVING vs WHERE, and profiling with describe() and summary(). |
+| Writing to Delta: append, overwrite, upsert | ✅ | 23 | 2 mcq, 1 t/f, 1 flashcard | Two ways to "start fresh" (compare) | INSERT INTO vs INSERT OVERWRITE vs CREATE OR REPLACE, replacing a slice with REPLACE WHERE, MERGE for upserts and CDC, schema enforcement vs evolution, and identity, generated and default columns. |
+| Gold layer: tables, views, materialized views & streaming tables | ✅ | 18 | 2 mcq, 2 t/f, 1 flashcard | Freshness vs read speed (compare) | Facts and dimensions, the five kinds of view, materialized views and streaming tables built straight from Databricks SQL with refresh schedules, and how to pick an object per consumer. |
+| Lakeflow Pipelines: describe the table, not the steps | ✅ | 21 | 2 mcq, 1 t/f, 1 flashcard | One pipeline, several declared tables (flow) | Declaring what each table should contain and letting the engine work out the order, the incremental reads, the retries and the quality checks — plus pipeline settings, the STREAM keyword, and reading legacy DLT syntax. |
+| Lakeflow Pipelines in practice | ✅ | 20 | 3 mcq, 1 t/f, 1 flashcard | Customer 7 moves from Oslo to Bergen (compare) | Writing a pipeline in SQL and Python, applying change data with AUTO CDC as SCD type 1 or 2, triggered vs continuous runs, what replaced development mode, why a full refresh is dangerous, and reading the event log. |
+
+#### Module E4 — Orchestrating with Lakeflow Jobs 🗓️ (Section 4) · ✅
+
+| Lesson | Status | Cards | Checks | Diagrams | Highlights |
+|--------|:------:|:-----:|--------|----------|------------|
+| Jobs, tasks & the DAG | ✅ | 20 | 2 mcq, 2 t/f, 1 flashcard | A typical nightly job (flow); Cluster per task vs shared job cluster (compare) | How Lakeflow Jobs turns notebooks, queries, pipelines and dashboards into one orchestrated graph: task types, dependencies, compute per task, and whose identity the job runs as. |
+| Passing data into and between tasks | ✅ | 19 | 3 mcq, 1 t/f, 1 flashcard | Two scopes of parameters (compare); Including a notebook vs calling one (compare) | Job and task parameters, reading them with widgets, dynamic value references like {{job.start_time.iso_date}}, task values for small results — and %run vs dbutils.notebook.run. |
+| Control flow: retries, conditions, branches & loops | ✅ | 21 | 3 mcq, 2 t/f, 1 flashcard | Two ways a task can be skipped (compare); A resilient job shape (flow) | Retries and timeouts for flaky steps, Run if conditions that react to failure, If/else branches on data, For each loops over inputs, jobs that call jobs — and repairing a failed run. |
+| Triggers: when should the job run? | ✅ | 19 | 3 mcq, 1 t/f, 1 flashcard | Time-based vs data-driven (compare) | Cron schedules, file-arrival and table-update triggers, continuous jobs, and what happens when runs overlap — and how to choose between time-based and data-driven. |
+| Notifications, alerts & scheduled dashboards | ✅ | 19 | 3 mcq, 1 t/f, 1 flashcard | From event to inbox (flow); Two thresholds, two effects (compare) | Job and task notifications and where they can go, duration warnings vs timeouts, SQL alerts that watch the data itself, and refreshing dashboards on a schedule or at the end of a job. |
+
+#### Module E5 — CI/CD & Asset Bundles 🚀 (Section 5) · ✅
+
+| Lesson | Status | Cards | Checks | Diagrams | Highlights |
+|--------|:------:|:-----:|--------|----------|------------|
+| Git folders: version control in the workspace | ✅ | 22 | 2 mcq, 2 t/f, 1 flashcard | Two kinds of “versions” (compare); From idea to merged (flow); The comparison the exam asks about (compare) | Clone a repo into the workspace, branch, commit and push from the Git dialog, and know what stays in the Git provider — pull requests, reviews, forks and issues. |
+| Bundles: shipping pipelines like software | ✅ | 21 | 2 mcq, 1 t/f, 2 flashcard | The promotion path (flow) | Code plus every job and pipeline it needs, declared in one versioned `databricks.yml` and promoted dev → test → prod with targets, variables and overrides. |
+| The Databricks CLI and CI/CD pipelines | ✅ | 24 | 3 mcq, 1 t/f, 1 flashcard | Who is calling the API? (compare); What each mode does to a deployment (compare); From pull request to production (flow) | Authentication, bundle commands, deployment modes, variable precedence, and the shape of an automated pipeline. |
 
 #### Module E6 — Optimization & Troubleshooting 🔬 (Sections 3 + 6) · ✅
 
 | Lesson | Status | Cards | Checks | Diagrams | Highlights |
 |--------|:------:|:-----:|--------|----------|------------|
-| Reading the Spark UI | ✅ | 9 | 1 mcq, 1 flashcard | triage (flow) | skew/shuffle/spill signatures; AQE; sample Q1 |
-| The four tuning knobs | ✅ | 10 | 1 mcq, 1 flashcard | symptom→knob (compare) | shuffle.partitions; memory; broadcast threshold; re-measure rule |
-| Monitoring jobs | ✅ | 8 | 1 mcq, 1 flashcard | failed run (flow) | run-history baselines; upstream blockers; repair runs |
-| Liquid Clustering & predictive optimization | ✅ | 10 | 1 mcq, 1 t/f, 1 flashcard | — | supermarket analogy; CLUSTER BY AUTO; auto-maintenance |
-| Cluster triage | ✅ | 9 | 1 mcq, 1 flashcard | triage map (flow) | startup/capacity; library scoping; driver vs executor OOM |
+| Reading the Spark UI: skew, shuffle & spill | ✅ | 21 | 2 mcq, 2 t/f, 2 flashcard | Drilling down to the cause (flow); Stage-level triage (flow) | Where the Spark UI lives, which tab answers which question, the stage metrics that expose skew, shuffle and spill, and the query profile you use when there is no Spark UI. |
+| The four tuning knobs, AQE, and the golden rule | ✅ | 20 | 2 mcq, 1 t/f, 1 flashcard | Static plan vs adaptive plan (compare); Which knob for which pain (compare) | shuffle.partitions, default.parallelism, executor/driver memory and the broadcast threshold; how Adaptive Query Execution adjusts them at runtime; where configs are set; and what serverless lets you change. |
+| Caching: disk cache vs Spark cache | ✅ | 19 | 2 mcq, 2 t/f, 1 flashcard | Disk cache vs Spark cache (compare) | The automatic disk cache, df.cache(), CACHE TABLE and REFRESH TABLE: what each caches, where, how it goes stale, and when caching hurts. |
+| Monitoring jobs: catching problems before users do | ✅ | 20 | 3 mcq, 1 t/f, 2 flashcard | From “something failed” to the line that failed (flow); Reading a failed run (flow) | The run history and matrix view for trends, run and task statuses, the DAG for upstream blockers, repair runs, and the system tables and event logs that answer questions across many jobs. |
+| Liquid Clustering & predictive optimization | ✅ | 21 | 2 mcq, 2 t/f, 2 flashcard | Why layout decides what can be skipped (compare); The old toolkit vs Liquid Clustering (compare) | How Delta skips files, why layout decides how much it can skip, partitioning vs ZORDER vs Liquid Clustering, and the maintenance Databricks now runs for you. |
+| Cluster triage: startup, libraries & OOM | ✅ | 20 | 3 mcq, 1 t/f, 1 flashcard | The triage map (flow) | Where compute records what went wrong, the usual reasons a cluster won’t start, how libraries are installed and why they conflict, and driver vs executor out-of-memory. |
 
-#### Module E7 — Governance & Security 🔐 (Section 7, 15%) · ✅
+#### Module E7 — Governance & Security 🔐 (Section 7) · ✅
 
 | Lesson | Status | Cards | Checks | Diagrams | Highlights |
 |--------|:------:|:-----:|--------|----------|------------|
-| Managed vs external tables | ✅ | 9 | 1 mcq, 1 flashcard | DROP behavior (compare) | LOCATION clause; SET MANAGED conversion |
-| GRANT, REVOKE, DENY & the hierarchy | ✅ | 10 | 1 mcq, 1 t/f | securables (layers) | keycard analogy; inheritance; groups & service principals |
-| Row filters, masks & ABAC | ✅ | 10 | 1 mcq, 1 flashcard | per-object vs ABAC (compare) | filter/mask functions; tag-driven policies |
+| Managed vs external tables | ✅ | 19 | 2 mcq, 1 t/f, 1 flashcard | What DROP TABLE actually removes (compare) | Who owns the files, what DROP really deletes (and for how long it can be undone), how each kind is created, and how to convert between them. |
+| GRANT, REVOKE, DENY & the privilege hierarchy | ✅ | 23 | 3 mcq, 2 t/f, 1 flashcard | Where a grant lands, everything below inherits (layers); Where DENY exists (compare) | Which system governs what, who can hold and hand out privileges, how grants inherit — and why Unity Catalog has no DENY. |
+| Row filters, column masks & ABAC | ✅ | 21 | 2 mcq, 1 t/f, 1 flashcard | Dynamic view vs row filter / column mask (compare); Per-object rules vs tag-driven policy (compare) | When table-level access is too blunt: showing each group a different slice of the same table, with filters, masks and dynamic views — and scaling that with tag-driven ABAC policies. |
+| Lineage, audit logs & sharing governed data | ✅ | 19 | 2 mcq, 2 t/f, 1 flashcard | Two ways to share (compare); Query in place, or ingest? (compare) | Automatic lineage, audit logs and system tables, Delta Sharing (now OpenSharing), Lakehouse Federation, and how to lay out catalogs per environment. |
 
 - **Future ideas:** hands-on SQL sandbox cards; Spark UI screenshot walkthroughs;
   a mixed-section mock exam.
@@ -567,11 +589,11 @@ cannot fill a quiz.
 |-------|:---------:|:-------------------------------------:|
 | Data Analyst Associate | 58 | 9 / 9 |
 | Data Engineer Professional | 50 | 9 / 9 |
-| Data Engineer Associate | 40 | 7 / 7 |
+| Data Engineer Associate | 152 | 7 / 7 |
 | Introduction to Data Engineering | 13 | 4 / 4 |
 | GenAI Engineer Associate | 8 | 1 / 1 authored |
 | GitHub Copilot (GH-300) | 6 | 1 / 1 authored |
-| **Total** | **175** | **31 / 31** |
+| **Total** | **287** | **31 / 31** |
 
 ## Platform-level future ideas
 

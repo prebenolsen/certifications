@@ -52,7 +52,7 @@ export const dataCleaningSqlLesson: Lesson = {
       code: {
         language: 'sql',
         content:
-          "SELECT\n  order_id,\n  COALESCE(channel, 'unknown')        AS channel,      -- fill a label\n  NULLIF(discount_code, '')           AS discount_code, -- '' really means null\n  try_cast(amount AS DECIMAL(10,2))   AS amount,        -- bad text -> NULL, no error\n  CASE WHEN country IN ('NO','Norway') THEN 'NO'\n       ELSE country END               AS country        -- standardise codes\nFROM main.bronze.orders\nWHERE order_id IS NOT NULL          -- unusable without a key\n  AND amount   IS NOT NULL          -- keep the average honest\n  AND order_ts >= '2024-01-01';     -- drop known-bad historical junk",
+          "SELECT\n  order_id,\n  COALESCE(channel, 'unknown')        AS channel,      -- fill a label\n  NULLIF(discount_code, '')           AS discount_code, -- '' really means null\n  try_cast(amount AS DECIMAL(10,2))   AS amount,        -- bad text -> NULL, no error\n  CASE WHEN country IN ('NO','Norway') THEN 'NO'\n       ELSE country END               AS country        -- standardize codes\nFROM main.bronze.orders\nWHERE order_id IS NOT NULL          -- unusable without a key\n  AND amount   IS NOT NULL          -- keep the average honest\n  AND order_ts >= '2024-01-01';     -- drop known-bad historical junk",
       },
       explanation:
         '`NULLIF(x, \'\')` turns empty strings into real nulls, so they stop masquerading as values. `try_cast` returns `NULL` instead of failing the whole query on one unparseable row — the difference between a report that runs and one that errors at 07:00.',

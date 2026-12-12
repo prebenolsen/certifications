@@ -51,7 +51,7 @@ export const whatIsDatabricksIntroLesson: Lesson = {
       id: 'concept-storage',
       type: 'concept',
       title: 'Your data does not move in',
-      body: 'This is the part that surprises people most. You do not load your data *into* Databricks.\n\nYour files stay in **your own cloud storage** — the same account and the same bucket your organisation already pays for — in open file formats that any tool can read. Databricks reads them where they lie and writes results back to the same place.\n\nSo adopting it does not require a migration, and leaving it does not require an export. The data was never hostage.',
+      body: 'This is the part that surprises people most. You do not load your data *into* Databricks.\n\nYour files stay in **your own cloud storage** — the same account and the same bucket your organization already pays for — in open file formats that any tool can read. Databricks reads them where they lie and writes results back to the same place.\n\nSo adopting it does not require a migration, and leaving it does not require an export. The data was never hostage.',
       takeaways: [
         'Databricks provides the **engine and the rules**; your cloud account holds the data.',
         'Open formats mean other tools can read the same files.',

@@ -78,8 +78,8 @@ export const embeddingsVectorsLesson: Lesson = {
     {
       id: 'concept-distance',
       type: 'concept',
-      title: 'Retrieval is a nearest-neighbour search',
-      body: 'Semantic search is mechanically simple:\n\n• Embed every document chunk once, up front, and store the vectors.\n• At query time, embed **the question** with the same model.\n• Find the stored vectors **closest** to it and return their text.\n\nThat is the whole idea. “Top-k retrieval” just means *give me the k nearest neighbours*.\n\nScanning millions of vectors exactly would be slow, so vector databases use an **approximate** index — Databricks uses **HNSW** — trading a sliver of accuracy for enormous speed.',
+      title: 'Retrieval is a nearest-neighbor search',
+      body: 'Semantic search is mechanically simple:\n\n• Embed every document chunk once, up front, and store the vectors.\n• At query time, embed **the question** with the same model.\n• Find the stored vectors **closest** to it and return their text.\n\nThat is the whole idea. “Top-k retrieval” just means *give me the k nearest neighbors*.\n\nScanning millions of vectors exactly would be slow, so vector databases use an **approximate** index — Databricks uses **HNSW** — trading a sliver of accuracy for enormous speed.',
       takeaways: [
         'Documents are embedded **once**; queries are embedded **per request**.',
         '“Top-k” = the k nearest vectors.',
@@ -93,13 +93,13 @@ export const embeddingsVectorsLesson: Lesson = {
       myth:
         'Cosine similarity is the standard for text embeddings, so I will select cosine in the index configuration and move on.',
       reality:
-        '**Mosaic AI Vector Search** (renamed **Databricks AI Search** in the current docs) uses **HNSW with L2 distance**.\n\nTo get cosine behaviour you **normalise the embeddings first** — once vectors are unit length, L2 ranking and cosine ranking produce the same order. The metric is not a dropdown you flip; it is a property of how you prepared the vectors.\n\nThe deeper point: cosine ignores magnitude and compares direction only. If your vectors are not normalised, L2 and cosine can genuinely disagree.',
+        '**Mosaic AI Vector Search** (renamed **Databricks AI Search** in the current docs) uses **HNSW with L2 distance**.\n\nTo get cosine behavior you **normalize the embeddings first** — once vectors are unit length, L2 ranking and cosine ranking produce the same order. The metric is not a dropdown you flip; it is a property of how you prepared the vectors.\n\nThe deeper point: cosine ignores magnitude and compares direction only. If your vectors are not normalized, L2 and cosine can genuinely disagree.',
     },
     {
       id: 'concept-model-choice',
       type: 'concept',
       title: 'Choosing an embedding model',
-      body: 'Embedding models differ in ways that matter operationally:\n\n• **Dimensions** — more can capture more nuance, but costs more storage and slower search.\n• **Max input length** — feed it more text than it accepts and the rest is silently truncated. This is what ties embeddings to your chunking strategy.\n• **Domain fit** — a general model may not separate specialised jargon well.\n\nOn Databricks you either let the platform compute embeddings via **Foundation Model APIs**, or supply your own from a serving endpoint.',
+      body: 'Embedding models differ in ways that matter operationally:\n\n• **Dimensions** — more can capture more nuance, but costs more storage and slower search.\n• **Max input length** — feed it more text than it accepts and the rest is silently truncated. This is what ties embeddings to your chunking strategy.\n• **Domain fit** — a general model may not separate specialized jargon well.\n\nOn Databricks you either let the platform compute embeddings via **Foundation Model APIs**, or supply your own from a serving endpoint.',
       takeaways: [
         'Dimensions trade nuance against cost and speed.',
         'The model’s **max input length** constrains your chunk size.',
@@ -162,8 +162,8 @@ export const embeddingsVectorsLesson: Lesson = {
       title: 'You now understand how meaning becomes searchable',
       points: [
         'An **embedding** turns text into a fixed-length vector; similar meaning ⇒ nearby vectors.',
-        'Retrieval is a **nearest-neighbour** search — “top-k” means the k closest.',
-        'Databricks uses **HNSW with L2**; normalise vectors to get cosine behaviour.',
+        'Retrieval is a **nearest-neighbor** search — “top-k” means the k closest.',
+        'Databricks uses **HNSW with L2**; normalize vectors to get cosine behavior.',
         'Query and documents must share **one embedding model**, or distances mean nothing.',
         'The model’s max input length is what links embeddings to your chunking strategy.',
       ],

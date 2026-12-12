@@ -1,13 +1,13 @@
 import type { Lesson } from '@/types/content'
 
 /**
- * Lesson: choosing a partition column and dimensional modelling.
+ * Lesson: choosing a partition column and dimensional modeling.
  * Maps to exam Section 10 (design scalable Delta models; dimensional models).
  * Covers sample question 3 (good partition candidate = a DATE column).
  */
 export const dimensionalModelingLesson: Lesson = {
   id: 'dimensional-modeling',
-  title: 'Modelling for the questions you ask',
+  title: 'Modeling for the questions you ask',
   summary:
     'Pick a partition column by cardinality and query pattern, and shape analytics data as star-schema facts and dimensions.',
   estimatedMinutes: 10,
@@ -81,7 +81,7 @@ export const dimensionalModelingLesson: Lesson = {
     {
       id: 'concept-star',
       type: 'concept',
-      title: 'Dimensional modelling: facts and dimensions',
+      title: 'Dimensional modeling: facts and dimensions',
       body: 'For analytics, model gold-layer data as a **star schema**: a central **fact** table of measurable events (one row per sale, click, or post) surrounded by **dimension** tables describing the context (customer, product, date).\n\nFacts are tall and narrow with foreign keys and numbers; dimensions are short and wide with descriptive attributes. Analysts join facts to dimensions to slice metrics by any attribute.',
       takeaways: [
         'Fact = events + measures + foreign keys (grows fast).',

@@ -2,7 +2,7 @@ import type { Lesson } from '@/types/content'
 
 /**
  * Lesson: Delta Lake internals — metastore vs data operations, ACID, clones.
- * Maps to exam Section 10 (data modelling with Delta) and Section 6.
+ * Maps to exam Section 10 (data modeling with Delta) and Section 6.
  * Covers sample questions 1 (RENAME / metastore + ACID) and 8 (clone vs view).
  */
 export const deltaInternalsLesson: Lesson = {

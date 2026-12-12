@@ -37,7 +37,7 @@ export const liquidClusteringLesson: Lesson = {
       id: 'analogy-shelves',
       type: 'analogy',
       title: 'A warehouse that sorts itself',
-      body: 'Imagine a warehouse where every box holds a random mix of products. To find all the blue ones you open every box.\n\nNow imagine the staff quietly reorganise boxes so similar products sit together. Ask for blue and they hand you three boxes and ignore the rest — same warehouse, a fraction of the work.',
+      body: 'Imagine a warehouse where every box holds a random mix of products. To find all the blue ones you open every box.\n\nNow imagine the staff quietly reorganize boxes so similar products sit together. Ask for blue and they hand you three boxes and ignore the rest — same warehouse, a fraction of the work.',
       mapping: [
         { from: 'A box of mixed products', to: 'A data file containing every region' },
         { from: 'Boxes grouped by product', to: 'Clustering on the columns you filter' },
@@ -48,7 +48,7 @@ export const liquidClusteringLesson: Lesson = {
       id: 'concept-cluster-by',
       type: 'concept',
       title: 'CLUSTER BY the columns you filter on',
-      body: 'Declaring `CLUSTER BY (region, order_date)` tells Databricks to organise the table’s files so rows with similar values sit together. Filters on those columns then skip most files.\n\nPick the columns your queries actually filter and join on — usually a date plus one or two dimensions. Clustering columns nobody filters on costs maintenance and buys nothing.',
+      body: 'Declaring `CLUSTER BY (region, order_date)` tells Databricks to organize the table’s files so rows with similar values sit together. Filters on those columns then skip most files.\n\nPick the columns your queries actually filter and join on — usually a date plus one or two dimensions. Clustering columns nobody filters on costs maintenance and buys nothing.',
       takeaways: [
         'Cluster on the columns in your `WHERE` and `JOIN` clauses.',
         'A date plus one or two dimensions covers most analytical tables.',
@@ -66,7 +66,7 @@ export const liquidClusteringLesson: Lesson = {
           "CREATE TABLE main.sales.orders (\n  order_id BIGINT, region STRING, order_date DATE, amount DECIMAL(10,2)\n) CLUSTER BY (order_date, region);\n\n-- Six months on, the dashboards filter differently. No table rewrite:\nALTER TABLE main.sales.orders CLUSTER BY (order_date, customer_id);\n\n-- Or let Databricks choose, from how the table is actually queried:\nALTER TABLE main.sales.orders CLUSTER BY AUTO;",
       },
       explanation:
-        'Changing the clustering keys is a **metadata** change: new data lands in the new arrangement and background maintenance gradually reorganises the rest. Nothing has to be rebuilt, which is exactly what static partitioning could never offer.',
+        'Changing the clustering keys is a **metadata** change: new data lands in the new arrangement and background maintenance gradually reorganizes the rest. Nothing has to be rebuilt, which is exactly what static partitioning could never offer.',
     },
     {
       id: 'concept-vs-partitioning',
@@ -129,7 +129,7 @@ export const liquidClusteringLesson: Lesson = {
         'Changing a table’s clustering columns requires rewriting the whole table.',
       answer: false,
       explanation:
-        'That is the headline advantage over partitioning. `ALTER TABLE … CLUSTER BY (...)` changes the keys as a metadata operation: new data follows them immediately and background maintenance reorganises existing data over time.',
+        'That is the headline advantage over partitioning. `ALTER TABLE … CLUSTER BY (...)` changes the keys as a metadata operation: new data follows them immediately and background maintenance reorganizes existing data over time.',
     },
     {
       id: 'flash-cluster',

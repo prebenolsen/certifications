@@ -18,7 +18,7 @@ export const computeIntroLesson: Lesson = {
       id: 'concept-workspace',
       type: 'concept',
       title: 'The workspace',
-      body: 'The **workspace** is what you log into: a browser environment holding your code, queries, dashboards, scheduled jobs and the folders they live in.\n\nOne detail worth knowing early — organisations usually run **several** workspaces, typically one per environment (development, test, production) or per department. The tables they read are shared and governed centrally; the workspace is just the room you work in.',
+      body: 'The **workspace** is what you log into: a browser environment holding your code, queries, dashboards, scheduled jobs and the folders they live in.\n\nOne detail worth knowing early — organizations usually run **several** workspaces, typically one per environment (development, test, production) or per department. The tables they read are shared and governed centrally; the workspace is just the room you work in.',
       takeaways: [
         'A workspace is where you work, not where the data is stored.',
         'Several workspaces, one governance layer over the same data.',
@@ -124,7 +124,7 @@ export const computeIntroLesson: Lesson = {
       type: 'recap',
       title: 'The room, the tools, the meter',
       points: [
-        'A **workspace** is the environment you log into; organisations run several.',
+        'A **workspace** is the environment you log into; organizations run several.',
         'A **notebook** is code plus its output, and does nothing until compute is attached.',
         'A **cluster** is machines on demand: **all-purpose** for interactive work, **job** for scheduled runs.',
         'A **SQL warehouse** runs SQL and stores nothing.',
