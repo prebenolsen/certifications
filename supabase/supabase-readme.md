@@ -20,6 +20,8 @@ Sign-in is a **passwordless email magic link** — no passwords stored.
    - [`02_policies.sql`](./02_policies.sql) — Row Level Security policies.
    - [`03_quiz_knowledge.sql`](./03_quiz_knowledge.sql) — the quiz table with its
      own policies.
+   - [`04_lesson_time.sql`](./04_lesson_time.sql) — the lesson time table for the
+     module timer, with its own policies. Safe to re-run, like `03`.
 
 **`01` and `02` are single-run only** — `create policy` has no `if not exists`,
 so re-running `02` fails on the policies it already created. `03` is written with
@@ -27,7 +29,7 @@ so re-running `02` fails on the policies it already created. `03` is written wit
 can be applied on its own to a project that was set up before quizzes existed.
 Anything added later should follow `03`'s pattern in a new numbered file.
 
-This creates three application tables. They all use the `certifications_`
+This creates four application tables. They all use the `certifications_`
 prefix; Supabase's shared built-in `auth.users` table is referenced but not
 created by this app:
 
@@ -36,6 +38,10 @@ created by this app:
 | `certifications_profiles` | One row per user (auto-created on sign-up). |
 | `certifications_lesson_progress` | One row per (user, cert, lesson): viewed cards, answers, completed. |
 | `certifications_quiz_knowledge` | One row per (user, cert, module, question): what the learner got wrong, and whether it is resolved. |
+| `certifications_lesson_time` | One row per (user, cert, lesson): active seconds spent the first time through. |
+
+Without `04`, the module timer still works but its times stay in the browser;
+all other progress syncs as usual.
 
 Quiz **attempt history and unsubmitted drafts are not synced** — they stay in
 localStorage, so a half-finished exam does not follow you to another device.

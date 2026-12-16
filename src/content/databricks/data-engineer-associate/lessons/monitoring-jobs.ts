@@ -19,7 +19,7 @@ export const monitoringJobsLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The job that failed slowly',
-      body: 'Nothing ever *failed*. But over six weeks the nightly ETL crept from 40 minutes to 3 hours as data grew. One morning it collided with the 8am dashboard refresh, and the CFO saw yesterday’s numbers.\n\nGreen checkmarks are not health. **Trends** are health: durations, failure rates, which task keeps breaking. Lakeflow Jobs records all of it; this lesson shows where to look and how to read it.',
+      body: 'Nothing ever *failed*. But over six weeks the nightly ETL crept from 40 minutes to 3 hours as data grew. One morning the ETL collided with the 8am dashboard refresh, and the CFO saw yesterday’s numbers.\n\nGreen checkmarks are not health. **Trends** are health: durations, failure rates, which task keeps breaking. Lakeflow Jobs records all of these trends; this lesson shows where to look and how to read it.',
       atWork:
         'Good data engineers look at run *durations* weekly, not just at failure alerts.',
     },
@@ -27,9 +27,9 @@ export const monitoringJobsLesson: Lesson = {
       id: 'concept-runhistory',
       type: 'concept',
       title: 'The run history: your baseline',
-      body: 'Every job’s **Runs** tab keeps its **run history**: each run’s status, start time and duration, charted to compare current runs **against the historical baseline**. It covers the last **60 days**; export anything you need longer.\n\nThree shapes to recognize:\n\n• **Creep**: durations growing run over run, as data growth outpaces the design.\n• **Step**: a sudden jump after a deploy or config change — a regression that shipped.\n• **Flapping**: intermittent failures, often hidden by retries, from a flaky dependency.',
+      body: 'Every job’s **Runs** tab keeps its **run history**: each run’s status, start time and duration, charted to compare current runs **against the historical baseline**. The run history covers the last **60 days**; export anything you need longer.\n\nThree shapes to recognize:\n\n• **Creep**: durations growing run over run, as data growth outpaces the design.\n• **Step**: a sudden jump after a deploy or config change — a regression that shipped.\n• **Flapping**: intermittent failures, often hidden by retries, from a flaky dependency.',
       takeaways: [
-        'Compare against the baseline, not against “did it finish”.',
+        'Compare runs against the baseline, not against “did it finish”.',
         'Creep, steps and flapping are the trend shapes to know.',
         'UI run history goes back 60 days.',
       ],
@@ -48,7 +48,7 @@ export const monitoringJobsLesson: Lesson = {
       id: 'concept-runs-page',
       type: 'concept',
       title: 'All jobs at once: Jobs & Pipelines → Runs',
-      body: 'A job’s Runs tab answers questions about that job. For “what failed overnight anywhere?”, the workspace-level **Runs** tab under **Jobs & Pipelines** lists runs of **every job and pipeline** for the last 60 days.\n\nIt filters by job name, status, run ID, error code, run-as identity and time window. A **Top 5 error types** table groups identical failures, so twenty runs that failed on one expired credential show up as one problem.',
+      body: 'A job’s Runs tab answers questions about that job. For “what failed overnight anywhere?”, the workspace-level **Runs** tab under **Jobs & Pipelines** lists runs of **every job and pipeline** for the last 60 days.\n\nThe page filters by job name, status, run ID, error code, run-as identity and time window. A **Top 5 error types** table groups identical failures, so twenty runs that failed on one expired credential show up as one problem.',
       takeaways: [
         'Workspace-wide view of job and pipeline runs, 60 days.',
         'Filters plus “Top 5 error types” for spotting shared causes.',
@@ -74,9 +74,9 @@ export const monitoringJobsLesson: Lesson = {
       id: 'concept-statuses',
       type: 'concept',
       title: 'Run and task statuses',
-      body: 'A **run** is one of: Queued, Pending, Running, Skipped, Succeeded, **Succeeded with failures**, Failed, **Timed Out**, Canceling, Canceled.\n\nA **task** has four more statuses:\n\n• **Upstream failed**: its *Run if* condition (by default “all dependencies succeeded”) was not met.\n• **Excluded**: a different *Run if* condition, such as “at least one failed”, was not met.\n• **Disabled**.\n• **Waiting for retry**.\n\nA run’s outcome comes from its **leaf tasks**, the ones nothing depends on. If an upstream task failed but every leaf succeeded, the run is **Succeeded with failures**. A typical case is a cleanup task set to run if “all done”.',
+      body: 'A **run** is one of: Queued, Pending, Running, Skipped, Succeeded, **Succeeded with failures**, Failed, **Timed Out**, Canceling, Canceled.\n\nA **task** has four more statuses:\n\n• **Upstream failed**: the task’s *Run if* condition (by default “all dependencies succeeded”) was not met.\n• **Excluded**: a different *Run if* condition, such as “at least one failed”, was not met.\n• **Disabled**.\n• **Waiting for retry**.\n\nA run’s outcome comes from its **leaf tasks**, the ones nothing depends on. If an upstream task failed but every leaf succeeded, the run is **Succeeded with failures**. A typical case is a cleanup task set to run if “all done”.',
       takeaways: [
-        'Upstream failed = never ran because a dependency failed.',
+        'Upstream failed = the task never ran because a dependency failed.',
         'Succeeded with failures = leaves succeeded, something upstream did not.',
         'Timed Out = exceeded the configured timeout.',
       ],
@@ -94,11 +94,11 @@ export const monitoringJobsLesson: Lesson = {
       id: 'concept-dagview',
       type: 'concept',
       title: 'Diagnosing a run: the DAG and repair',
-      body: 'Inside one run, the task graph shows each task’s status. When several are red or grey, find the **furthest-upstream failure**. Everything downstream of it is *Upstream failed* because of it, not broken on its own.\n\nFix the cause, then **repair the run**. A **repair run** re-executes only the unsuccessful tasks (failed, canceled, upstream failed) and their dependents, keeping the successful work. Repaired tasks use the job’s *current* settings, so you can fix code or compute first and override parameters. Repair needs at least two tasks; a single-task job is just run again.',
+      body: 'Inside one run, the task graph shows each task’s status. When several tasks are red or grey, find the **furthest-upstream failure**. Every task downstream of that failure is *Upstream failed* because of it, not broken on its own.\n\nFix the cause, then **repair the run**. A **repair run** re-executes only the unsuccessful tasks (failed, canceled, upstream failed) and their dependents, keeping the successful work. Repaired tasks use the job’s *current* settings, so you can fix code or compute first and override parameters. Repair needs at least two tasks; a single-task job is just run again.',
       takeaways: [
         'Trace red tasks upstream: fix causes, not casualties.',
         'Repair run = rerun unsuccessful tasks and their dependents only.',
-        'Uses current settings, so fix first, then repair.',
+        'A repair run uses the job’s current settings, so fix first, then repair.',
       ],
     },
     {
@@ -124,13 +124,13 @@ export const monitoringJobsLesson: Lesson = {
       title: 'Debugging the casualty',
       myth: '“The gold-layer task fails every night, so something is wrong with the gold notebook.”',
       reality:
-        'Check its *upstreams* first. A task whose input table is empty or late fails with errors that look local (“table not found”, nulls everywhere). The cause is an upstream task that misbehaved without failing. The DAG view answers “what ran before this, and how did it go?” at a glance.',
+        'Check the gold task’s *upstreams* first. A task whose input table is empty or late fails with errors that look local (“table not found”, nulls everywhere). The cause is an upstream task that misbehaved without failing. The DAG view answers “what ran before this, and how did it go?” at a glance.',
     },
     {
       id: 'concept-diagnose',
       type: 'concept',
       title: 'Reading the failure, with help',
-      body: 'Clicking a failed task opens its **output**: the error and stack trace, and the notebook with the failing cell highlighted. It also links to the **driver logs** and to the **Spark UI** on classic compute, or the query profile on serverless.\n\nFor a failed run, the Jobs UI also offers **Diagnose error**: Databricks’ in-workspace AI assistant reads the error and context and proposes a cause and fix. The docs now call this assistant **Genie Code**; older material and the exam call it the **Databricks Assistant**. The same Diagnose error action exists on failed notebook cells.',
+      body: 'Clicking a failed task opens its **output**: the error and stack trace, and the notebook with the failing cell highlighted. The output page also links to the **driver logs** and to the **Spark UI** on classic compute, or the query profile on serverless.\n\nFor a failed run, the Jobs UI also offers **Diagnose error**: Databricks’ in-workspace AI assistant reads the error and context and proposes a cause and fix. The docs now call this assistant **Genie Code**; older material and the exam call it the **Databricks Assistant**. The same Diagnose error action exists on failed notebook cells.',
       takeaways: [
         'Task output → error, failing cell, logs, Spark UI.',
         '**Diagnose error** = AI explanation and fix proposal for a failure.',
@@ -140,7 +140,7 @@ export const monitoringJobsLesson: Lesson = {
       id: 'concept-system-tables',
       type: 'concept',
       title: 'System tables: history across every job',
-      body: 'The UI covers one workspace and 60 days. For failure rates across hundreds of jobs, or trends over a year, query the **system tables**: Databricks-managed, read-only tables in the `system` catalog that record platform activity.\n\nJobs live in **`system.lakeflow`** (formerly `system.workflow`):\n\n• `jobs`, `job_tasks`: definitions, with history of changes.\n• `job_run_timeline`, `job_task_run_timeline`: every run and task run, with start/end time and `result_state`.\n• `pipelines`, `pipeline_update_timeline`: the same for pipelines.\n\nRetention is **395 days**. Join with **`system.billing.usage`** to put a cost on each job.',
+      body: 'The UI covers one workspace and 60 days. For failure rates across hundreds of jobs, or trends over a year, query the **system tables**: Databricks-managed, read-only tables in the `system` catalog that record platform activity.\n\nJob records live in **`system.lakeflow`** (formerly `system.workflow`):\n\n• `jobs`, `job_tasks`: definitions, with history of changes.\n• `job_run_timeline`, `job_task_run_timeline`: every run and task run, with start/end time and `result_state`.\n• `pipelines`, `pipeline_update_timeline`: the same for pipelines.\n\nThese tables keep **395 days** of history. Join them with **`system.billing.usage`** to put a cost on each job.',
       takeaways: [
         '`system.lakeflow.*` = run history as SQL, 395 days.',
         'Failure rates, duration percentiles, cost per job.',
@@ -150,7 +150,7 @@ export const monitoringJobsLesson: Lesson = {
       id: 'example-failure-rate',
       type: 'example',
       title: 'Failure rate per job, last 30 days',
-      intro: 'Runs longer than an hour span several rows; the final state is on the last one, so filter out `NULL` states:',
+      intro: 'Runs longer than an hour span several rows; the final state is on the last row, so filter out `NULL` states:',
       code: {
         language: 'sql',
         content:
@@ -163,7 +163,7 @@ export const monitoringJobsLesson: Lesson = {
       id: 'concept-other-logs',
       type: 'concept',
       title: 'Pipelines and SQL have their own records',
-      body: 'A pipeline task in a job is a Lakeflow Spark Declarative Pipeline. Its detail lives in the pipeline’s **event log**: every update’s progress, errors, **data-quality expectation results** (rows passed, dropped, failed), and lineage. Query it with `SELECT * FROM event_log(\'<pipeline-id>\')`, or publish it to a Unity Catalog table in the pipeline settings.\n\nSQL on SQL warehouses is recorded in **Query History**: each query’s status, duration, user and query profile. It is also queryable as the `system.query.history` table.',
+      body: 'A pipeline task in a job is a Lakeflow Spark Declarative Pipeline. The detail of a pipeline task lives in the pipeline’s **event log**: every update’s progress, errors, **data-quality expectation results** (rows passed, dropped, failed), and lineage. Query the event log with `SELECT * FROM event_log(\'<pipeline-id>\')`, or publish it to a Unity Catalog table in the pipeline settings.\n\nSQL on SQL warehouses is recorded in **Query History**: each query’s status, duration, user and query profile. Query History is also queryable as the `system.query.history` table.',
       takeaways: [
         'Pipeline health → event log (`event_log()`): progress, errors, expectations.',
         'SQL warehouse queries → Query History / `system.query.history`.',
@@ -184,8 +184,8 @@ export const monitoringJobsLesson: Lesson = {
       optionFeedback: {
         a: 'The run history charts duration per run over time, which is exactly the baseline comparison and the start of the trend.',
         b: 'Logs can explain *why* one run behaved as it did, but say nothing about the baseline or when the trend began.',
-        c: 'One more data point, no baseline, and an extra compute bill.',
-        d: 'Useful for diagnosing a slow stage once you know there is a problem, but it covers one run, not the trend.',
+        c: 'A rerun gives one more data point, no baseline, and an extra compute bill.',
+        d: 'The Spark UI is useful for diagnosing a slow stage once you know there is a problem, but it covers one run, not the trend.',
       },
       explanation:
         '“Abnormal” only has meaning against a baseline. The Lakeflow Jobs **run history** shows each run’s duration over time, so one view tells whether tonight is an outlier and which earlier run started the change. Logs, the Spark UI and reruns describe single runs.',
@@ -205,7 +205,7 @@ export const monitoringJobsLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'Works, but reruns `ingest` and `clean` for nothing.',
+        a: 'Run now works, but reruns `ingest` and `clean` for nothing.',
         b: 'Repair run re-executes only unsuccessful tasks and their dependents, using the job’s current settings, so the fix is picked up.',
         c: '“Upstream failed” tasks never ran; they are casualties of `enrich`, not separate problems.',
         d: 'A schema error fails the same way on every retry, and the data stays stale until tomorrow.',
@@ -230,7 +230,7 @@ export const monitoringJobsLesson: Lesson = {
       optionFeedback: {
         a: 'Manual, per job, and the UI only keeps 60 days of runs.',
         b: 'System tables keep 395 days of run history for every job and join to billing usage for cost.',
-        c: 'Good for recent failures, but limited to 60 days and not built for computing rates or cost.',
+        c: 'The Runs page is good for recent failures, but limited to 60 days and not built for computing rates or cost.',
         d: '`event_log()` is for Lakeflow Spark Declarative Pipelines, not job runs.',
       },
       explanation:
@@ -257,7 +257,7 @@ export const monitoringJobsLesson: Lesson = {
       points: [
         'Run history (60 days) = durations vs baseline; watch for creep, steps, flapping.',
         'Matrix view = runs × tasks colored by status; the Runs page covers all jobs.',
-        'Upstream failed = casualty; Succeeded with failures = leaves OK, upstream not.',
+        'Upstream failed = casualty; Succeeded with failures = leaf tasks OK, an upstream task failed.',
         'Trace to the furthest-upstream failure, fix it, then **repair run**.',
         '**Diagnose error** asks the AI assistant to explain a failure.',
         '`system.lakeflow.*` (395 days) + `system.billing.usage` for rates, trends and cost.',

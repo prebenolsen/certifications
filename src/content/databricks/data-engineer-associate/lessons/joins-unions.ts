@@ -30,11 +30,11 @@ export const joinsUnionsLesson: Lesson = {
       id: 'concept-inner-left',
       type: 'concept',
       title: 'Inner keeps matches; left keeps everything on one side',
-      body: 'An **inner join** keeps only rows that match on **both** sides. It is the default when no join type is given.\n\nA **left join** (left outer) keeps *every* left row and fills the right side’s columns with nulls where there is no match.\n\nThe question: if a row has no partner, should it disappear or survive with nulls? Report of record → usually **left**. Strict intersection → **inner**.',
+      body: 'An **inner join** keeps only rows that match on **both** sides. Inner is the default when no join type is given.\n\nA **left join** (left outer) keeps *every* left row and fills the right side’s columns with nulls where there is no match.\n\nThe question: if a row has no partner, should it disappear or survive with nulls? Report of record → usually **left**. Strict intersection → **inner**.',
       takeaways: [
         'inner = intersection; unmatched rows vanish. Default join type.',
         'left = every left row survives; right side may be null.',
-        'The wrong choice fails silently, so check counts.',
+        'The wrong join type fails silently, so check row counts.',
       ],
     },
     {
@@ -70,7 +70,7 @@ export const joinsUnionsLesson: Lesson = {
       id: 'concept-outer-cross',
       type: 'concept',
       title: 'Right, full and cross joins',
-      body: '• **Right join**: the mirror of left; every right row survives. Rarely written, because swapping the tables and using left reads better.\n• **Full outer join**: every row from **both** sides survives; nulls fill whichever side has no match. Use it to reconcile two sources ("which records are only in system A, only in B, or in both?").\n• **Cross join**: no key at all. Every left row pairs with every right row: 4 sizes × 5 colors = 20 rows. Useful for generating combinations. By accident it is catastrophic: a join condition that matches everything turns a million rows into a trillion.',
+      body: '• **Right join**: the mirror of left; every right row survives. Rarely written, because swapping the tables and using left reads better.\n• **Full outer join**: every row from **both** sides survives; nulls fill whichever side has no match. Use a full outer join to reconcile two sources ("which records are only in system A, only in B, or in both?").\n• **Cross join**: no key at all. Every left row pairs with every right row: 4 sizes × 5 colors = 20 rows. Useful for generating combinations. An accidental cross join is catastrophic: a join condition that matches everything turns a million rows into a trillion.',
       takeaways: [
         'full = union of left and right survivors.',
         'cross = Cartesian product; rows multiply.',
@@ -80,11 +80,11 @@ export const joinsUnionsLesson: Lesson = {
       id: 'concept-semi-anti',
       type: 'concept',
       title: 'Semi and anti joins: filter by existence',
-      body: 'Sometimes you only need to know whether a match **exists**, not the other table’s columns.\n\n• **Left semi join**: left rows that **have** a match on the right. Only left columns come back, and each left row appears **at most once** even if it matches many right rows. It is `WHERE EXISTS` written as a join.\n• **Left anti join**: left rows with **no** match on the right. It is `WHERE NOT EXISTS`, and the standard way to find orphans (orders whose customer doesn’t exist) or incoming records not yet loaded.\n\nPySpark: `how="left_semi"`, `how="left_anti"`. SQL: `LEFT SEMI JOIN`, `LEFT ANTI JOIN`.',
+      body: 'Sometimes you only need to know whether a match **exists**, not the other table’s columns.\n\n• **Left semi join**: left rows that **have** a match on the right. Only left columns come back, and each left row appears **at most once** even if it matches many right rows. A semi join is `WHERE EXISTS` written as a join.\n• **Left anti join**: left rows with **no** match on the right. An anti join is `WHERE NOT EXISTS`, and the standard way to find orphans (orders whose customer doesn’t exist) or incoming records not yet loaded.\n\nPySpark: `how="left_semi"`, `how="left_anti"`. SQL: `LEFT SEMI JOIN`, `LEFT ANTI JOIN`.',
       takeaways: [
         'semi = keep left rows WITH a match; never duplicates them.',
         'anti = keep left rows WITHOUT a match; finds orphans and new records.',
-        'Both return only the left table’s columns.',
+        'Semi and anti joins return only the left table’s columns.',
       ],
     },
     {
@@ -106,7 +106,7 @@ export const joinsUnionsLesson: Lesson = {
       title: 'The duplicate-column trap',
       myth: '“`orders.join(customers, orders.customer_id == customers.customer_id)` and `orders.join(customers, "customer_id")` are the same join.”',
       reality:
-        'They match the same rows, but the results differ. Joining on an **expression** keeps **both** `customer_id` columns, so a later `select("customer_id")` fails with an *ambiguous reference* error. Joining on a **column name** (or list of names) keeps **one** copy. After an expression join, select through the parent DataFrame (`orders.customer_id`) or drop one side’s column. In SQL, `JOIN … USING (customer_id)` behaves like the name form.',
+        'The two joins match the same rows, but the results differ. Joining on an **expression** keeps **both** `customer_id` columns, so a later `select("customer_id")` fails with an *ambiguous reference* error. Joining on a **column name** (or list of names) keeps **one** copy of the column. After an expression join, select through the parent DataFrame (`orders.customer_id`) or drop one side’s column. In SQL, `JOIN … USING (customer_id)` behaves like the name form.',
     },
     {
       id: 'mcq-anti',
@@ -135,10 +135,10 @@ export const joinsUnionsLesson: Lesson = {
       id: 'concept-broadcast',
       type: 'concept',
       title: 'Broadcast joins: skip the shuffle',
-      body: 'Joining two big DataFrames forces a **shuffle**: rows with the same key travel across the network to meet on the same executor. That is the most expensive thing Spark does.\n\nIf one side is **small** (a country-code lookup, a product dimension), Spark can instead **broadcast** a full copy of it to every executor. The big table never moves; each executor joins its own partitions locally. Spark does this automatically below a size threshold, covered in the tuning lesson. You can force it with `F.broadcast(small_df)` or the SQL hint `/*+ BROADCAST(c) */`.',
+      body: 'Joining two big DataFrames forces a **shuffle**: rows with the same key travel across the network to meet on the same executor. A shuffle is the most expensive thing Spark does.\n\nIf one side is **small** (a country-code lookup, a product dimension), Spark can instead **broadcast** a full copy of the small side to every executor. The big table never moves; each executor joins its own partitions locally. Spark broadcasts automatically below a size threshold, covered in the tuning lesson. You can force a broadcast with `F.broadcast(small_df)` or the SQL hint `/*+ BROADCAST(c) */`.',
       takeaways: [
         'Broadcast = ship the small table everywhere; the big table stays put.',
-        'Force it: `big.join(F.broadcast(small), "key")`.',
+        'Force a broadcast: `big.join(F.broadcast(small), "key")`.',
         'Never broadcast the big side: every executor would need a full copy.',
       ],
     },
@@ -161,7 +161,7 @@ export const joinsUnionsLesson: Lesson = {
         d: 'Manual splitting adds complexity without removing the shuffle.',
       },
       explanation:
-        'When one join side fits in executor memory, broadcasting it removes the shuffle of the large side. It is usually the single biggest join speedup available.',
+        'When one join side fits in executor memory, broadcasting it removes the shuffle of the large side. Broadcasting is usually the single biggest join speedup available.',
       examObjective:
         'Combine DataFrames with operations such as Inner join, left join, broadcast join, multiple keys, cross join, union, and union all.',
     },
@@ -172,7 +172,7 @@ export const joinsUnionsLesson: Lesson = {
         'After a left join of orders (1M rows) to customers, the result can have fewer than 1M rows.',
       answer: false,
       explanation:
-        'A left join never drops left-side rows: every order survives, with null customer columns if unmatched. It can have **more** rows if a customer id matches several customer rows, another reason to check counts after joining.',
+        'A left join never drops left-side rows: every order survives, with null customer columns if unmatched. The result can have **more** rows if a customer id matches several customer rows, another reason to check counts after joining.',
     },
     {
       id: 'concept-union',
@@ -201,7 +201,7 @@ export const joinsUnionsLesson: Lesson = {
       title: 'The union() dedup trap',
       myth: '“SQL’s UNION removes duplicates, so DataFrame union() does too.”',
       reality:
-        'DataFrame **`union()` keeps duplicates**: it behaves like SQL `UNION ALL`, not `UNION`. To deduplicate, call `.distinct()` after the union, or `dropDuplicates([...])` on a key. Teams porting SQL to PySpark hit this constantly; the symptom is inflated counts, not an error.',
+        'DataFrame **`union()` keeps duplicates**: it behaves like SQL `UNION ALL`, not `UNION`. To deduplicate, call `.distinct()` after the union, or `dropDuplicates([...])` on a key. Teams porting SQL to PySpark hit this trap constantly; the symptom is inflated counts, not an error.',
     },
     {
       id: 'tf-union-sql',
@@ -210,13 +210,13 @@ export const joinsUnionsLesson: Lesson = {
         'In Databricks SQL, `SELECT id FROM a UNION SELECT id FROM b` returns duplicate ids when the same id appears in both tables.',
       answer: false,
       explanation:
-        'SQL `UNION` (= `UNION DISTINCT`) removes duplicate rows. `UNION ALL` keeps them. The DataFrame methods `union()` and `unionByName()` behave like `UNION ALL`.',
+        'SQL `UNION` (= `UNION DISTINCT`) removes duplicate rows. `UNION ALL` keeps duplicates. The DataFrame methods `union()` and `unionByName()` behave like `UNION ALL`.',
     },
     {
       id: 'flash-union',
       type: 'flashcard',
       front: 'DataFrame `union()` behaves like which SQL operator, UNION or UNION ALL? And how does it match columns?',
-      back: '**UNION ALL**: duplicates are kept (add `.distinct()` for UNION). It matches columns **by position**; use `unionByName()` to match by name.',
+      back: '**UNION ALL**: duplicates are kept (add `.distinct()` for UNION). `union()` matches columns **by position**; use `unionByName()` to match by name.',
     },
     {
       id: 'recap',
@@ -224,7 +224,7 @@ export const joinsUnionsLesson: Lesson = {
       title: 'You can now combine data deliberately',
       points: [
         'inner (default) = matches only; left/right = one side survives; full = both survive; cross = every combination.',
-        'left_semi = left rows with a match; left_anti = left rows without one (orphans). Left columns only.',
+        'left_semi = left rows with a match; left_anti = left rows without a match (orphans). Both return left columns only.',
         'Join on a column name to avoid duplicate, ambiguous key columns.',
         'Broadcast the small side to remove the shuffle.',
         'SQL UNION dedups; UNION ALL and DataFrame union() keep everything. unionByName matches by name.',

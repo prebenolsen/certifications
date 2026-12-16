@@ -25,7 +25,7 @@ export const jobParametersLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The notebook with a date typed into it',
-      body: 'The daily load notebook starts with `run_date = "2026-03-14"`. Every morning someone edits the date and clicks Run. Backfilling last week means seven edits. And the downstream task that should skip the gold rebuild when zero rows arrived cannot know how many arrived.\n\nTwo problems: getting values **into** a task (the date), and passing a small result **from** one task to the next (the row count). Lakeflow Jobs has a mechanism for each.',
+      body: 'The daily load notebook starts with `run_date = "2026-03-14"`. Every morning someone edits the date and clicks Run. Backfilling last week means seven edits. And the downstream task that should skip the gold rebuild when zero rows arrived cannot know how many rows arrived.\n\nTwo problems: getting values **into** a task (the date), and passing a small result **from** one task to the next (the row count). Lakeflow Jobs has a mechanism for each.',
       atWork:
         'A notebook that needs editing before each run is not yet a production task.',
     },
@@ -33,11 +33,11 @@ export const jobParametersLesson: Lesson = {
       id: 'concept-job-vs-task-params',
       type: 'concept',
       title: 'Job parameters vs task parameters',
-      body: '**Job parameters** are key–value pairs defined once on the job, each with a default. They are **pushed down automatically** to every task that takes key–value parameters, such as notebooks. A run can override them via **Run now with different parameters**, the API, a Run Job task, or a repair. A value can be any JSON, including an array.\n\n**Task parameters** belong to one task only.\n\nWhen a job parameter and a task parameter share a **key, the job parameter wins**. That is deliberate: a job-level override (say, a backfill date) must reach every task, not be shadowed by one task’s default.',
+      body: '**Job parameters** are key–value pairs defined once on the job, each with a default. Job parameters are **pushed down automatically** to every task that takes key–value parameters, such as notebooks. A run can override the defaults via **Run now with different parameters**, the API, a Run Job task, or a repair. A value can be any JSON, including an array.\n\n**Task parameters** belong to one task only.\n\nWhen a job parameter and a task parameter share a **key, the job parameter wins**. This precedence is deliberate: a job-level override (say, a backfill date) must reach every task, not be shadowed by one task’s default.',
       takeaways: [
         'Job parameters: defined once, pushed to all tasks, overridable per run.',
         'Same key on both levels → the **job parameter takes precedence**.',
-        'Override at run time: **Run now with different parameters**.',
+        'Override job parameters at run time: **Run now with different parameters**.',
       ],
     },
     {
@@ -74,7 +74,7 @@ export const jobParametersLesson: Lesson = {
       id: 'concept-reading-params',
       type: 'concept',
       title: 'How code reads its parameters',
-      body: 'How a parameter arrives depends on the task type:\n\n• **Notebook**: as a **widget**, a notebook input field read with `dbutils.widgets.get("name")`. `dbutils` (Databricks Utilities) is pre-loaded in every notebook, like `spark`.\n• **Python script**: as command-line arguments, read with `sys.argv` or `argparse`.\n• **Python wheel**: as keyword arguments to the entry point.\n• **Tasks that take a JSON array** of parameters do not get job parameters pushed down; they reference them explicitly with `{{job.parameters.<name>}}`.\n\nWidget values arrive as **strings**. Cast them (`int(...)`, `to_date(...)`) before using them as numbers or dates.',
+      body: 'How a parameter arrives depends on the task type:\n\n• **Notebook**: as a **widget**, a notebook input field read with `dbutils.widgets.get("name")`. `dbutils` (Databricks Utilities) is pre-loaded in every notebook, like `spark`.\n• **Python script**: as command-line arguments, read with `sys.argv` or `argparse`.\n• **Python wheel**: as keyword arguments to the entry point.\n• **Tasks that take a JSON array** of parameters do not get job parameters pushed down; such tasks reference job parameters explicitly with `{{job.parameters.<name>}}`.\n\nWidget values arrive as **strings**, so cast them (`int(...)`, `to_date(...)`) before using them as numbers or dates.',
       takeaways: [
         'Notebook task → `dbutils.widgets.get("name")`.',
         'Python script → `sys.argv` / `argparse`.',
@@ -92,13 +92,13 @@ export const jobParametersLesson: Lesson = {
           'dbutils.widgets.text("run_date", "2026-03-14")   # creates the widget; default for interactive use\nrun_date = dbutils.widgets.get("run_date")         # in a job run: the parameter value\n\n(spark.read.table("main.sales.orders_bronze")\n   .where(f"order_date = \'{run_date}\'")\n   .write.mode("overwrite")\n   .option("replaceWhere", f"order_date = \'{run_date}\'")\n   .saveAsTable("main.sales.orders_silver"))',
       },
       explanation:
-        'Run by hand, the widget shows the default. Run by the job, the parameter value replaces it, so one notebook serves daily runs and backfills. Overwriting only that date (`replaceWhere`) makes reruns safe.',
+        'Run by hand, the widget shows the default. Run by the job, the parameter value replaces the default, so one notebook serves daily runs and backfills. Overwriting only the rows for that date (`replaceWhere`) makes reruns safe.',
     },
     {
       id: 'concept-dynamic-refs',
       type: 'concept',
       title: 'Dynamic value references: values the job fills in',
-      body: 'A parameter value can contain a **dynamic value reference** in double curly braces. The job replaces it with a real value when the run starts:\n\n• `{{job.id}}`, `{{job.name}}`, `{{job.run_id}}`, `{{job.repair_count}}`\n• `{{job.start_time.iso_date}}` (also `.iso_datetime`, `.year`, `.month`, `.day`, `.hour`, `.is_weekday`, `.timestamp_ms` …)\n• `{{job.parameters.<name>}}`\n• `{{job.trigger.type}}`, `{{job.trigger.file_arrival.location}}`, `{{job.trigger.table_update.updated_tables}}`\n• `{{task.name}}`, `{{task.run_id}}`, `{{task.execution_count}}`\n• upstream tasks: `{{tasks.<task>.values.<key>}}`, `{{tasks.<task>.result_state}}`\n\nThe opening scenario’s fix: a job parameter `run_date` with the default `{{job.start_time.iso_date}}`. Each run gets its own date; a backfill overrides it.',
+      body: 'A parameter value can contain a **dynamic value reference** in double curly braces. The job replaces the reference with a real value when the run starts:\n\n• `{{job.id}}`, `{{job.name}}`, `{{job.run_id}}`, `{{job.repair_count}}`\n• `{{job.start_time.iso_date}}` (also `.iso_datetime`, `.year`, `.month`, `.day`, `.hour`, `.is_weekday`, `.timestamp_ms` …)\n• `{{job.parameters.<name>}}`\n• `{{job.trigger.type}}`, `{{job.trigger.file_arrival.location}}`, `{{job.trigger.table_update.updated_tables}}`\n• `{{task.name}}`, `{{task.run_id}}`, `{{task.execution_count}}`\n• upstream tasks: `{{tasks.<task>.values.<key>}}`, `{{tasks.<task>.result_state}}`\n\nThe opening scenario’s fix: a job parameter `run_date` with the default `{{job.start_time.iso_date}}`. Each run gets its own date; a backfill overrides the default.',
       takeaways: [
         '`{{…}}` references are resolved at run time.',
         '`{{job.start_time.iso_date}}` = the run’s start date, `YYYY-MM-DD`.',
@@ -111,7 +111,7 @@ export const jobParametersLesson: Lesson = {
       title: 'Using the old reference names',
       myth: '“`{{run_id}}`, `{{job_id}}` and `{{start_date}}` are the references to use; that is what most examples show.”',
       reality:
-        'Those are the **deprecated** forms. Current replacements:\n• `{{job_id}}` → `{{job.id}}`\n• `{{run_id}}` → `{{task.run_id}}` (the **task** run, not the job run)\n• `{{parent_run_id}}` → `{{job.run_id}}`\n• `{{start_date}}` / `{{start_time}}` → `{{job.start_time.<arg>}}`\n• `{{task_retry_count}}` → `{{task.execution_count}}`\n• `{{task_key}}` → `{{task.name}}`\nThe trap is `{{run_id}}`: it always meant the task run, so code using it as a job-level identifier was already wrong.',
+        'Those three references are the **deprecated** forms. Current replacements:\n• `{{job_id}}` → `{{job.id}}`\n• `{{run_id}}` → `{{task.run_id}}` (the **task** run, not the job run)\n• `{{parent_run_id}}` → `{{job.run_id}}`\n• `{{start_date}}` / `{{start_time}}` → `{{job.start_time.<arg>}}`\n• `{{task_retry_count}}` → `{{task.execution_count}}`\n• `{{task_key}}` → `{{task.name}}`\nThe trap is `{{run_id}}`: it always meant the task run, so code using it as a job-level identifier was already wrong.',
     },
     {
       id: 'tf-precedence',
@@ -126,7 +126,7 @@ export const jobParametersLesson: Lesson = {
       id: 'concept-task-values',
       type: 'concept',
       title: 'Task values: small results passed downstream',
-      body: 'Parameters flow **into** a run. To pass a result **from one task to a later one**, a task sets a **task value**:\n\n`dbutils.jobs.taskValues.set(key="row_count", value=n)`\n\nA downstream task reads it in one of two ways:\n• as a reference in its parameters or an If/else condition: `{{tasks.ingest.values.row_count}}` (the documented preference);\n• in code: `dbutils.jobs.taskValues.get(taskKey="ingest", key="row_count", debugValue=0)`.\n\nThe value must be JSON-serializable and at most **48 KiB** as JSON: counts, flags, dates, a list of table names. Setting task values is Python only. Outside a job, `get` returns `debugValue`, so the notebook can be developed interactively.',
+      body: 'Parameters flow **into** a run. To pass a result **from one task to a later one**, a task sets a **task value**:\n\n`dbutils.jobs.taskValues.set(key="row_count", value=n)`\n\nA downstream task reads the task value in one of two ways:\n• as a reference in its parameters or an If/else condition: `{{tasks.ingest.values.row_count}}` (the documented preference);\n• in code: `dbutils.jobs.taskValues.get(taskKey="ingest", key="row_count", debugValue=0)`.\n\nThe value must be JSON-serializable and at most **48 KiB** as JSON: counts, flags, dates, a list of table names. Setting task values is Python only. Outside a job, `get` returns `debugValue`, so the notebook can be developed interactively.',
       takeaways: [
         '`taskValues.set` upstream; `{{tasks.<task>.values.<key>}}` downstream.',
         'Small JSON values only (≤ 48 KiB) — metadata, not data.',
@@ -163,13 +163,13 @@ export const jobParametersLesson: Lesson = {
       title: 'Passing a DataFrame between tasks',
       myth: '“Task 1 builds a cleaned DataFrame; it can hand the DataFrame to task 2 as a task value, or task 2 can just use the same variable.”',
       reality:
-        'Tasks do not share memory. Each runs in its own context, often on different compute, so a Python variable from task 1 does not exist in task 2. Task values are capped at 48 KiB of JSON. Write the intermediate result to a **table** (or a temporary table in a scratch schema) and pass its name, or a count or date, as the task value.',
+        'Tasks do not share memory. Each task runs in its own context, often on different compute, so a Python variable from task 1 does not exist in task 2. Task values are capped at 48 KiB of JSON. Write the intermediate result to a **table** (or a temporary table in a scratch schema) and pass its name, or a count or date, as the task value.',
     },
     {
       id: 'concept-run-vs-notebook-run',
       type: 'concept',
       title: '%run vs dbutils.notebook.run',
-      body: 'A notebook can call another notebook in two ways, and they behave very differently.\n\n**`%run ./helpers`** is a magic command that **inlines** the other notebook. It executes in the *same* session, so every function and variable it defines is available afterwards. It has no return value and a fixed path. Teams use it to share helper functions and config.\n\n**`dbutils.notebook.run("./child", 600, {"date": d})`** starts the child as a **separate run** with its own scope. Arguments arrive as widgets; the second argument is a timeout in seconds. Nothing the child defines is visible to the caller. The child returns a single **string** with `dbutils.notebook.exit(value)`. As an ordinary function call, it can sit in loops and `if` statements.',
+      body: 'A notebook can call another notebook in two ways, and they behave very differently.\n\n**`%run ./helpers`** is a magic command that **inlines** the other notebook. The inlined notebook executes in the *same* session, so every function and variable it defines is available afterwards. `%run` has no return value and a fixed path. Teams use `%run` to share helper functions and config.\n\n**`dbutils.notebook.run("./child", 600, {"date": d})`** starts the child as a **separate run** with its own scope. Arguments arrive as widgets; the second argument is a timeout in seconds. Nothing the child defines is visible to the caller. The child returns a single **string** with `dbutils.notebook.exit(value)`. `dbutils.notebook.run` is an ordinary function call, so it can sit in loops and `if` statements.',
       takeaways: [
         '`%run`: same session, shares definitions, no return value.',
         '`dbutils.notebook.run`: separate run, arguments as widgets, returns a string via `dbutils.notebook.exit`.',
@@ -221,10 +221,10 @@ export const jobParametersLesson: Lesson = {
         a: 'The reference resolves to the run’s start date; a backfill overrides the job parameter with Run now with different parameters.',
         b: '`{{start_date}}` is a deprecated reference; the current form is `{{job.start_time.iso_date}}`.',
         c: '`${...}` is bundle variable syntax, resolved at deploy time, not run time; and parameters reach a notebook as widgets, not Spark confs.',
-        d: 'Works for a normal daily run, but a backfill cannot supply another date, and the value depends on when the query executes, not when the run started.',
+        d: 'Computing `current_date()` works for a normal daily run, but a backfill cannot supply another date, and the value depends on when the query executes, not when the run started.',
       },
       explanation:
-        'Dynamic value references such as `{{job.start_time.iso_date}}` are filled in when each run starts. Put one in a **job parameter**’s default so every task gets it and a backfill can override it. The notebook reads it as a widget with `dbutils.widgets.get`. Older forms like `{{start_date}}` are deprecated.',
+        'Dynamic value references such as `{{job.start_time.iso_date}}` are filled in when each run starts. Put the reference in a **job parameter**’s default so every task gets the date and a backfill can override it. The notebook reads the parameter as a widget with `dbutils.widgets.get`. Older forms like `{{start_date}}` are deprecated.',
       examObjective: OBJ_TASKS,
     },
     {
@@ -240,13 +240,13 @@ export const jobParametersLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: '`dbutils.notebook.exit` returns a string to a notebook that called this one with `dbutils.notebook.run`; it is not how tasks pass values in a job.',
+        a: '`dbutils.notebook.exit` returns a string to a notebook that calls `validate` with `dbutils.notebook.run`; an exit value is not how tasks pass values in a job.',
         b: 'Task values are the mechanism for passing small results between tasks, and If/else conditions read them with a `{{tasks.<task>.values.<key>}}` reference.',
-        c: 'Tasks do not share Python state; each runs in its own context.',
-        d: 'Job parameters are inputs to the run, fixed when it starts. A task cannot change them.',
+        c: 'Tasks do not share Python state; each task runs in its own context.',
+        d: 'Job parameters are inputs to the run, fixed when the run starts. A task cannot change job parameters.',
       },
       explanation:
-        'To pass a small result from one task to a later one, set a **task value** with `dbutils.jobs.taskValues.set`. A downstream If/else task (or any task parameter) reads it with `{{tasks.<task_name>.values.<key>}}`. The `>` operator compares numerically.',
+        'To pass a small result from one task to a later one, set a **task value** with `dbutils.jobs.taskValues.set`. A downstream If/else task (or any task parameter) reads the task value with `{{tasks.<task_name>.values.<key>}}`. The `>` operator compares numerically.',
       examObjective: OBJ_CONTROL,
     },
     {
@@ -263,7 +263,7 @@ export const jobParametersLesson: Lesson = {
       correct: ['b'],
       optionFeedback: {
         a: 'A timeout raises an error in the first cell, not a NameError in the second.',
-        b: '`%run` inlines the notebook in the same session, so its definitions become available; `dbutils.notebook.run` does not share scope.',
+        b: '`%run` inlines the notebook in the same session, so the definitions in `helpers` become available; `dbutils.notebook.run` does not share scope.',
         c: 'Task values pass small JSON values between job tasks; they cannot carry functions.',
         d: '`dbutils.notebook.exit` returns a single string, never a function.',
       },
@@ -286,7 +286,7 @@ export const jobParametersLesson: Lesson = {
         'Notebooks read parameters with `dbutils.widgets.get`; values are strings.',
         'Dynamic value references (`{{job.run_id}}`, `{{job.start_time.iso_date}}`, `{{tasks.<t>.values.<k>}}`) resolve at run time; `{{run_id}}`-style forms are deprecated.',
         'Task values pass small JSON results downstream; data goes through tables.',
-        '`%run` inlines and shares definitions; `dbutils.notebook.run` is a separate run returning a string.',
+        '`%run` inlines another notebook and shares its definitions; `dbutils.notebook.run` is a separate run returning a string.',
       ],
       closing:
         'With values flowing between tasks, the job can make decisions. Next: retries, Run if conditions, If/else branches and For each loops. 🔀',

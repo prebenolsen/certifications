@@ -20,7 +20,17 @@ export const llmBasicsLesson: Lesson = {
       title: 'The answer that was confidently wrong',
       body: 'You ask a model which internal policy covers parental leave. It answers instantly, in fluent prose, citing *“Policy HR-114, section 3”*.\n\nThere is no Policy HR-114. The model did not lie, and it did not fail to find the document — **it was never looking for a document at all.**\n\nAlmost every design decision in this certification exists because of what the model is actually doing instead.',
       atWork:
-        'Every hallucination, guardrail and RAG pattern you will meet later is a response to the mechanism in this lesson. Get this right and the rest of the exam stops feeling arbitrary.',
+        'A fluent but false answer like this is called a **hallucination**. Most techniques in this certification exist to prevent hallucinations or to catch them.',
+    },
+    {
+      id: 'concept-databricks',
+      type: 'concept',
+      title: 'Where Databricks comes in',
+      body: '**Databricks is a cloud platform for storing and processing very large amounts of data, and for building analytics and AI on top of it.** It runs on AWS, Microsoft Azure or Google Cloud.\n\nThis certification is about building applications with language models on Databricks, where the models run next to the company’s own data. This module explains the ideas first. Its last lesson introduces the Databricks products that implement them.',
+      takeaways: [
+        'Databricks = a cloud platform for data, analytics and AI.',
+        'Language models on Databricks can use company data without moving that data elsewhere.',
+      ],
     },
     {
       id: 'analogy-autocomplete',
@@ -81,7 +91,7 @@ export const llmBasicsLesson: Lesson = {
         'When an LLM answers a factual question correctly, it is retrieving that fact from a database of knowledge stored inside it.',
       answer: false,
       explanation:
-        '**False.** There is no lookup step and no stored record. The model predicts the most likely continuation, and for well-represented facts that continuation happens to be correct.\n\nThis is exactly why it can be *just as fluent* when it is wrong — the mechanism is identical either way. It is also why giving the model the real document (RAG) works so well: you move the fact into the text it is continuing from.',
+        '**False.** There is no lookup step and no stored record. The model predicts the most likely continuation, and for well-represented facts that continuation happens to be correct.\n\nThis is exactly why it can be *just as fluent* when it is wrong — the mechanism is identical either way. It is also why giving the model the real document works so well. That technique is called **RAG** (retrieval-augmented generation), and a later lesson in this module covers it. You move the fact into the text it is continuing from.',
     },
     {
       id: 'concept-context',
@@ -170,7 +180,7 @@ export const llmBasicsLesson: Lesson = {
         'Temperature changes *how* the next token is picked — never how truthful it is.',
       ],
       closing:
-        'Generation explains why models hallucinate. Next: **embeddings** — the trick that lets you find the right text to put in front of the model in the first place.',
+        'Generation explains why models hallucinate. Next: **embeddings**, lists of numbers that represent the meaning of a text. They let you find the right text to put in front of the model in the first place.',
     },
   ],
 }

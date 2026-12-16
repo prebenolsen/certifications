@@ -10,49 +10,11 @@ on its own: a term taught in one is still undefined in another.
 | | |
 |---|---|
 | Terms defined | 98 |
-| Term/certification pairs checked | 207 |
-| ✅ introduced before use | 155 |
+| Term/certification pairs checked | 210 |
+| ✅ introduced before use | 180 |
 | 🔗 introduced in a prerequisite certification | 30 |
-| ⚠️ used before introduced | 16 |
-| ❌ used but never introduced | 6 |
-
----
-
-## Needs attention
-
-| | Term | Certification | First met in | Introduced in |
-|---|---|---|---|---|
-| ❌ | **job cluster** | Introduction to Data Engineering with Databricks | M3 · `compute-intro` | — *nothing does* |
-| ⚠️ | **Apache Spark** | Databricks Certified Data Analyst Associate | M1 · `platform-components` | M5 · `photon` |
-| ⚠️ | **Databricks SQL** | Databricks Certified Data Analyst Associate | M1 · `what-is-databricks-analyst` | M1 · `platform-components` |
-| ⚠️ | **query profile** | Databricks Certified Data Analyst Associate | M5 · `photon` | M5 · `query-insights-history` |
-| ❌ | **time travel** | Databricks Certified Data Analyst Associate | M1 · `platform-components` | — *nothing does* |
-| ⚠️ | **data skipping** | Databricks Certified Data Analyst Associate | M5 · `query-insights-history` | M5 · `liquid-clustering` |
-| ❌ | **serverless compute** | Databricks Certified Data Analyst Associate | M3 · `auto-loader` | — *nothing does* |
-| ❌ | **hive_metastore** | Databricks Certified Data Analyst Associate | M1 · `unity-namespace` | — *nothing does* |
-| ❌ | **service principal** | Databricks Certified Data Analyst Associate | M6 · `sharing-scheduling` | — *nothing does* |
-| ⚠️ | **streaming table** | Databricks Certified Data Engineer Professional | M2 · `declarative-pipelines` | M2 · `streaming-tables-vs-mvs` |
-| ⚠️ | **materialized view** | Databricks Certified Data Engineer Professional | M2 · `declarative-pipelines` | M2 · `streaming-tables-vs-mvs` |
-| ⚠️ | **AUTO CDC** | Databricks Certified Data Engineer Professional | M2 · `streaming-tables-vs-mvs` | M2 · `apply-changes-cdc` |
-| ⚠️ | **Databricks Asset Bundle** | Databricks Certified Data Engineer Professional | M1 · `python-project-structure` | M9 · `cicd-asset-bundles` |
-| ⚠️ | **Liquid Clustering** | Databricks Certified Data Engineer Professional | M5 · `dimensional-modeling` | M5 · `liquid-clustering` |
-| ⚠️ | **Delta Sharing** | Databricks Certified Data Engineer Professional | M6 · `managed-tables-overhead` | M7 · `delta-sharing` |
-| ⚠️ | **Lakehouse Federation** | Databricks Certified Data Engineer Professional | M7 · `delta-sharing` | M7 · `lakehouse-federation` |
-| ⚠️ | **data skipping** | Databricks Certified Data Engineer Professional | M3 · `ingestion-formats` | M5 · `liquid-clustering` |
-| ❌ | **Databricks** | Databricks Certified Generative AI Engineer Associate | M1 · `embeddings-vectors` | — *nothing does* |
-| ⚠️ | **Mosaic AI Vector Search** | Databricks Certified Generative AI Engineer Associate | M1 · `embeddings-vectors` | M1 · `mosaic-ai-stack` |
-| ⚠️ | **embedding** | Databricks Certified Generative AI Engineer Associate | M1 · `llm-basics` | M1 · `embeddings-vectors` |
-| ⚠️ | **RAG** | Databricks Certified Generative AI Engineer Associate | M1 · `llm-basics` | M1 · `rag-vs-alternatives` |
-| ⚠️ | **Foundation Model APIs** | Databricks Certified Generative AI Engineer Associate | M1 · `embeddings-vectors` | M1 · `mosaic-ai-stack` |
-
-⚠️ = the introducing lesson comes *later* than the first mention — either move the
-definition earlier or add a one-line gloss at the first mention.
-
-❌ = the certification name-drops the term and never explains it. This is the
-failure mode the glossary exists to catch.
-
-🔗 = introduced in a certification this one lists in `assumes`, so a learner
-following the intended order has already met it.
+| ⚠️ used before introduced | 0 |
+| ❌ used but never introduced | 0 |
 
 ---
 
@@ -60,9 +22,9 @@ following the intended order has already met it.
 
 | Term | Also written as | Introduced in | Used by |
 |---|---|---|---|
-| **Databricks** | — | `what-is-databricks-intro`, `what-is-databricks`, `what-is-databricks-analyst` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional<br>❌ Generative AI Engineer Associate |
+| **Databricks** | — | `what-is-databricks-intro`, `what-is-databricks`, `what-is-databricks-analyst`, `llm-basics` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional<br>✅ Generative AI Engineer Associate |
 | **Data Intelligence Platform** | — | `what-is-databricks-intro`, `what-is-databricks`, `what-is-databricks-analyst` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate |
-| **Apache Spark** | `Spark` | `what-is-databricks-intro`, `what-is-databricks`, `photon` | ✅ Introduction to Data Engineering with Databricks<br>⚠️ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
+| **Apache Spark** | `Spark` | `what-is-databricks-intro`, `what-is-databricks`, `photon`, `platform-components` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **lakehouse** | — | `lakehouse-intro`, `what-is-databricks`, `lakehouse-foundations`, `what-is-databricks-analyst` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **DBU** | `Databricks Unit`, `DBUs` | `compute-intro`, `what-is-databricks`, `what-is-databricks-analyst` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **Lakeflow** | — | `lakeflow-intro`, `what-is-databricks`, `lakeflow-overview`, `platform-components` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
@@ -70,35 +32,35 @@ following the intended order has already met it.
 | **Lakeflow Pipelines** | `Lakeflow Spark Declarative Pipelines`, `Lakeflow Spark Declarative Pipeline`, `Lakeflow declarative pipelines`, `Lakeflow declarative pipeline`, `Lakeflow pipeline`, `declarative pipelines`, `declarative pipeline` | `lakeflow-intro`, `lakeflow-overview`, `lakeflow-pipelines`, `declarative-pipelines`, `platform-components`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **Lakeflow Designer** | — | `lakeflow-intro`, `lakeflow-overview` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Engineer Associate |
 | **Lakeflow Jobs** | `Lakeflow Job` | `lakeflow-intro`, `lakeflow-overview`, `jobs-tasks-dag`, `platform-components`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
-| **streaming table** | `streaming tables` | `gold-layer`, `lakeflow-pipelines`, `streaming-tables-vs-mvs`, `auto-loader`, `unity-catalog-objects` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
-| **materialized view** | `materialized views` | `gold-layer`, `lakeflow-pipelines`, `streaming-tables-vs-mvs`, `views-mv-streaming`, `unity-catalog-objects` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
+| **streaming table** | `streaming tables` | `gold-layer`, `lakeflow-pipelines`, `streaming-tables-vs-mvs`, `auto-loader`, `unity-catalog-objects`, `declarative-pipelines` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
+| **materialized view** | `materialized views` | `gold-layer`, `lakeflow-pipelines`, `streaming-tables-vs-mvs`, `views-mv-streaming`, `unity-catalog-objects`, `declarative-pipelines` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **pipeline expectation** | `pipeline expectations` | `bronze-to-silver`, `lakeflow-pipelines`, `declarative-pipelines` | ✅ Data Engineer Associate<br>✅ Data Engineer Professional |
-| **AUTO CDC** | `APPLY CHANGES` | `apply-changes-cdc`, `pipelines-in-practice`, `delta-writes-merge` | ✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
+| **AUTO CDC** | `APPLY CHANGES` | `apply-changes-cdc`, `pipelines-in-practice`, `delta-writes-merge`, `streaming-tables-vs-mvs` | ✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **Delta Lake** | — | `delta-lake-intro`, `lakehouse-foundations`, `platform-components`, `what-is-databricks-analyst`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate |
-| **data governance** | — | `what-is-databricks` | ✅ Data Engineer Associate |
+| **data governance** | — | `what-is-databricks`, `lakehouse-intro`, `what-is-databricks-analyst`, `mosaic-ai-stack` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Generative AI Engineer Associate |
 | **Unity Catalog** | `UC` | `unity-catalog-intro`, `lakehouse-foundations`, `unity-namespace`, `mosaic-ai-stack`, `unity-catalog-explained`, `what-is-databricks-analyst`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional<br>✅ Generative AI Engineer Associate |
 | **Auto Loader** | — | `lakeflow-intro`, `what-is-databricks`, `auto-loader`, `ingestion-methods` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **medallion architecture** | `medallion` | `medallion-intro`, `lakehouse-foundations`, `medallion` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
-| **Databricks Asset Bundle** | `Databricks Asset Bundles`, `Asset Bundle`, `Asset Bundles`, `Declarative Automation Bundle`, `Declarative Automation Bundles`, `DAB` | `lakeflow-pipelines`, `asset-bundles`, `cicd-asset-bundles`, `lakeflow-connect` | ✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
+| **Databricks Asset Bundle** | `Databricks Asset Bundles`, `Asset Bundle`, `Asset Bundles`, `Declarative Automation Bundle`, `Declarative Automation Bundles`, `DAB` | `lakeflow-pipelines`, `asset-bundles`, `cicd-asset-bundles`, `lakeflow-connect`, `python-project-structure` | ✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **Git folder** | `Git folders`, `Databricks Repos` | `git-folders`, `what-is-databricks` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
-| **Liquid Clustering** | — | `liquid-clustering`, `delta-history-maintenance` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
+| **Liquid Clustering** | — | `liquid-clustering`, `delta-history-maintenance`, `dimensional-modeling` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **predictive optimization** | — | `liquid-clustering`, `delta-history-maintenance` | ✅ Data Engineer Associate<br>✅ Data Engineer Professional |
-| **Mosaic AI Vector Search** | `Databricks AI Search`, `Vector Search` | `mosaic-ai-stack` | ⚠️ Generative AI Engineer Associate |
-| **embedding** | `embeddings` | `embeddings-vectors` | ⚠️ Generative AI Engineer Associate |
-| **RAG** | `Retrieval-Augmented Generation`, `retrieval-augmented generation` | `rag-vs-alternatives` | ⚠️ Generative AI Engineer Associate |
-| **Foundation Model APIs** | — | `mosaic-ai-stack` | ⚠️ Generative AI Engineer Associate |
+| **Mosaic AI Vector Search** | `Databricks AI Search`, `Vector Search` | `mosaic-ai-stack`, `embeddings-vectors` | ✅ Generative AI Engineer Associate |
+| **embedding** | `embeddings` | `embeddings-vectors`, `llm-basics` | ✅ Generative AI Engineer Associate |
+| **RAG** | `Retrieval-Augmented Generation`, `retrieval-augmented generation` | `rag-vs-alternatives`, `llm-basics` | ✅ Generative AI Engineer Associate |
+| **Foundation Model APIs** | — | `mosaic-ai-stack`, `embeddings-vectors` | ✅ Generative AI Engineer Associate |
 | **Mosaic AI Model Serving** | `Model Serving` | `analytics-ai-intro`, `mosaic-ai-stack` | ✅ Introduction to Data Engineering with Databricks<br>✅ Generative AI Engineer Associate |
 | **MLflow** | — | `analytics-ai-intro`, `mosaic-ai-stack`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Engineer Associate<br>✅ Generative AI Engineer Associate |
-| **Databricks SQL** | — | `analytics-ai-intro`, `platform-components`, `query-profiling`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>⚠️ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
+| **Databricks SQL** | — | `analytics-ai-intro`, `platform-components`, `query-profiling`, `what-is-databricks`, `what-is-databricks-analyst` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **SQL warehouse** | `SQL warehouses`, `SQL Warehouse`, `SQL Warehouses` | `compute-intro`, `compute-choices`, `sql-warehouses`, `what-is-databricks-analyst`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate |
 | **Photon** | — | `photon`, `what-is-databricks`, `cluster-configuration` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate |
 | **Catalog Explorer** | — | `catalog-explorer-lineage`, `access-control`, `governance-discoverability`, `what-is-databricks` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **data lineage** | — | `unity-catalog-intro`, `catalog-explorer-lineage`, `governance-discoverability`, `lineage-audit-sharing` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Engineer Associate |
 | **dynamic view** | `dynamic views` | `row-filters-column-masks`, `views-mv-streaming`, `unity-catalog-objects`, `fine-grained-security` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
-| **query profile** | `Query Profiler`, `query profiler` | `query-profiling`, `query-insights-history`, `spark-ui-bottlenecks`, `compute-choices` | ⚠️ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
-| **Delta Sharing** | `OpenSharing` | `delta-sharing`, `ingestion-methods`, `unity-catalog-explained`, `lineage-audit-sharing`, `unity-catalog-objects` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
+| **query profile** | `Query Profiler`, `query profiler` | `query-profiling`, `query-insights-history`, `spark-ui-bottlenecks`, `compute-choices`, `photon` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
+| **Delta Sharing** | `OpenSharing` | `delta-sharing`, `ingestion-methods`, `unity-catalog-explained`, `lineage-audit-sharing`, `unity-catalog-objects`, `managed-tables-overhead` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **Databricks Marketplace** | `Marketplace` | `platform-components` | ✅ Data Analyst Associate |
-| **Lakehouse Federation** | `foreign catalog` | `lakehouse-federation`, `joins-and-sets`, `lakeflow-connect`, `lineage-audit-sharing`, `unity-catalog-objects` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
+| **Lakehouse Federation** | `foreign catalog` | `lakehouse-federation`, `joins-and-sets`, `lakeflow-connect`, `lineage-audit-sharing`, `unity-catalog-objects`, `delta-sharing` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **AI/BI dashboard** | `AI/BI dashboards`, `AI/BI Dashboards` | `analytics-ai-intro`, `aibi-dashboards`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate |
 | **Genie space** | `Genie spaces`, `Genie Agent`, `Genie Agents`, `AI/BI Genie` | `analytics-ai-intro`, `genie-intro` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate |
 | **trusted asset** | `trusted assets`, `Trusted Assets` | `genie-build-optimize`, `genie-intro` | ✅ Data Analyst Associate |
@@ -108,16 +70,16 @@ following the intended order has already met it.
 | **Catalyst** | `Catalyst optimizer` | `how-spark-runs` | ✅ Data Engineer Associate |
 | **Adaptive Query Execution** | `AQE` | `spark-tuning-basics`, `how-spark-runs` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **Spark UI** | — | `spark-ui-bottlenecks`, `how-spark-runs` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
-| **time travel** | — | `delta-lake-intro`, `lakehouse-foundations`, `delta-history-maintenance` | ✅ Introduction to Data Engineering with Databricks<br>❌ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
+| **time travel** | — | `delta-lake-intro`, `lakehouse-foundations`, `delta-history-maintenance`, `platform-components`, `time-travel` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **deletion vectors** | `deletion vector` | `delta-history-maintenance` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
-| **data skipping** | — | `liquid-clustering`, `delta-history-maintenance` | ⚠️ Data Analyst Associate<br>✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
+| **data skipping** | — | `liquid-clustering`, `delta-history-maintenance`, `query-insights-history`, `ingestion-formats` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **Z-ordering** | `ZORDER BY`, `Z-order`, `ZORDER` | `delta-history-maintenance`, `liquid-clustering` | ✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **control plane** | `compute plane`, `classic compute plane`, `serverless compute plane` | `lakehouse-foundations` | ✅ Data Engineer Associate |
 | **Databricks Runtime** | `DBR` | `cluster-configuration` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **access mode** | `access modes` | `cluster-configuration`, `how-spark-runs` | ✅ Data Engineer Associate |
 | **compute policy** | `compute policies`, `cluster policy`, `cluster policies` | `cluster-configuration`, `what-is-databricks` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **instance pool** | `instance pools` | `cluster-configuration`, `compute-choices` | ✅ Data Engineer Associate |
-| **serverless compute** | — | `compute-choices`, `what-is-databricks` | ❌ Data Analyst Associate<br>✅ Data Engineer Associate |
+| **serverless compute** | — | `compute-choices`, `what-is-databricks`, `auto-loader` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate |
 | **magic command** | `magic commands` | `workspace-notebooks` | ✅ Data Engineer Associate |
 | **dbutils** | `Databricks Utilities` | `workspace-notebooks` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **secret scope** | `secret scopes` | `workspace-notebooks`, `jdbc-rest-ingestion` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
@@ -126,9 +88,9 @@ following the intended order has already met it.
 | **Unity Catalog volume** | `managed volume`, `external volume`, `managed volumes`, `external volumes` | `unity-catalog-objects` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **storage credential** | `storage credentials` | `unity-catalog-objects` | ✅ Data Engineer Associate |
 | **external location** | `external locations` | `ingestion-methods`, `unity-catalog-objects` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
-| **hive_metastore** | `Hive metastore` | `unity-catalog-objects`, `access-control` | ❌ Data Analyst Associate<br>✅ Data Engineer Associate |
+| **hive_metastore** | `Hive metastore` | `unity-catalog-objects`, `access-control`, `unity-namespace` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate |
 | **UNDROP** | — | `managed-external-tables` | ✅ Data Engineer Associate |
-| **service principal** | `service principals` | `jobs-tasks-dag`, `access-control`, `cli-and-cicd`, `what-is-databricks` | ❌ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
+| **service principal** | `service principals` | `jobs-tasks-dag`, `access-control`, `cli-and-cicd`, `what-is-databricks`, `sharing-scheduling` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **metastore admin** | — | `access-control` | ✅ Data Engineer Associate |
 | **ABAC** | `attribute-based access control` | `fine-grained-security`, `access-control` | ✅ Data Engineer Associate |
 | **governed tag** | `governed tags` | `fine-grained-security` | ✅ Data Engineer Associate |
@@ -145,7 +107,7 @@ following the intended order has already met it.
 | **standard connector** | `standard connectors` | `ingestion-patterns`, `lakeflow-connect`, `lakeflow-overview` | ✅ Data Engineer Associate |
 | **ingestion gateway** | — | `lakeflow-connect` | ✅ Data Engineer Associate |
 | **Partner Connect** | — | `lakeflow-connect` | ✅ Data Engineer Associate |
-| **job cluster** | `job clusters` | `what-is-databricks`, `compute-choices`, `jobs-tasks-dag` | ❌ Introduction to Data Engineering with Databricks<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
+| **job cluster** | `job clusters` | `what-is-databricks`, `compute-choices`, `jobs-tasks-dag`, `compute-intro` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **task values** | `task value`, `dbutils.jobs.taskValues` | `job-parameters`, `workspace-notebooks` | ✅ Data Engineer Associate |
 | **dynamic value reference** | `dynamic value references` | `job-parameters` | ✅ Data Engineer Associate |
 | **repair run** | `repair runs` | `control-flow`, `monitoring-jobs`, `jobs-tasks-dag` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |

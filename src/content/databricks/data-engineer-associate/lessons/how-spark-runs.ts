@@ -23,15 +23,15 @@ export const howSparkRunsLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The line that took no time, and the line that took ten minutes',
-      body: 'In a notebook you run `df = spark.read.table("sales").filter(...).groupBy("region").sum("amount")`. It returns **instantly**. The next cell is `display(df)`, and that one runs for ten minutes.\n\nNothing is broken. Spark did no work on the first line; it wrote down a plan. Exam questions on tuning, out-of-memory errors, skew and the Spark UI (Spark’s web page of jobs, stages and tasks) all assume this model. You need to know **when** Spark does work, **where** it does it, and **why some steps cost far more than others**.',
+      body: 'In a notebook you run `df = spark.read.table("sales").filter(...).groupBy("region").sum("amount")`. The cell returns **instantly**. The next cell is `display(df)`, and that cell runs for ten minutes.\n\nNothing is broken. Spark did no work on the first line; it wrote down a plan. Exam questions on tuning, out-of-memory errors, skew and the Spark UI (Spark’s web page of jobs, stages and tasks) all assume this model. You need to know **when** Spark does work, **where** the work happens, and **why some steps cost far more than others**.',
       atWork:
-        'Engineers who skip this model tune by trial and error. Engineers who have it read a slow job like a receipt.',
+        'Engineers who skip this model tune by trial and error. Engineers who know the model read a slow job like a receipt.',
     },
     {
       id: 'concept-spark',
       type: 'concept',
       title: 'Spark in one paragraph',
-      body: '**Apache Spark** is an open-source engine that splits one large data job across many machines and runs the pieces in parallel. You describe the work with **DataFrames** (tables in memory, with named columns and types) or with **Spark SQL**; Spark decides how to split and run it.\n\nYou write it in Python (**PySpark**, Spark’s Python API), SQL, Scala, or R. All of them compile to the same execution plan, so a PySpark `filter()` and a SQL `WHERE` perform identically. In a Databricks notebook the entry point is a ready-made object called **`spark`** (a *SparkSession*); you never create it yourself.',
+      body: '**Apache Spark** is an open-source engine that splits one large data job across many machines and runs the pieces in parallel. You describe the work with **DataFrames** (tables in memory, with named columns and types) or with **Spark SQL**; Spark decides how to split and run it.\n\nYou write Spark code in Python (**PySpark**, Spark’s Python API), SQL, Scala, or R. All four languages compile to the same execution plan, so a PySpark `filter()` and a SQL `WHERE` perform identically. In a Databricks notebook the entry point is a ready-made object called **`spark`** (a *SparkSession*); you never create it yourself.',
       takeaways: [
         'One engine, many languages: SQL and PySpark produce the same plan.',
         '`spark` is pre-created in every Databricks notebook.',
@@ -55,7 +55,7 @@ export const howSparkRunsLesson: Lesson = {
       id: 'concept-driver-executors',
       type: 'concept',
       title: 'Driver and executors',
-      body: 'A Spark cluster has one **driver** and a set of **executors**.\n\nThe **driver** runs your notebook code, turns your DataFrame operations into a plan, breaks the plan into tasks, and sends them out. Results you ask for come back *to the driver*: `collect()`, `toPandas()`, `display()`.\n\nEach **executor** is a process on a worker node. It runs tasks, holds data in memory while working on it, and writes shuffle files to local disk. An executor with 8 **cores** runs 8 tasks at the same time. Cluster parallelism = total executor cores.',
+      body: 'A Spark cluster has one **driver** and a set of **executors**.\n\nThe **driver** runs your notebook code, turns your DataFrame operations into a plan, breaks the plan into tasks, and sends them out. Results you ask for come back *to the driver*: `collect()`, `toPandas()`, `display()`.\n\nEach **executor** is a process on a worker node. The executor runs tasks, holds data in memory while working on it, and writes shuffle files to local disk. An executor with 8 **cores** runs 8 tasks at the same time. Cluster parallelism = total executor cores.',
       takeaways: [
         'Driver = plans and coordinates; one per cluster (or per serverless session).',
         'Executors = do the work; parallelism = number of cores.',
@@ -77,7 +77,7 @@ export const howSparkRunsLesson: Lesson = {
       id: 'concept-lazy',
       type: 'concept',
       title: 'Transformations are lazy; actions trigger work',
-      body: 'DataFrame operations come in two kinds.\n\n**Transformations** (`select`, `filter`, `withColumn`, `join`, `groupBy`…) return a new DataFrame *description*. They run **nothing**; Spark adds a step to the plan.\n\n**Actions** need an actual answer, so they run the whole plan up to that point: `count()`, `show()`, `display()`, `collect()`, `write…`/`saveAsTable`.\n\nThis is **lazy evaluation**, and it explains the opening scenario: the long chain returned instantly; `display()` was the first action.',
+      body: 'DataFrame operations come in two kinds.\n\n**Transformations** (`select`, `filter`, `withColumn`, `join`, `groupBy`…) return a new DataFrame *description*. Transformations run **nothing**; Spark adds a step to the plan.\n\n**Actions** need an actual answer, so they run the whole plan up to that point: `count()`, `show()`, `display()`, `collect()`, `write…`/`saveAsTable`.\n\nWaiting for an action is called **lazy evaluation**, and it explains the opening scenario: the long chain returned instantly; `display()` was the first action.',
       takeaways: [
         'Transformation = add to the plan. Action = run the plan.',
         'An error in a transformation often surfaces only at the next action.',
@@ -88,7 +88,7 @@ export const howSparkRunsLesson: Lesson = {
       id: 'concept-catalyst',
       type: 'concept',
       title: 'Why laziness pays: the optimizer sees everything first',
-      body: 'Because nothing runs until an action, Spark sees your **whole** chain before executing any of it. Its query optimizer, **Catalyst**, rewrites the plan. It pushes filters down to the file scan so fewer rows are read, and reads only the columns you use. It also reorders and picks join strategies, and merges steps.\n\nSo you can write steps in the most readable order and let Catalyst find the efficient one. `df.explain()` prints the plan it chose. On Databricks the plan may then run on **Photon** (a faster native engine, covered with compute). **Adaptive Query Execution (AQE)**, covered with tuning, can adjust it mid-flight.',
+      body: 'Because nothing runs until an action, Spark sees your **whole** chain before executing any of it. Spark’s query optimizer, **Catalyst**, rewrites the plan. Catalyst pushes filters down to the file scan so fewer rows are read, and reads only the columns you use. Catalyst also reorders and picks join strategies, and merges steps.\n\nSo you can write steps in the most readable order and let Catalyst find the efficient one. `df.explain()` prints the plan Catalyst chose. On Databricks the plan may then run on **Photon** (a faster native engine, covered with compute). **Adaptive Query Execution (AQE)**, covered with tuning, can adjust the plan mid-flight.',
       takeaways: [
         'Catalyst optimizes the whole plan before execution.',
         'Filter pushdown and column pruning mean less data is read.',
@@ -115,13 +115,13 @@ export const howSparkRunsLesson: Lesson = {
         'In PySpark, `df2 = df.filter("country = \'NO\'")` reads the table and filters it immediately, storing the filtered rows in `df2`.',
       answer: false,
       explanation:
-        '`filter` is a **transformation**, so it is lazy: `df2` holds a plan, not rows. Spark reads and filters only when an **action** such as `count()`, `display()` or a write is called. This lets the Catalyst optimizer see the whole chain first.',
+        '`filter` is a **transformation**, so it is lazy: `df2` holds a plan, not rows. Spark reads and filters only when an **action** such as `count()`, `display()` or a write is called. Waiting for an action lets the Catalyst optimizer see the whole chain first.',
     },
     {
       id: 'concept-narrow-wide',
       type: 'concept',
       title: 'Narrow vs wide: the shuffle line',
-      body: 'Some transformations can be done by each task on its own partition. A `filter` or `withColumn` on row 5 does not need row 5,000,000. These are **narrow** transformations: no data moves between executors.\n\nOthers need rows that live in *different* partitions to meet: `groupBy` (all rows of one region together), `join` (matching keys together), `distinct`, `orderBy`. These are **wide** transformations. To do them, Spark performs a **shuffle**: every executor writes its rows out grouped by key, then fetches its share over the network. Shuffles cost disk, network and serialization, so they are the most expensive thing Spark does.',
+      body: 'Some transformations can be done by each task on its own partition. A `filter` or `withColumn` on row 5 does not need row 5,000,000. Transformations like these are **narrow**: no data moves between executors.\n\nOther transformations need rows that live in *different* partitions to meet: `groupBy` (all rows of one region together), `join` (matching keys together), `distinct`, `orderBy`. Transformations like these are **wide**. To run them, Spark performs a **shuffle**: every executor writes its rows out grouped by key, then fetches its share over the network. Shuffles cost disk, network and serialization, so they are the most expensive thing Spark does.',
       takeaways: [
         'Narrow (filter, select, withColumn): no data movement.',
         'Wide (groupBy, join, distinct, orderBy): requires a **shuffle**.',
@@ -162,7 +162,7 @@ export const howSparkRunsLesson: Lesson = {
       id: 'concept-job-stage-task',
       type: 'concept',
       title: 'Job → stage → task',
-      body: 'This is the vocabulary of the Spark UI:\n\n• A **job** is the work triggered by one action.\n• A job is cut into **stages** at every shuffle. Everything between two shuffles (a run of narrow steps) is one stage.\n• A stage runs as many **tasks** as it has partitions, all doing the same work on different data.\n\nSo a job that reads, filters, groups and writes has two stages: *read + filter + write shuffle files*, then *read shuffle files + aggregate + write output*. The second stage can’t start until every task of the first has finished, so one slow task (skew) holds up a whole stage.',
+      body: 'The Spark UI describes work with three words:\n\n• A **job** is the work triggered by one action.\n• A job is cut into **stages** at every shuffle. Everything between two shuffles (a run of narrow steps) is one stage.\n• A stage runs as many **tasks** as it has partitions, all doing the same work on different data.\n\nSo a job that reads, filters, groups and writes has two stages: *read + filter + write shuffle files*, then *read shuffle files + aggregate + write output*. The second stage can’t start until every task of the first has finished, so one slow task (skew) holds up a whole stage.',
       takeaways: [
         'Action → job. Shuffle → stage boundary. Partition → task.',
         'A stage waits for its slowest task.',
@@ -192,13 +192,13 @@ export const howSparkRunsLesson: Lesson = {
       title: '“collect() just shows me the data”',
       myth: '“`collect()` and `toPandas()` are a convenient way to look at results, whatever the size.”',
       reality:
-        'Both pull **every row** of the DataFrame onto the **driver**: one machine, one memory budget. On a large DataFrame that crashes the driver with out-of-memory, however big the executors are. Look at data with `display()` or `show()`, which fetch a limited number of rows. Or aggregate first and collect only small results.',
+        '`collect()` and `toPandas()` both pull **every row** of the DataFrame onto the **driver**: one machine, one memory budget. On a large DataFrame, pulling every row crashes the driver with out-of-memory, however big the executors are. Look at data with `display()` or `show()`, which fetch a limited number of rows. Or aggregate first and collect only small results.',
     },
     {
       id: 'concept-rdd',
       type: 'concept',
       title: 'RDDs: the layer underneath',
-      body: 'Older material leads with **RDDs** (*Resilient Distributed Datasets*): Spark’s original low-level API of `map`, `flatMap`, `reduceByKey` over untyped objects. DataFrames are built on RDDs but have a schema, which lets Catalyst optimize them. RDD code is opaque to the optimizer.\n\nOn Databricks today you write DataFrames and SQL. The RDD API is **not available on serverless compute** or on **standard access mode** (the setting that lets several users share one cluster safely). For the exam, read RDD as "legacy, low-level, unoptimized".',
+      body: 'Older material leads with **RDDs** (*Resilient Distributed Datasets*): Spark’s original low-level API of `map`, `flatMap`, `reduceByKey` over untyped objects. DataFrames are built on RDDs but have a schema, which lets Catalyst optimize DataFrame code. RDD code is opaque to the optimizer.\n\nOn Databricks today you write DataFrames and SQL. The RDD API is **not available on serverless compute** or on **standard access mode** (the setting that lets several users share one cluster safely). For the exam, read RDD as "legacy, low-level, unoptimized".',
       takeaways: [
         'DataFrame/SQL = optimized by Catalyst; RDD = hand-written, not optimized.',
         'RDDs are unsupported on serverless and standard access mode.',
@@ -208,7 +208,7 @@ export const howSparkRunsLesson: Lesson = {
       id: 'mcq-stages',
       type: 'mcq',
       question:
-        'A notebook reads a Delta table, filters it, adds two columns with `withColumn`, groups by `customer_id` to sum spend, and writes the result with `saveAsTable`. Which statement about its execution is correct?',
+        'A notebook reads a Delta table, filters it, adds two columns with `withColumn`, groups by `customer_id` to sum spend, and writes the result with `saveAsTable`. Which statement about the notebook’s execution is correct?',
       options: [
         { id: 'a', text: 'Each of the five operations runs as soon as its line executes, producing five jobs.' },
         { id: 'b', text: 'Nothing runs until `saveAsTable`; the read, filter and `withColumn` steps run in one stage, and the `groupBy` adds a shuffle that starts a second stage.' },
@@ -231,7 +231,7 @@ export const howSparkRunsLesson: Lesson = {
       id: 'flash-action',
       type: 'flashcard',
       front: 'Name four Spark **actions**, and say what they have in common.',
-      back: '`count()`, `show()`/`display()`, `collect()`, and any write (`saveAsTable`, `write.save`). Each one needs a concrete result, so it **triggers execution** of the lazily built plan.',
+      back: '`count()`, `show()`/`display()`, `collect()`, and any write (`saveAsTable`, `write.save`). Each action needs a concrete result, so it **triggers execution** of the lazily built plan.',
     },
     {
       id: 'recap',
@@ -241,13 +241,13 @@ export const howSparkRunsLesson: Lesson = {
         '**Driver** plans and coordinates; **executors** run tasks; parallelism = cores.',
         '**Partitions** are the unit of parallel work: one task per partition.',
         '**Transformations** are lazy; **actions** trigger the whole plan.',
-        '**Catalyst** optimizes the full plan before running it (`explain()` to see it).',
+        '**Catalyst** optimizes the full plan before running it (`explain()` shows the plan).',
         '**Wide** transformations (groupBy, join, distinct) **shuffle**; every shuffle starts a new **stage**.',
         '`collect()`/`toPandas()` bring all rows to the driver, so beware driver OOM.',
         'DataFrames and SQL over RDDs; RDDs are unavailable on serverless.',
       ],
       closing:
-        'Spark is the engine. Next: the storage layer it reads and writes, which is the **lakehouse** and **Delta Lake**. 🏠',
+        'Spark is the engine. Next: the storage layer Spark reads and writes, which is the **lakehouse** and **Delta Lake**. 🏠',
     },
   ],
 }

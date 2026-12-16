@@ -25,7 +25,7 @@ export const lakeflowPipelinesLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The table nobody noticed had gone stale',
-      body: 'You add a new silver table between bronze and gold. It works. Two weeks later someone spots that the gold dashboard has been a day behind ever since.\n\nThe cause: the new table was added to the job, but the *task order* was never updated, so gold kept running **before** the new silver step. Nothing failed or alerted. The numbers were quietly wrong.',
+      body: 'You add a new silver table between bronze and gold. The new table works. Two weeks later someone spots that the gold dashboard has been a day behind ever since.\n\nThe cause: the new table was added to the job, but the *task order* was never updated, so gold kept running **before** the new silver step. Nothing failed or alerted. The numbers were quietly wrong.',
       atWork:
         'Hand-maintained ordering is where pipelines rot. Every new table is another chance to get the sequence wrong, and wrong-but-succeeding is the worst failure mode.',
     },
@@ -33,7 +33,7 @@ export const lakeflowPipelinesLesson: Lesson = {
       id: 'analogy-gps',
       type: 'analogy',
       title: 'Turn-by-turn notes vs a destination',
-      body: 'Writing a pipeline as ordered steps is like driving with turn-by-turn notes you wrote yourself. They work until a road closes; then you rewrite the whole list.\n\nA **satnav** works the other way round. You give it the **destination**; it works out the route and re-plans when something changes.\n\nLakeflow pipelines are the satnav. You declare *what each table should contain*; the engine derives the route.',
+      body: 'Writing a pipeline as ordered steps is like driving with turn-by-turn notes you wrote yourself. The notes work until a road closes; then you rewrite the whole list.\n\nA **satnav** works the other way round. You give the satnav the **destination**; it works out the route and re-plans when something changes.\n\nLakeflow pipelines are the satnav. You declare *what each table should contain*; the engine derives the route.',
       mapping: [
         { from: 'Your handwritten turn list', to: 'Notebooks wired together in a fixed order' },
         { from: 'Typing in the destination', to: 'Declaring what each table should contain' },
@@ -45,7 +45,7 @@ export const lakeflowPipelinesLesson: Lesson = {
       id: 'concept-declarative',
       type: 'concept',
       title: 'Declarative: the destination, not the directions',
-      body: 'So far in this module, **you** controlled the order: read this, transform that, write there, then the next notebook.\n\nIn a pipeline you write, for each table, a query that says **what should be in it**. You never say "run this after that". The engine sees that `silver_orders` selects from `bronze_orders` and derives the order itself. It also handles what you would otherwise hand-code: checkpoints for incremental reads, retries, and compute.',
+      body: 'So far in this module, **you** controlled the order: read this, transform that, write there, then the next notebook.\n\nIn a pipeline you write, for each table, a query that says **what should be in that table**. You never say "run this after that". The engine sees that `silver_orders` selects from `bronze_orders` and derives the order itself. The engine also handles what you would otherwise hand-code: checkpoints for incremental reads, retries, and compute.',
       takeaways: [
         'You describe the **result**; the engine derives the **procedure**.',
         'Dependencies come from your queries; nothing to keep in sync by hand.',
@@ -56,7 +56,7 @@ export const lakeflowPipelinesLesson: Lesson = {
       id: 'concept-names',
       type: 'concept',
       title: 'One product, four names',
-      body: 'No product in the exam material has been renamed more often:\n\n• **Delta Live Tables (DLT)**: the original name, still everywhere in blogs, courses and older questions.\n• **Lakeflow Declarative Pipelines**, then **Lakeflow Spark Declarative Pipelines**: the latter is what the current **exam guide** says.\n• **Lakeflow pipelines**: what the current documentation says.\n\nIt is the transformation member of the Lakeflow family, built on the open-source **Apache Spark Declarative Pipelines** framework. All four names mean the same thing.',
+      body: 'No product in the exam material has been renamed more often:\n\n• **Delta Live Tables (DLT)**: the original name, still everywhere in blogs, courses and older questions.\n• **Lakeflow Declarative Pipelines**, then **Lakeflow Spark Declarative Pipelines**: the latter is what the current **exam guide** says.\n• **Lakeflow pipelines**: what the current documentation says.\n\nThe product is the transformation member of the Lakeflow family, built on the open-source **Apache Spark Declarative Pipelines** framework. All four names mean the same thing.',
       takeaways: [
         'DLT = Lakeflow (Spark) Declarative Pipelines = Lakeflow pipelines.',
         'Open-source core: Apache Spark Declarative Pipelines.',
@@ -66,11 +66,11 @@ export const lakeflowPipelinesLesson: Lesson = {
       id: 'concept-pipeline',
       type: 'concept',
       title: 'What "a pipeline" actually is',
-      body: 'A **pipeline** is the unit you develop, deploy and run: a **container** for the datasets defined inside it (streaming tables, materialized views, temporary views) and the flows that feed them.\n\nPhysically it is **a set of source code files plus a configuration**. The files hold the dataset definitions, in SQL or Python. You edit them in the **Lakeflow Pipelines Editor** under *Jobs & Pipelines*, or as notebooks. The configuration says how and where they run. Each run is called an **update**.',
+      body: 'A **pipeline** is the unit you develop, deploy and run: a **container** for the datasets defined inside it (streaming tables, materialized views, temporary views) and the flows that feed them.\n\nPhysically it is **a set of source code files plus a configuration**. The files hold the dataset definitions, in SQL or Python. You edit the files in the **Lakeflow Pipelines Editor** under *Jobs & Pipelines*, or as notebooks. The configuration says how and where the pipeline runs. Each run is called an **update**.',
       takeaways: [
         'A pipeline **contains** the datasets you declare in it.',
         'Pipeline = source files + configuration; a run = an update.',
-        'Its output tables are governed by Unity Catalog like any others.',
+        'A pipeline’s output tables are governed by Unity Catalog like any others.',
       ],
     },
     {
@@ -94,7 +94,7 @@ export const lakeflowPipelinesLesson: Lesson = {
       id: 'concept-settings',
       type: 'concept',
       title: 'The settings that matter',
-      body: '• **Source code**: the files or folders holding the definitions.\n• **Default catalog and schema**: where datasets with unqualified names are published in Unity Catalog. Older material calls this the pipeline’s **target**. A dataset can still be written elsewhere with a fully qualified name.\n• **Compute**: **serverless** by default for new pipelines; classic clusters are still possible.\n• **Pipeline mode**: **triggered** (the default: process what is available, then stop) or **continuous** (keep running for low latency).\n• **Configuration**: key–value parameters your code reads, such as a source path per environment.\n• **Channel**: Current (default) or Preview runtime.',
+      body: '• **Source code**: the files or folders holding the definitions.\n• **Default catalog and schema**: where datasets with unqualified names are published in Unity Catalog. Older material calls this setting the pipeline’s **target**. A dataset can still be written elsewhere with a fully qualified name.\n• **Compute**: **serverless** by default for new pipelines; classic clusters are still possible.\n• **Pipeline mode**: **triggered** (the default: process what is available, then stop) or **continuous** (keep running for low latency).\n• **Configuration**: key–value parameters your code reads, such as a source path per environment.\n• **Channel**: Current (default) or Preview runtime.',
       takeaways: [
         'Default catalog + schema = the old "target".',
         'Serverless and triggered are the defaults.',
@@ -115,9 +115,9 @@ export const lakeflowPipelinesLesson: Lesson = {
       id: 'concept-materialized-view',
       type: 'concept',
       title: 'Materialized view: for results that must stay correct',
-      body: 'The counterpart for data that does not simply append: a table defined by a query and **recomputed as needed** to match its sources, incrementally when the engine can.\n\nUse it when upstream rows can **change** (corrections, late updates, deletes), or when the query aggregates or joins in ways appending cannot express. The engine keeps it consistent; you write no refresh logic.',
+      body: 'A materialized view is the counterpart for data that does not simply append: a table defined by a query and **recomputed as needed** to match its sources, incrementally when the engine can.\n\nUse a materialized view when upstream rows can **change** (corrections, late updates, deletes), or when the query aggregates or joins in ways appending cannot express. The engine keeps the view consistent; you write no refresh logic.',
       takeaways: [
-        'Handles **updates and deletes** upstream; a streaming table cannot.',
+        'A materialized view handles **updates and deletes** upstream; a streaming table cannot.',
         'Aggregations and joins usually want a materialized view.',
         'You declare the query once; refreshing is the engine’s problem.',
       ],
@@ -125,10 +125,10 @@ export const lakeflowPipelinesLesson: Lesson = {
     {
       id: 'mistake-choosing',
       type: 'mistake',
-      title: 'How to choose between them',
+      title: 'How to choose: streaming table or materialized view',
       myth: '"Streaming tables are for real-time dashboards; materialized views are for batch reports. Pick based on how fresh the data needs to be."',
       reality:
-        'Freshness is not the deciding question; **what the source does** is.\n\n• Does the source only ever **append**? → **streaming table**. Cheap, exactly-once, work proportional to new rows.\n• Can existing rows **change or disappear**, or does the query **aggregate**? → **materialized view**, because appending cannot express "that number went down".\n\nBoth can run hourly or continuously. Freshness is a setting; the source’s behavior is the constraint.',
+        'Freshness is not the deciding question; **what the source does** is.\n\n• Does the source only ever **append**? → **streaming table**. Cheap, exactly-once, work proportional to new rows.\n• Can existing rows **change or disappear**, or does the query **aggregate**? → **materialized view**, because appending cannot express "that number went down".\n\nBoth kinds of table can run hourly or continuously. Freshness is a setting; the source’s behavior is the constraint.',
     },
     {
       id: 'concept-vocabulary',
@@ -144,7 +144,7 @@ export const lakeflowPipelinesLesson: Lesson = {
       id: 'concept-stream-keyword',
       type: 'concept',
       title: 'STREAM(): read incrementally',
-      body: 'Inside a pipeline, how you read a source decides how it is processed:\n\n• `FROM STREAM(bronze_orders)` or `FROM STREAM read_files(…)` reads the source **as a stream**: each run sees only records added since the last run. A streaming table’s query **must** read this way.\n• `FROM bronze_orders` without `STREAM` is a **batch** read of the whole source, which is what a materialized view does.\n\nSo `STREAM` switches between "process what’s new" and "look at everything". It treats the source as append-only even if it is an ordinary Delta table, which is why the source must not have rows updated or deleted.',
+      body: 'Inside a pipeline, how you read a source decides how it is processed:\n\n• `FROM STREAM(bronze_orders)` or `FROM STREAM read_files(…)` reads the source **as a stream**: each run sees only records added since the last run. A streaming table’s query **must** read this way.\n• `FROM bronze_orders` without `STREAM` is a **batch** read of the whole source, which is what a materialized view does.\n\nSo `STREAM` switches between "process what’s new" and "look at everything". `STREAM` treats the source as append-only even if the source is an ordinary Delta table, which is why the source must not have rows updated or deleted.',
       takeaways: [
         'STREAM(x) = incremental, new records only. Required for streaming tables.',
         'No STREAM = full batch read (materialized views).',
@@ -177,7 +177,7 @@ GROUP BY 1;`,
       id: 'concept-legacy-syntax',
       type: 'concept',
       title: 'Reading legacy DLT syntax',
-      body: 'Older code and many exam questions use DLT-era keywords. Translate them:\n\n• `CREATE OR REFRESH LIVE TABLE x` (or `CREATE LIVE TABLE`) → today `CREATE OR REFRESH MATERIALIZED VIEW x`.\n• `CREATE OR REFRESH STREAMING LIVE TABLE x` → `CREATE OR REFRESH STREAMING TABLE x`.\n• `CREATE LIVE VIEW` → `CREATE TEMPORARY VIEW`.\n• **`LIVE.` prefix**, as in `FROM LIVE.orders_raw`, meant "the dataset of that name defined **in this pipeline**". Today’s default publishing mode doesn’t need it: an unqualified name resolves to the pipeline’s default catalog and schema.\n• `STREAM(LIVE.orders_raw)` → `STREAM(orders_raw)`.\n\nPython: `import dlt` and `@dlt.table` still work; the current module is covered in the next lesson.',
+      body: 'Older code and many exam questions use DLT-era keywords. Translate them:\n\n• `CREATE OR REFRESH LIVE TABLE x` (or `CREATE LIVE TABLE`) → today `CREATE OR REFRESH MATERIALIZED VIEW x`.\n• `CREATE OR REFRESH STREAMING LIVE TABLE x` → `CREATE OR REFRESH STREAMING TABLE x`.\n• `CREATE LIVE VIEW` → `CREATE TEMPORARY VIEW`.\n• **`LIVE.` prefix**, as in `FROM LIVE.orders_raw`, meant "the dataset of that name defined **in this pipeline**". Today’s default publishing mode doesn’t need the prefix: an unqualified name resolves to the pipeline’s default catalog and schema.\n• `STREAM(LIVE.orders_raw)` → `STREAM(orders_raw)`.\n\nPython: `import dlt` and `@dlt.table` still work; the current module is covered in the next lesson.',
       takeaways: [
         'LIVE TABLE = materialized view; STREAMING LIVE TABLE = streaming table.',
         '`LIVE.name` = a dataset in the same pipeline (legacy prefix).',
@@ -197,7 +197,7 @@ GROUP BY 1;`,
       correct: ['a'],
       optionFeedback: {
         a: '`STREAMING LIVE TABLE` is the legacy spelling of a streaming table, `LIVE.` marks a dataset from the same pipeline, and `STREAM()` reads it incrementally.',
-        b: 'That would be `LIVE TABLE` (now `MATERIALIZED VIEW`) with a batch read. `STREAMING` and `STREAM()` make it incremental.',
+        b: 'A materialized view would be `LIVE TABLE` (now `MATERIALIZED VIEW`) with a batch read. `STREAMING` and `STREAM()` make this table incremental.',
         c: '`LIVE` was a keyword meaning "this pipeline", not a catalog name.',
         d: '`STREAM()` controls how a source is read (incrementally). Triggered vs continuous is a pipeline setting.',
       },
@@ -212,9 +212,9 @@ GROUP BY 1;`,
       title: 'Expectations: quality rules that report, not just block',
       body: 'An **expectation** is a data-quality rule attached to a dataset: a name, a SQL boolean condition, and what to do when a row fails it.\n\n`CONSTRAINT valid_date EXPECT (order_date IS NOT NULL) ON VIOLATION DROP ROW`\n\nThree actions:\n• No clause = **warn**: row kept, violation counted.\n• **`DROP ROW`**: row discarded, counted.\n• **`FAIL UPDATE`**: the update stops and its changes roll back.\n\nThe value is **measurement** as much as enforcement: every run records how many rows passed and failed each expectation, so data quality becomes a number you can watch.',
       takeaways: [
-        'A named rule, a condition, and an action.',
+        'An expectation = a name, a condition, and an action.',
         'Violations are **counted per run** in the pipeline event log.',
-        'The condition can use columns and built-in functions, but **no subqueries**.',
+        'An expectation’s condition can use columns and built-in functions, but **no subqueries**.',
       ],
     },
     {
@@ -230,7 +230,7 @@ GROUP BY 1;`,
       id: 'concept-running',
       type: 'concept',
       title: 'How a pipeline gets run, and shipped',
-      body: 'A pipeline does not schedule itself. Two things connect it to the rest of the platform:\n\n• **Lakeflow Jobs** runs it: a job can contain a **pipeline task** that triggers an update, alongside notebook, SQL and dashboard tasks. Pipelines answer *what*; jobs answer *when*.\n• **Declarative Automation Bundles** (formerly Databricks Asset Bundles) ship it. A `databricks.yml` project declares the pipeline and other resources as code, promoted through dev, test and prod.',
+      body: 'A pipeline does not schedule itself. Two things connect it to the rest of the platform:\n\n• **Lakeflow Jobs** runs the pipeline: a job can contain a **pipeline task** that triggers an update, alongside notebook, SQL and dashboard tasks. Pipelines answer *what*; jobs answer *when*.\n• **Declarative Automation Bundles** (formerly Databricks Asset Bundles) ship the pipeline. A `databricks.yml` project declares the pipeline and other resources as code, promoted through dev, test and prod.',
       takeaways: [
         'Pipeline task in a job = how a pipeline is scheduled.',
         'Bundles = how a pipeline moves between environments.',
@@ -290,7 +290,7 @@ GROUP BY 1;`,
         '**Expectations** validate and *count*; default **warn**, or `DROP ROW` / `FAIL UPDATE`.',
       ],
       closing:
-        'You can read one. Next: writing one in SQL and Python, handling CDC with AUTO CDC, and running and debugging it. 🛠️',
+        'You can read a pipeline. Next: writing a pipeline in SQL and Python, handling CDC with AUTO CDC, and running and debugging the result. 🛠️',
     },
   ],
 }

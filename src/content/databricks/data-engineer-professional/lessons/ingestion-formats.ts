@@ -60,7 +60,7 @@ export const ingestionFormatsLesson: Lesson = {
       id: 'concept-land-as-delta',
       type: 'concept',
       title: 'Always land as Delta',
-      body: 'Whatever the source format, the **bronze** target should be **Delta**. That immediately buys ACID transactions, schema enforcement/evolution, time travel, and data skipping on data that arrived as a schema-less CSV or an opaque AVRO blob.\n\nKeep the raw payload too (a `_rescued_data` column or the original bytes) so nothing is lost, then refine downstream.',
+      body: 'Whatever the source format, the **bronze** target should be **Delta**. That immediately buys ACID transactions, schema enforcement/evolution, time travel, and **data skipping** (using per-file statistics to avoid reading files with no matching rows, covered in Module 6) on data that arrived as a schema-less CSV or an opaque AVRO blob.\n\nKeep the raw payload too (a `_rescued_data` column or the original bytes) so nothing is lost, then refine downstream.',
       takeaways: [
         'Bronze target format = Delta, always.',
         'Delta adds ACID, evolution, time travel, skipping.',

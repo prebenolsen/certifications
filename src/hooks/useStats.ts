@@ -1,6 +1,7 @@
 import { useProgress } from '@/context/ProgressContext'
 import type { Certification, Lesson, Module } from '@/types/content'
 import { isInteractive } from '@/types/content'
+import { lessonMinutes } from '@/lib/courseTime'
 
 export interface LessonStats {
   status: Lesson['status']
@@ -58,6 +59,41 @@ export function useModuleStats(
     totalPlayable: playable.length,
     completedLessons: completed,
     progress: playable.length ? completed / playable.length : 0,
+  }
+}
+
+export interface ModuleTime {
+  /** Completed lessons that were timed, in module order. */
+  lessons: { id: string; title: string; spent: number; estimated: number }[]
+  /** Whole minutes, so the lesson rows always add up to the totals. */
+  spent: number
+  estimated: number
+}
+
+/**
+ * Time spent compared with the estimate, for lessons that are completed *and*
+ * timed. A lesson finished before the timer existed has no time to compare, so
+ * it is left out of both totals.
+ */
+export function useModuleTime(
+  certId: string,
+  module: Pick<Module, 'lessons'>,
+): ModuleTime {
+  const { getLesson, getLessonSeconds } = useProgress()
+  const lessons = module.lessons.flatMap((lesson) => {
+    const seconds = getLessonSeconds(certId, lesson.id)
+    if (seconds === undefined || !getLesson(certId, lesson.id)?.completed) return []
+    return [{
+      id: lesson.id,
+      title: lesson.title,
+      spent: Math.round(seconds / 60),
+      estimated: lessonMinutes(lesson),
+    }]
+  })
+  return {
+    lessons,
+    spent: lessons.reduce((total, lesson) => total + lesson.spent, 0),
+    estimated: lessons.reduce((total, lesson) => total + lesson.estimated, 0),
   }
 }
 

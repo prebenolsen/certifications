@@ -31,10 +31,10 @@ export const fineGrainedSecurityLesson: Lesson = {
       id: 'concept-rowfilter',
       type: 'concept',
       title: 'Row filters: which rows a reader sees',
-      body: 'A **row filter** is a SQL function attached to a table. On every query, Unity Catalog calls it for each row, passing the columns you chose as arguments. It keeps the row only if the function returns **TRUE**. Rows where it returns FALSE **or NULL** are silently removed.\n\nInside the function, an identity check decides what applies. `is_account_group_member(\'global_analysts\') OR region = \'EU\'` shows global analysts everything and everyone else only EU rows. Same query, different readers, different results, on every path: notebooks, dashboards, JDBC clients.',
+      body: 'A **row filter** is a SQL function attached to a table. On every query, Unity Catalog calls the function for each row, passing the columns you chose as arguments. Unity Catalog keeps the row only if the function returns **TRUE**. Rows where the function returns FALSE **or NULL** are silently removed.\n\nInside the function, an identity check decides what applies. `is_account_group_member(\'global_analysts\') OR region = \'EU\'` shows global analysts everything and everyone else only EU rows. Same query, different readers, different results, on every path: notebooks, dashboards, JDBC clients.',
       takeaways: [
         'Row filter = boolean SQL function attached to the table.',
-        'FALSE or NULL → row hidden. The reader cannot tell it existed.',
+        'FALSE or NULL → row hidden. The reader cannot tell the row existed.',
         'A table can have only **one** row filter.',
       ],
     },
@@ -53,7 +53,7 @@ export const fineGrainedSecurityLesson: Lesson = {
       id: 'concept-identity-functions',
       type: 'concept',
       title: 'The identity functions inside the rules',
-      body: 'Filters, masks and dynamic views decide by asking who is querying:\n\n• **`current_user()`** returns the querying user’s email (or a service principal’s ID). Use it to match a row to its owner: `WHERE owner_email = current_user()`.\n• **`is_account_group_member(\'grp\')`** returns TRUE if the user belongs to that **account-level** group, directly or through nested groups. Use this one in Unity Catalog.\n• **`is_member(\'grp\')`** is the legacy check against **workspace-local** groups. Avoid it in Unity Catalog rules: the same group name can mean different things in different workspaces.',
+      body: 'Filters, masks and dynamic views decide by asking who is querying:\n\n• **`current_user()`** returns the querying user’s email (or a service principal’s ID). Use `current_user()` to match a row to its owner: `WHERE owner_email = current_user()`.\n• **`is_account_group_member(\'grp\')`** returns TRUE if the user belongs to that **account-level** group, directly or through nested groups. Use this function in Unity Catalog.\n• **`is_member(\'grp\')`** is the legacy check against **workspace-local** groups. Avoid `is_member()` in Unity Catalog rules: the same group name can mean different things in different workspaces.',
       takeaways: [
         'Per-user rules: `current_user()`.',
         'Per-group rules: `is_account_group_member()` (account groups).',
@@ -64,22 +64,22 @@ export const fineGrainedSecurityLesson: Lesson = {
       id: 'example-masks',
       type: 'example',
       title: 'Attaching a filter and a mask',
-      intro: 'Both are a function plus one `ALTER TABLE`:',
+      intro: 'A filter and a mask are each a function plus one `ALTER TABLE`:',
       code: {
         language: 'sql',
         content:
           "CREATE FUNCTION gov.fns.eu_only(region STRING)\n  RETURN is_account_group_member('global_analysts') OR region = 'EU';\nALTER TABLE crm.core.customers SET ROW FILTER gov.fns.eu_only ON (region);\n\nCREATE FUNCTION gov.fns.mask_email(email STRING)\n  RETURN CASE WHEN is_account_group_member('pii_readers') THEN email\n              ELSE concat(left(email, 1), '***') END;\nALTER TABLE crm.core.customers ALTER COLUMN email SET MASK gov.fns.mask_email;\n\n-- Remove them (drop the filter BEFORE dropping its function)\nALTER TABLE crm.core.customers DROP ROW FILTER;\nALTER TABLE crm.core.customers ALTER COLUMN email DROP MASK;",
       },
       explanation:
-        'Members of `global_analysts` see all rows, everyone else only EU rows. Members of `pii_readers` see real emails, everyone else `j***`. Both can also be declared at creation: `CREATE TABLE … WITH ROW FILTER f ON (region)` and `email STRING MASK mask_email`.',
+        'Members of `global_analysts` see all rows, everyone else only EU rows. Members of `pii_readers` see real emails, everyone else `j***`. Filters and masks can also be declared at creation: `CREATE TABLE … WITH ROW FILTER f ON (region)` and `email STRING MASK mask_email`.',
     },
     {
       id: 'concept-who-applies',
       type: 'concept',
-      title: 'Who can apply them, and where they run',
+      title: 'Who can apply filters and masks, and where they run',
       body: 'Setting a row filter or mask requires **ownership of the table** (or `MANAGE` and `SELECT` on it), plus **`EXECUTE`** on the function. Readers need nothing extra: the function runs on their behalf.\n\nEnforcement needs compute that supports it: serverless, SQL warehouses, standard access mode, or dedicated access mode on a recent runtime (which hands the filtering to serverless). Very old runtimes **fail securely**, returning no data rather than unfiltered data.',
       takeaways: [
-        'Apply: owner (or `MANAGE` + `SELECT`) + `EXECUTE` on the function.',
+        'Apply a filter or mask: owner (or `MANAGE` + `SELECT`) + `EXECUTE` on the function.',
         'Unsupported compute returns nothing, never the raw data.',
       ],
     },
@@ -87,7 +87,7 @@ export const fineGrainedSecurityLesson: Lesson = {
       id: 'concept-filter-limits',
       type: 'concept',
       title: 'Limitations worth knowing',
-      body: '• **One row filter per table.** Combine conditions inside one function.\n• **Filters and masks attach to tables, not views.** To restrict a view, use a dynamic view (next card).\n• **No time travel and no cloning** on a table with a row filter or mask, or an old version would leak unfiltered data.\n• **Cannot be shared with Delta Sharing.** Share a view that selects only the permitted rows and columns instead.\n• **Drop the filter before its function**, or the table breaks.',
+      body: '• **One row filter per table.** Combine conditions inside one function.\n• **Filters and masks attach to tables, not views.** To restrict a view, use a dynamic view (next card).\n• **No time travel and no cloning** on a table with a row filter or mask, or an old version would leak unfiltered data.\n• **Filtered or masked tables cannot be shared with Delta Sharing.** Share a view that selects only the permitted rows and columns instead.\n• **Drop the filter before its function**, or the table breaks.',
       takeaways: [
         'One filter per table; tables only, not views.',
         'No time travel, clones or Delta Sharing on filtered/masked tables.',
@@ -100,17 +100,17 @@ export const fineGrainedSecurityLesson: Lesson = {
         'If a row filter function returns NULL for a row, Unity Catalog shows that row, since NULL is not FALSE.',
       answer: false,
       explanation:
-        'A row is kept only when the filter returns **TRUE**. Rows for which it returns FALSE **or NULL** are removed. So a filter that compares a NULL value, such as `region = \'EU\'` on a row with no region, hides that row unless the function handles NULL explicitly.',
+        'A row is kept only when the filter returns **TRUE**. Rows for which the filter returns FALSE **or NULL** are removed. So a filter that compares a NULL value, such as `region = \'EU\'` on a row with no region, hides that row unless the function handles NULL explicitly.',
     },
     {
       id: 'concept-dynamic-views',
       type: 'concept',
       title: 'Dynamic views: the view-based alternative',
-      body: 'A **dynamic view** is an ordinary view whose SQL uses identity functions, so its output depends on who queries it. A `WHERE` clause with `is_account_group_member()` filters rows; a `CASE` expression masks a column.\n\nIn Unity Catalog, readers of a view need `SELECT` on the **view** only, not on the tables underneath. The pattern: grant the view, grant nothing on the base table.\n\nDynamic views came first. They still fit when the restricted data should be a **separate, curated object**: a subset to share with Delta Sharing, or one view joining several tables. Row filters and masks fit when the **table itself** must be safe for everyone who can read it.',
+      body: 'A **dynamic view** is an ordinary view whose SQL uses identity functions, so its output depends on who queries it. A `WHERE` clause with `is_account_group_member()` filters rows; a `CASE` expression masks a column.\n\nIn Unity Catalog, readers of a view need `SELECT` on the **view** only, not on the tables underneath. The pattern: grant the view, grant nothing on the base table.\n\nDynamic views came first. Dynamic views still fit when the restricted data should be a **separate, curated object**: a subset to share with Delta Sharing, or one view joining several tables. Row filters and masks fit when the **table itself** must be safe for everyone who can read it.',
       takeaways: [
         'Dynamic view = view + identity functions in `WHERE`/`CASE`.',
         'Readers need `SELECT` on the view, not the base table.',
-        'Secure only while nobody is granted the base table.',
+        'A dynamic view is secure only while nobody is granted the base table.',
       ],
     },
     {
@@ -154,7 +154,7 @@ export const fineGrainedSecurityLesson: Lesson = {
           ],
         },
       },
-      caption: 'Both evaluate the same identity functions; they differ in what object carries the rule.',
+      caption: 'Both approaches evaluate the same identity functions; they differ in which object carries the rule.',
     },
     {
       id: 'mistake-view-security',
@@ -162,7 +162,7 @@ export const fineGrainedSecurityLesson: Lesson = {
       title: '“A filtered view is the same as a row filter”',
       myth: '“We already handle this with views: `CREATE VIEW eu_customers AS SELECT … WHERE region = \'EU\'` and a grant on the view.”',
       reality:
-        'A view protects only the people who query **the view**. Anyone granted or inheriting `SELECT` on the base table or its schema bypasses it, and schema-level grants make that easy to do by accident. Row filters and masks attach to **the table itself**, so every query path is covered. Use views for a separate curated object; use filters and masks when the table must be safe to grant.',
+        'A view protects only the people who query **the view**. Anyone granted or inheriting `SELECT` on the base table or its schema bypasses the view, and schema-level grants make that easy to do by accident. Row filters and masks attach to **the table itself**, so every query path is covered. Use views for a separate curated object; use filters and masks when the table must be safe to grant.',
     },
     {
       id: 'mcq-identity',
@@ -194,15 +194,15 @@ export const fineGrainedSecurityLesson: Lesson = {
       body: 'Attaching functions table by table works until there are thousands of tables. **Attribute-based access control (ABAC)** in Unity Catalog writes the rule once against **tags**: “mask every column tagged `pii=email` for everyone outside `pii_readers`”.\n\nA **policy** is attached to a catalog, schema or table and applies to every table beneath it, **including tables created later**. When a column gets the tag, the policy covers it. Underneath is the same row filter and column mask machinery, driven by tags instead of per-table `ALTER` statements.',
       takeaways: [
         'Policies target **tags** (attributes), not named objects.',
-        'Attached high (catalog/schema), they cover current and future tables.',
-        'Same enforcement as filters and masks; different management.',
+        'Attached high (catalog/schema), policies cover current and future tables.',
+        'ABAC has the same enforcement as filters and masks; only the management differs.',
       ],
     },
     {
       id: 'concept-governed-tags',
       type: 'concept',
       title: 'Governed tags: tags you can trust a policy with',
-      body: 'Ordinary tags are free-text labels anyone with `APPLY TAG` can set. A policy keyed on them is only as reliable as the people tagging.\n\n**Governed tags** are defined at the **account level** with a fixed key and allowed values (`sensitivity`: `low` / `high`). Permissions control **who may assign them**. ABAC policies match on governed tags, so a table owner cannot remove protection by retagging a column. Nor can they override a policy a higher-level admin defined.',
+      body: 'Ordinary tags are free-text labels anyone with `APPLY TAG` can set. A policy keyed on ordinary tags is only as reliable as the people tagging.\n\n**Governed tags** are defined at the **account level** with a fixed key and allowed values (`sensitivity`: `low` / `high`). Permissions control **who may assign them**. ABAC policies match on governed tags, so a table owner cannot remove protection by retagging a column. Nor can a table owner override a policy a higher-level admin defined.',
       takeaways: [
         'Governed tag = account-level key + allowed values + who may assign it.',
         'Policies match governed tags; table owners cannot override them.',
@@ -218,7 +218,7 @@ export const fineGrainedSecurityLesson: Lesson = {
           "CREATE POLICY mask_cards ON CATALOG finance\n  COLUMN MASK gov.fns.mask_last4\n  TO `account users` EXCEPT `fraud_team`\n  FOR TABLES\n  MATCH COLUMNS has_tag('credit_card') AS card\n  ON COLUMN card;\n\n-- Row filter policy shape:\n-- CREATE POLICY eu_rows ON SCHEMA crm.core\n--   ROW FILTER gov.fns.eu_only TO `account users` EXCEPT `global_analysts`\n--   FOR TABLES MATCH COLUMNS has_tag('region') AS r USING COLUMNS (r);",
       },
       explanation:
-        'Read it as: on every table in `finance`, any column tagged `credit_card` goes through `mask_last4` for all users except the fraud team. `TO … EXCEPT …` expresses “everyone but”, which plain grants cannot. An optional `WHEN has_tag_value(\'sensitivity\', \'high\')` narrows which tables the policy applies to.',
+        'Read the policy as: on every table in `finance`, any column tagged `credit_card` goes through `mask_last4` for all users except the fraud team. `TO … EXCEPT …` expresses “everyone but”, which plain grants cannot. An optional `WHEN has_tag_value(\'sensitivity\', \'high\')` narrows which tables the policy applies to.',
     },
     {
       id: 'concept-abac-rules',
@@ -272,9 +272,9 @@ export const fineGrainedSecurityLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'Covers today’s tables only; tomorrow’s start unprotected, and thousands of `ALTER` statements are unmanageable.',
+        a: 'Manual masks cover today’s tables only; tomorrow’s tables start unprotected, and thousands of `ALTER` statements are unmanageable.',
         b: 'A tag-driven policy attached at catalog level applies estate-wide and automatically covers new tagged columns.',
-        c: 'Doubles the object count, and anyone with base-table access bypasses the views.',
+        c: 'A view per table doubles the object count, and anyone with base-table access bypasses the views.',
         d: '`DENY` is not supported in Unity Catalog, and blocking whole tables is far more than masking one column.',
       },
       explanation:
@@ -296,7 +296,7 @@ export const fineGrainedSecurityLesson: Lesson = {
         '**Row filters**: boolean function per table; FALSE/NULL hides the row; one per table.',
         '**Column masks**: function whose first argument is the column; values change, schema doesn’t.',
         'Group rules: `is_account_group_member()`. Per-user rules: `current_user()`. `is_member()` is legacy.',
-        'Apply: owner (or `MANAGE` + `SELECT`) + `EXECUTE`. Not on views; no time travel, clones or Delta Sharing.',
+        'Apply filters and masks: owner (or `MANAGE` + `SELECT`) + `EXECUTE`. Tables only, not views; no time travel, clones or Delta Sharing.',
         '**Dynamic views** restrict through a separate object; readers need `SELECT` on the view only.',
         '**ABAC** policies match **governed tags**, attach at catalog/schema/table, and cover future tables; `EXCEPT` expresses “everyone but”.',
       ],

@@ -28,5 +28,6 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 export const TABLES = {
   lessonProgress: 'certifications_lesson_progress',
   quizKnowledge: 'certifications_quiz_knowledge',
+  lessonTime: 'certifications_lesson_time',
   profiles: 'certifications_profiles',
 } as const

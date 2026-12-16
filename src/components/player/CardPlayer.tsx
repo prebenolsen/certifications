@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Card, Lesson } from '@/types/content'
+import type { Card, Lesson, Module } from '@/types/content'
 import { CardView } from '@/components/cards/registry'
 import { useProgress } from '@/context/ProgressContext'
 import { ProgressBar } from '@/components/layout/ProgressBar'
+import { ModuleTimeResult } from './ModuleTimeResult'
+import { ModuleTimer } from './ModuleTimer'
 
 /**
  * The vertical, one-card-at-a-time player — our "learning flow".
@@ -14,22 +16,33 @@ import { ProgressBar } from '@/components/layout/ProgressBar'
 export function CardPlayer({
   certId,
   lesson,
-  moduleTitle,
+  module,
   moduleStats,
   onExit,
   next,
 }: {
   certId: string
   lesson: Lesson
-  /** Title of the module this lesson belongs to, for the progress readout. */
-  moduleTitle: string
+  /** The module this lesson belongs to, for the progress readout and timer. */
+  module: Module
   /** How much of the current module is done, independent of this lesson. */
   moduleStats: { completed: number; total: number }
   onExit: () => void
   /** The lesson to continue with after this one, if any. */
   next?: { title: string; sameModule: boolean; onGo: () => void }
 }) {
-  const { markCardViewed, recordAnswer, markCompleted } = useProgress()
+  const { getLesson, markCardViewed, recordAnswer, markCompleted } = useProgress()
+  const moduleTitle = module.title
+
+  const completed = getLesson(certId, lesson.id)?.completed ?? false
+  const completedRef = useRef(completed)
+  completedRef.current = completed
+  /** This visit is the one that completed the lesson. */
+  const [completedHere, setCompletedHere] = useState(false)
+  const [resultOpen, setResultOpen] = useState(false)
+  // Only the first time through is timed. Completion fires on *reaching* the
+  // last card, so the visit that completes the lesson keeps counting there.
+  const timed = !completed || completedHere
   const scrollerRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
@@ -67,7 +80,10 @@ export function CardPlayer({
       setActiveIndex(best)
       const card = lesson.cards[best]
       if (card) markCardViewed(certId, lesson.id, card.id)
-      if (best === total - 1) markCompleted(certId, lesson.id)
+      if (best === total - 1) {
+        if (!completedRef.current) setCompletedHere(true)
+        markCompleted(certId, lesson.id)
+      }
     }
 
     // Trailing throttle (setTimeout rather than rAF: rAF is paused in
@@ -106,6 +122,7 @@ export function CardPlayer({
   // Keyboard navigation.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (resultOpen) return
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault()
         goNext()
@@ -118,7 +135,7 @@ export function CardPlayer({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [goNext, goPrev, onExit])
+  }, [goNext, goPrev, onExit, resultOpen])
 
   const handleAnswered = useMemo(
     () => (card: Card) => (correct: boolean) =>
@@ -128,6 +145,13 @@ export function CardPlayer({
 
   const progressPct = total > 0 ? ((activeIndex + 1) / total) * 100 : 0
   const isLast = activeIndex === total - 1
+
+  // Leaving for another lesson skips the module page, which is where the time
+  // result is shown, so show the result here first.
+  const continueToNext = () => {
+    if (completedHere && moduleStats.completed >= moduleStats.total) setResultOpen(true)
+    else next?.onGo()
+  }
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col bg-surface-sunken">
@@ -158,6 +182,39 @@ export function CardPlayer({
           {activeIndex + 1} / {total}
         </span>
       </header>
+
+      <ModuleTimer
+        certId={certId}
+        module={module}
+        lesson={lesson}
+        timed={timed}
+        paused={resultOpen}
+      />
+
+      {resultOpen && (
+        <div className="absolute inset-0 z-40 overflow-y-auto bg-surface-sunken px-4 py-8">
+          <div className="mx-auto max-w-card space-y-4">
+            <ModuleTimeResult certId={certId} module={module} />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={onExit}
+                className="rounded-xl px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-slate-100"
+              >
+                Back to module
+              </button>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => next?.onGo()}
+                className="rounded-xl bg-good px-5 py-2 text-sm font-semibold text-white transition hover:brightness-95"
+              >
+                {next?.sameModule ? 'Next lesson →' : 'Next module →'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Card scroller */}
       <div
@@ -219,7 +276,7 @@ export function CardPlayer({
             ) : next ? (
               <button
                 type="button"
-                onClick={next.onGo}
+                onClick={continueToNext}
                 title={next.title}
                 className="rounded-xl px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-slate-100"
               >
@@ -229,7 +286,7 @@ export function CardPlayer({
             {next?.sameModule ? (
               <button
                 type="button"
-                onClick={next.onGo}
+                onClick={continueToNext}
                 title={next.title}
                 className="rounded-xl bg-good px-5 py-2 text-sm font-semibold text-white transition hover:brightness-95"
               >

@@ -23,7 +23,7 @@ export const gitFoldersLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'notebook_final_v3_REAL_fixed',
-      body: 'The workspace has five copies of the ETL notebook: `etl`, `etl_backup`, `etl_final`, `etl_final_v2`, `etl_test_DO_NOT_DELETE`. Nobody knows which one production runs. Someone edits the wrong one, nothing changes in prod, and an hour goes into finding out why.\n\nThe team already uses Git for everything else. **Git folders** are how the notebooks join it, without anyone leaving the browser.',
+      body: 'The workspace has five copies of the ETL notebook: `etl`, `etl_backup`, `etl_final`, `etl_final_v2`, `etl_test_DO_NOT_DELETE`. Nobody knows which copy production runs. Someone edits the wrong copy, nothing changes in prod, and an hour goes into finding out why.\n\nThe team already uses Git for everything else. **Git folders** are how the notebooks join Git too, without anyone leaving the browser.',
       atWork:
         'Filename-based versioning is the smoke; no source control is the fire.',
     },
@@ -42,11 +42,11 @@ export const gitFoldersLesson: Lesson = {
       id: 'concept-create',
       type: 'concept',
       title: 'Creating a Git folder',
-      body: 'In the workspace browser: **Create → Git folder**. The form asks for:\n\n• the repository’s **HTTPS clone URL** (e.g. `https://github.com/acme/sales-etl.git`)\n• the **Git provider** (usually detected from the URL)\n• a **folder name**\n• optionally **sparse checkout mode**, which clones only the subdirectories you list. Useful in a monorepo where the data team needs `pipelines/` and not the other 2 GB.\n\nDatabricks clones the repo’s default branch into the folder. Most developers create theirs under `/Workspace/Users/<you>/`.',
+      body: 'In the workspace browser: **Create → Git folder**. The form asks for:\n\n• the repository’s **HTTPS clone URL** (e.g. `https://github.com/acme/sales-etl.git`)\n• the **Git provider** (usually detected from the URL)\n• a **folder name**\n• optionally **sparse checkout mode**, which clones only the subdirectories you list. Useful in a monorepo where the data team needs `pipelines/` and not the other 2 GB.\n\nDatabricks clones the repo’s default branch into the folder. Most developers create their Git folder under `/Workspace/Users/<you>/`.',
       takeaways: [
-        'Input is the HTTPS URL, not SSH.',
+        'A Git folder is created from the repo’s HTTPS URL, not SSH.',
         'Sparse checkout = clone only selected directories.',
-        'The folder starts on the repo’s default branch (usually `main`).',
+        'A new Git folder starts on the repo’s default branch (usually `main`).',
       ],
     },
     {
@@ -55,7 +55,7 @@ export const gitFoldersLesson: Lesson = {
       title: 'Git credentials are per user',
       body: 'Every commit is made as **you**, so each user links their own Git credential in **Settings → Linked accounts**. The credential depends on the provider:\n\n• **GitHub**: the **Databricks GitHub App**, recommended because it is an OAuth login with no token to copy or rotate. The alternative is a classic or fine-grained **personal access token (PAT)**, a secret string generated in GitHub that acts as your password.\n• **GitLab** and **Azure DevOps**: a PAT.\n• **Bitbucket Cloud**: an API token (Bitbucket app passwords no longer work).\n\nA public repo can be cloned without credentials, but pushing always needs them.',
       takeaways: [
-        'Credentials belong to the user, not the workspace.',
+        'Git credentials belong to the user, not the workspace.',
         'GitHub: the Databricks GitHub App is the recommended option.',
         'Other providers: personal access tokens.',
       ],
@@ -65,7 +65,7 @@ export const gitFoldersLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'A classic first-day error',
       title: '“Your GitHub account does not have access”',
-      body: 'An engineer links GitHub through the Databricks GitHub App, pastes the URL of the team’s private repo in the `acme-data` organization, and gets an access error. Her own personal repos clone fine.\n\nThe GitHub App only sees repositories it is **installed on**. Linking her account authorized it for her personal repos, but the **organization** has not installed it. Once an org owner or repo admin installs the app on the org or that repo, the clone succeeds with no change in Databricks.',
+      body: 'An engineer links GitHub through the Databricks GitHub App, pastes the URL of the team’s private repo in the `acme-data` organization, and gets an access error. Her own personal repos clone fine.\n\nThe GitHub App only sees repositories it is **installed on**. Linking her account authorized the app for her personal repos, but the **organization** has not installed the app. Once an org owner or repo admin installs the app on the org or that repo, the clone succeeds with no change in Databricks.',
       atWork:
         'If personal repos work and org repos do not, the problem is the app installation in GitHub, not Databricks permissions.',
     },
@@ -73,7 +73,7 @@ export const gitFoldersLesson: Lesson = {
       id: 'concept-version-history',
       type: 'concept',
       title: 'Notebook version history is not Git',
-      body: 'Every workspace notebook, in a Git folder or not, has **version history**: Databricks snapshots it automatically as you edit, and you can name or restore a version.\n\nThose snapshots are **not commits**. They live only in that workspace, have no branches, cannot be reviewed, and never reach a Git provider. A notebook outside a Git folder has version history and nothing else.\n\nA **pull** in a Git folder replaces notebooks with the repo’s version, which drops their outputs, comments, widgets and version history. Git is the record; version history is an undo buffer.',
+      body: 'Every workspace notebook, in a Git folder or not, has **version history**: Databricks snapshots it automatically as you edit, and you can name or restore a version.\n\nThose snapshots are **not commits**. The snapshots live only in that workspace, have no branches, cannot be reviewed, and never reach a Git provider. A notebook outside a Git folder has version history and nothing else.\n\nA **pull** in a Git folder replaces notebooks with the repo’s version, which drops the notebooks’ outputs, comments, widgets and version history. Git is the record; version history is an undo buffer.',
       takeaways: [
         'Saving a notebook ≠ committing it.',
         'Version history is per notebook and per workspace; Git is shared and reviewable.',
@@ -118,13 +118,13 @@ export const gitFoldersLesson: Lesson = {
         'A notebook saved in a regular workspace folder (not a Git folder) is committed to the workspace’s Git repository each time a new version is saved.',
       answer: false,
       explanation:
-        'Outside a Git folder a notebook has only **notebook version history**: automatic snapshots stored in that workspace. They are not Git commits, have no branches and never reach a Git provider. To version a notebook in Git, it must live in a **Git folder** and be committed and pushed from the Git dialog.',
+        'Outside a Git folder a notebook has only **notebook version history**: automatic snapshots stored in that workspace. The snapshots are not Git commits, have no branches and never reach a Git provider. To version a notebook in Git, it must live in a **Git folder** and be committed and pushed from the Git dialog.',
     },
     {
       id: 'concept-workflow',
       type: 'concept',
       title: 'The Git dialog: the everyday operations',
-      body: 'Click the **branch name** shown next to the Git folder (or at the top of a notebook inside it) to open the **Git dialog**. From there:\n\n• **Create branch** / **switch branch**: start `feature/fix-null-handling` from `main`.\n• **Commit & push**: the dialog lists changed files with a diff. Select them, write a message, and it commits and pushes in one step, with no separate staging.\n• **Pull**: bring in commits from the remote, such as teammates’ merged work.\n• **History**: browse previous commits.',
+      body: 'Click the **branch name** shown next to the Git folder (or at the top of a notebook inside it) to open the **Git dialog**. From the dialog:\n\n• **Create branch** / **switch branch**: start `feature/fix-null-handling` from `main`.\n• **Commit & push**: the dialog lists changed files with a diff. Select files, write a message, and the dialog commits and pushes in one step, with no separate staging.\n• **Pull**: bring in commits from the remote, such as teammates’ merged work.\n• **History**: browse previous commits.',
       takeaways: [
         'Branch → edit and run → commit & push → pull to sync.',
         'Commit and push happen together from the dialog.',
@@ -135,7 +135,7 @@ export const gitFoldersLesson: Lesson = {
       id: 'concept-advanced-ops',
       type: 'concept',
       title: 'Merge, rebase, conflicts and reset',
-      body: 'The Git dialog also covers the rarer operations:\n\n• **Merge** another branch into the current one.\n• **Rebase** the current branch onto another. Rebasing rewrites history, so Databricks **force-pushes** the result.\n• **Resolve conflicts**: the dialog shows each conflict from a pull, merge or rebase. Keep the current or incoming change, edit by hand, or **abort**.\n• **Reset**: discard local work and match the remote branch. It is a hard reset plus a force push, so commits never pushed elsewhere are lost.\n\nSwitching branches carries uncommitted changes over to the new branch if they don’t conflict.',
+      body: 'The Git dialog also covers the rarer operations:\n\n• **Merge** another branch into the current one.\n• **Rebase** the current branch onto another. Rebasing rewrites history, so Databricks **force-pushes** the result.\n• **Resolve conflicts**: the dialog shows each conflict from a pull, merge or rebase. Keep the current or incoming change, edit by hand, or **abort**.\n• **Reset**: discard local work and match the remote branch. Reset is a hard reset plus a force push, so commits never pushed elsewhere are lost.\n\nSwitching branches carries uncommitted changes over to the new branch if they don’t conflict.',
       takeaways: [
         'Merge, rebase, conflict resolution and reset are all in the UI.',
         'Rebase and reset force-push: use them on your own branch.',
@@ -154,7 +154,7 @@ export const gitFoldersLesson: Lesson = {
       id: 'concept-per-user',
       type: 'concept',
       title: 'One Git folder per developer, plus one for production',
-      body: 'Databricks recommends that **each developer work on their own branch in their own Git folder**, under their user directory. Treat it like a local checkout on a laptop: yours to branch, break and reset.\n\nA production Git folder, if there is one, is **updated only by automation** when a pull request is merged. Most users get run-only access. Nobody edits production code by hand.\n\nFor jobs, the stronger pattern skips the production Git folder entirely (next cards).',
+      body: 'Databricks recommends that **each developer work on their own branch in their own Git folder**, under their user directory. Treat that folder like a local checkout on a laptop: yours to branch, break and reset.\n\nA production Git folder, if there is one, is **updated only by automation** when a pull request is merged. Most users get run-only access. Nobody edits production code by hand.\n\nFor jobs, the stronger pattern skips the production Git folder entirely (next cards).',
       takeaways: [
         'Personal Git folder per developer = the local-checkout pattern.',
         'Production code changes only through merged PRs and automation.',
@@ -189,10 +189,10 @@ export const gitFoldersLesson: Lesson = {
       id: 'concept-vs-local',
       type: 'concept',
       title: 'Git folders vs a local notebook with Git',
-      body: 'The exam compares Git folders with "native notebook versioning": notebooks such as Jupyter on your own machine, with a Git client or JupyterLab’s Git sidebar.\n\nThe differences:\n\n• **Where it runs**: Git folders are web-based and reachable from any browser. A local setup exists only on its machine.\n• **Where the code runs**: notebooks in a Git folder run on Databricks compute, next to the data. Local notebooks run locally.\n• **Integration**: Git folders sit in the same workspace as jobs and bundles, so the committed code is what CI/CD deploys.\n\nBoth use the same Git and push to the same provider.',
+      body: 'The exam compares Git folders with "native notebook versioning": notebooks such as Jupyter on your own machine, with a Git client or JupyterLab’s Git sidebar.\n\nThe differences:\n\n• **Where the tool runs**: Git folders are web-based and reachable from any browser. A local setup exists only on one machine.\n• **Where the code runs**: notebooks in a Git folder run on Databricks compute, next to the data. Local notebooks run locally.\n• **Integration**: Git folders sit in the same workspace as jobs and bundles, so the committed code is what CI/CD deploys.\n\nBoth setups use the same Git and push to the same provider.',
       takeaways: [
         'Git folders: browser-based, available anywhere, run on Databricks compute.',
-        'Local: tied to one machine, but full Git CLI.',
+        'Local notebooks: tied to one machine, but full Git CLI.',
       ],
     },
     {
@@ -233,13 +233,13 @@ export const gitFoldersLesson: Lesson = {
       title: '“Git folders let me fork repos and manage issues”',
       myth: '“Git folders include collaboration features such as forking, starring, issues and pull requests.”',
       reality:
-        'Those are features of the **Git provider** (GitHub, GitLab, Azure DevOps). Some study material lists them under Databricks Repos, which is inaccurate. A Git folder is a working copy that can clone, branch, commit, push, pull, merge, rebase, resolve conflicts and reset. Collaboration (PRs, review, issues, forks) stays in the provider, which remains the source of truth.',
+        'Forks, stars, issues and pull requests are features of the **Git provider** (GitHub, GitLab, Azure DevOps). Some study material lists them under Databricks Repos, which is inaccurate. A Git folder is a working copy that can clone, branch, commit, push, pull, merge, rebase, resolve conflicts and reset. Collaboration (PRs, review, issues, forks) stays in the provider, which remains the source of truth.',
     },
     {
       id: 'concept-jobs-from-git',
       type: 'concept',
       title: 'Production jobs read from the remote repo, not a Git folder',
-      body: 'A job task (notebook, Python script, SQL file or dbt) can point straight at a **remote Git repository**, with exactly one of a **branch, tag or commit**. At the start of each run Databricks takes a **snapshot** of that version, so every task in the run uses the same code, even if someone pushes mid-run.\n\nDatabricks recommends this for **staging and production jobs**, rather than a Git folder that someone can edit or switch branches in. Pinning a tag (`v1.4.0`) makes a deployment exactly reproducible.\n\nThe most complete option packages the job definition with the code as a bundle, the next lesson.',
+      body: 'A job task (notebook, Python script, SQL file or dbt) can point straight at a **remote Git repository**, with exactly one of a **branch, tag or commit**. At the start of each run Databricks takes a **snapshot** of that version, so every task in the run uses the same code, even if someone pushes mid-run.\n\nDatabricks recommends a remote Git source for **staging and production jobs**, rather than a Git folder that someone can edit or switch branches in. Pinning a tag (`v1.4.0`) makes a deployment exactly reproducible.\n\nThe most complete option packages the job definition with the code as a bundle, the next lesson.',
       takeaways: [
         'Job task source = remote Git + branch, tag or commit.',
         'Snapshot per run: all tasks see one consistent version.',
@@ -261,7 +261,7 @@ export const gitFoldersLesson: Lesson = {
       optionFeedback: {
         a: 'Editing production directly is the risk to avoid, and a backup copy is filename versioning again.',
         b: 'Branch, edit, commit and push in Databricks; the pull request is opened, reviewed and merged in the Git provider.',
-        c: 'Close, but pull requests are not created or merged in Databricks. That part happens in the Git provider.',
+        c: 'Close, but pull requests are not created or merged in Databricks. Creating and merging happen in the Git provider.',
         d: 'History is not review. Without a PR, nothing stops a broken change from reaching `main`.',
       },
       explanation:
@@ -310,7 +310,7 @@ export const gitFoldersLesson: Lesson = {
         '**Pull requests** are opened, reviewed and merged in the **Git provider**.',
         'One Git folder per developer; production jobs read code from the remote repo.',
       ],
-      closing: 'Code is versioned. The jobs and pipelines that run it need versioning too, and that is what **bundles** do. 📦',
+      closing: 'Code is versioned. The jobs and pipelines that run the code need versioning too, and **bundles** provide it. 📦',
     },
   ],
 }

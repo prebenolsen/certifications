@@ -23,7 +23,7 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'Half the team writes SQL, half writes Python',
-      body: 'An analyst writes the cleanup logic as a SQL query. An engineer needs it inside a PySpark job that also calls an API. Neither wants to rewrite the other’s code.\n\nThey don’t have to. SQL and PySpark both describe work to **the same Spark engine**, and they can hand data to each other inside one notebook. Exam questions mix them freely: a Python cell creates a view, a SQL cell queries it, and you are asked what is visible where.',
+      body: 'An analyst writes the cleanup logic as a SQL query. An engineer needs the same logic inside a PySpark job that also calls an API. Neither wants to rewrite the other’s code.\n\nNobody has to. SQL and PySpark both describe work to **the same Spark engine**, and they can hand data to each other inside one notebook. Exam questions mix them freely: a Python cell creates a view, a SQL cell queries it, and you are asked what is visible where.',
       atWork:
         'Use whichever language expresses the step most clearly. Performance is the same; what matters is how data crosses the boundary.',
     },
@@ -31,7 +31,7 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       id: 'concept-one-engine',
       type: 'concept',
       title: 'Crossing between SQL and Python',
-      body: 'Both languages compile to the same optimized plan; Catalyst does not care which one you wrote. Three calls move data across:\n\n• **`spark.sql("SELECT …")`** runs SQL from Python and returns a **DataFrame**.\n• **`spark.table("cat.schema.t")`** (same as `spark.read.table`) loads a Unity Catalog table as a DataFrame.\n• **`df.createOrReplaceTempView("name")`** gives a DataFrame a name that SQL can query.\n\nIn a notebook, `%sql` switches a cell to SQL; its result is also available to Python as the DataFrame `_sqldf`.',
+      body: 'Both languages compile to the same optimized plan; Catalyst does not care which language you wrote. Three calls move data across:\n\n• **`spark.sql("SELECT …")`** runs SQL from Python and returns a **DataFrame**.\n• **`spark.table("cat.schema.t")`** (same as `spark.read.table`) loads a Unity Catalog table as a DataFrame.\n• **`df.createOrReplaceTempView("name")`** gives a DataFrame a name that SQL can query.\n\nIn a notebook, `%sql` switches a cell to SQL; its result is also available to Python as the DataFrame `_sqldf`.',
       takeaways: [
         'SQL → Python: `spark.sql(...)` returns a DataFrame.',
         'Python → SQL: `createOrReplaceTempView` registers a name.',
@@ -54,7 +54,7 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       id: 'concept-view-scopes',
       type: 'concept',
       title: 'Three scopes of view',
-      body: 'A view stores a query, not data. What differs is **who can see it and for how long**:\n\n• **Temporary view** (`CREATE TEMP VIEW`, `createOrReplaceTempView`): visible only in the **current Spark session**. In Databricks that means this notebook, plus notebooks it pulls in with `%run`. Gone when the session ends. Never registered in Unity Catalog.\n• **Global temporary view** (`CREATE GLOBAL TEMP VIEW`): visible to every session **on the same cluster**, under the special schema **`global_temp`**. Gone when the cluster restarts. Not available on serverless compute.\n• **Permanent view** (`CREATE VIEW cat.schema.v`): a Unity Catalog object, visible to anyone granted access, until dropped.',
+      body: 'A view stores a query, not data. Views differ in **who can see the view and for how long**:\n\n• **Temporary view** (`CREATE TEMP VIEW`, `createOrReplaceTempView`): visible only in the **current Spark session**. In Databricks a session covers this notebook, plus notebooks it pulls in with `%run`. A temporary view is gone when the session ends and is never registered in Unity Catalog.\n• **Global temporary view** (`CREATE GLOBAL TEMP VIEW`): visible to every session **on the same cluster**, under the special schema **`global_temp`**. Gone when the cluster restarts. Not available on serverless compute.\n• **Permanent view** (`CREATE VIEW cat.schema.v`): a Unity Catalog object, visible to anyone granted access, until dropped.',
       takeaways: [
         'Temp view = this session only.',
         'Global temp view = this cluster, queried as `global_temp.name`.',
@@ -82,7 +82,7 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       title: 'Two ways to lose a global temp view',
       myth: '“I created `GLOBAL TEMP VIEW daily_sales`, so another notebook can run `SELECT * FROM daily_sales` any time.”',
       reality:
-        'Two errors. First, a global temp view lives in the **`global_temp`** schema: the other notebook must query `global_temp.daily_sales`. Second, it is **temporary**: it exists only while that cluster runs, and only for sessions on it. Anything that must survive a restart or be shared across compute belongs in a permanent view or a table.',
+        'Two errors. First, a global temp view lives in the **`global_temp`** schema: the other notebook must query `global_temp.daily_sales`. Second, the view is **temporary**: it exists only while its cluster runs, and only for sessions on that cluster. Anything that must survive a restart or be shared across compute belongs in a permanent view or a table.',
     },
     {
       id: 'tf-temp-view',
@@ -91,23 +91,23 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
         'A temporary view created in notebook A can be queried by notebook B attached to the same cluster.',
       answer: false,
       explanation:
-        'A temporary view is scoped to one **Spark session**, and each Databricks notebook has its own session. To share across notebooks on one cluster, use a **global** temp view (`global_temp.name`). To share beyond that cluster, use a permanent view or a table in Unity Catalog.',
+        'A temporary view is scoped to one **Spark session**, and each Databricks notebook has its own session. To share a view across notebooks on one cluster, use a **global** temp view (`global_temp.name`). To share data beyond that cluster, use a permanent view or a table in Unity Catalog.',
     },
     {
       id: 'concept-cte',
       type: 'concept',
       title: 'CTEs: a view for one statement',
-      body: 'A **common table expression** names a subquery for the duration of a single statement:\n\n`WITH recent AS (SELECT * FROM orders WHERE order_date >= current_date() - 7)`\n`SELECT region, count(*) FROM recent GROUP BY region`\n\nIt is a temp view with a shorter life: the name disappears when the statement ends. Use CTEs to break one complex query into readable steps. Use a temp view when several statements, or a Python cell, need the same intermediate result.',
+      body: 'A **common table expression** names a subquery for the duration of a single statement:\n\n`WITH recent AS (SELECT * FROM orders WHERE order_date >= current_date() - 7)`\n`SELECT region, count(*) FROM recent GROUP BY region`\n\nA CTE is like a temp view with a shorter life: the name disappears when the statement ends. Use CTEs to break one complex query into readable steps. Use a temp view when several statements, or a Python cell, need the same intermediate result.',
       takeaways: [
         'CTE scope = one statement; temp view scope = the session.',
-        'Neither stores data; both are named query plans.',
+        'Neither a CTE nor a temp view stores data; both are named query plans.',
       ],
     },
     {
       id: 'concept-variables',
       type: 'concept',
       title: 'Session variables vs SET',
-      body: 'To hold a value and reuse it, Databricks SQL has **session variables** (Databricks Runtime 14.1+):\n\n`DECLARE VARIABLE cutoff DATE DEFAULT current_date() - 30;`\n`SET VARIABLE cutoff = (SELECT max(load_date) FROM audit.loads);`\n\nThen use `cutoff` by name in any later statement of the session. `SET VAR` is short for `SET VARIABLE`.\n\nThe trap: a bare **`SET key = value`** does something else. It sets a **Spark configuration property** (e.g. `SET spark.sql.shuffle.partitions = 64`). `SET cutoff = …` without `VARIABLE` fails with "Configuration cutoff is not available".',
+      body: 'To hold a value and reuse it, Databricks SQL has **session variables** (Databricks Runtime 14.1+):\n\n`DECLARE VARIABLE cutoff DATE DEFAULT current_date() - 30;`\n`SET VARIABLE cutoff = (SELECT max(load_date) FROM audit.loads);`\n\nThen use `cutoff` by name in any later statement of the session. `SET VAR` is short for `SET VARIABLE`.\n\nThe trap: a bare **`SET key = value`** does something else: it sets a **Spark configuration property** (e.g. `SET spark.sql.shuffle.partitions = 64`). `SET cutoff = …` without `VARIABLE` fails with "Configuration cutoff is not available".',
       takeaways: [
         '`DECLARE VARIABLE` then `SET VARIABLE` (or `SET VAR`).',
         'Bare `SET key = value` = Spark configuration, not a variable.',
@@ -130,7 +130,7 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       id: 'concept-parameters',
       type: 'concept',
       title: 'Parameters from outside: widgets and markers',
-      body: 'A notebook that runs as a job needs inputs (a date, an environment name). In Python they arrive as **widgets**: `dbutils.widgets.text("run_date", "")` defines one and `dbutils.widgets.get("run_date")` reads it. A job parameter with the same name fills the widget.\n\nIn SQL cells and the SQL editor, a parameter is referenced with a **parameter marker**: `SELECT * FROM orders WHERE order_date = :run_date` (Databricks Runtime 15.2+). Older notebooks use the legacy `${run_date}` text substitution, which still appears on the exam.\n\nA parameter marker exists for one statement; a session variable lives for the session.',
+      body: 'A notebook that runs as a job needs inputs (a date, an environment name). In Python the inputs arrive as **widgets**: `dbutils.widgets.text("run_date", "")` defines a widget and `dbutils.widgets.get("run_date")` reads its value. A job parameter with the same name fills the widget.\n\nIn SQL cells and the SQL editor, a parameter is referenced with a **parameter marker**: `SELECT * FROM orders WHERE order_date = :run_date` (Databricks Runtime 15.2+). Older notebooks use the legacy `${run_date}` text substitution, which still appears on the exam.\n\nA parameter marker exists for one statement; a session variable lives for the session.',
       takeaways: [
         'Python: `dbutils.widgets.get("name")`.',
         'SQL: `:name` parameter marker; `${name}` is the legacy form.',
@@ -140,7 +140,7 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       id: 'concept-case-when',
       type: 'concept',
       title: 'CASE WHEN and its PySpark twin',
-      body: 'Conditional logic is the commonest transformation in silver and gold. In SQL it is `CASE`, evaluated top to bottom, first match wins:\n\n`CASE WHEN total > 1000 THEN \'high\' WHEN total > 500 THEN \'medium\' ELSE \'low\' END AS tier`\n\nPySpark spells the same thing with chained `when`:\n\n`F.when(F.col("total") > 1000, "high").when(F.col("total") > 500, "medium").otherwise("low")`\n\nWithout `ELSE` / `otherwise`, unmatched rows get **null**. `CASE` works anywhere an expression does: `SELECT`, `WHERE`, `ORDER BY`, inside aggregates (`SUM(CASE WHEN … THEN amount END)`).',
+      body: 'Conditional logic is the commonest transformation in silver and gold. In SQL, conditional logic is written with `CASE`, evaluated top to bottom, first match wins:\n\n`CASE WHEN total > 1000 THEN \'high\' WHEN total > 500 THEN \'medium\' ELSE \'low\' END AS tier`\n\nPySpark spells the same thing with chained `when`:\n\n`F.when(F.col("total") > 1000, "high").when(F.col("total") > 500, "medium").otherwise("low")`\n\nWithout `ELSE` / `otherwise`, unmatched rows get **null**. `CASE` works anywhere an expression does: `SELECT`, `WHERE`, `ORDER BY`, inside aggregates (`SUM(CASE WHEN … THEN amount END)`).',
       takeaways: [
         'First matching branch wins; order the conditions.',
         'No ELSE / otherwise → null for unmatched rows.',
@@ -161,7 +161,7 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       id: 'concept-python-udf',
       type: 'concept',
       title: 'Python UDFs: the slow path',
-      body: 'A **Python UDF** (`@udf` or `spark.udf.register`) runs arbitrary Python per row. Spark must **serialize every row out of the JVM** to a Python worker and the result back. That cost dominates. The optimizer cannot see inside the function, so it cannot push filters through it, and **Photon cannot accelerate it**.\n\nDatabricks’ order of preference: **built-in functions** and **SQL UDFs** first. Then **pandas UDFs**, vectorized with Apache Arrow and up to 100× faster than row-at-a-time Python UDFs. Plain Python UDFs come last, for logic nothing else can express.',
+      body: 'A **Python UDF** (`@udf` or `spark.udf.register`) runs arbitrary Python per row. Spark must **serialize every row out of the JVM** to a Python worker and the result back. That serialization cost dominates. The optimizer cannot see inside the function, so it cannot push filters through it, and **Photon cannot accelerate it**.\n\nDatabricks’ order of preference: **built-in functions** and **SQL UDFs** first. Then **pandas UDFs**, vectorized with Apache Arrow and up to 100× faster than row-at-a-time Python UDFs. Plain Python UDFs come last, for logic nothing else can express.',
       takeaways: [
         'Python UDF = per-row serialization between JVM and Python.',
         'Opaque to Catalyst; not accelerated by Photon.',
@@ -202,10 +202,10 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'Bare `SET` sets a Spark configuration property; it fails with "Configuration last_load is not available".',
+        a: 'Bare `SET` sets a Spark configuration property; this statement fails with "Configuration last_load is not available".',
         b: 'Declare a typed session variable, assign it from a scalar subquery, then use it by name in later statements.',
-        c: 'A view is a named query, not a scalar value. It would have to be queried, and lives in `global_temp`.',
-        d: 'That stores the literal text "max(load_id)" as a Spark setting; nothing is computed.',
+        c: 'A view is a named query, not a scalar value. The view would have to be queried, and it lives in `global_temp`.',
+        d: 'This call stores the literal text "max(load_id)" as a Spark setting; nothing is computed.',
       },
       explanation:
         'Databricks SQL session variables are created with `DECLARE VARIABLE` and assigned with `SET VARIABLE` (or `SET VAR`), including from a scalar subquery. A bare `SET key = value` only sets Spark configuration properties.',
@@ -227,7 +227,7 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
       optionFeedback: {
         a: 'Built-in functions and SQL UDFs avoid per-row serialization to Python, are visible to the optimizer, and can run on Photon.',
         b: 'The cost is per-row Python serialization, not shuffle parallelism.',
-        c: 'Registering changes how it is called, not how it runs; it is still a Python UDF.',
+        c: 'Registering changes how the UDF is called, not how it runs; the rule is still a Python UDF.',
         d: 'Caching avoids re-reading input; every row still crosses into Python.',
       },
       explanation:

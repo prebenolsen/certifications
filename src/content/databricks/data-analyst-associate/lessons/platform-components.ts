@@ -27,7 +27,7 @@ export const platformComponentsLesson: Lesson = {
       id: 'concept-delta-lake',
       type: 'concept',
       title: 'Delta Lake — the table format',
-      body: '**Delta Lake** is the format every Databricks table uses: ordinary **Parquet** data files plus a **transaction log** kept alongside them.\n\nThat log is what turns a folder of files into a real table. It gives you **ACID transactions** (your query never sees a half-finished write), and a numbered **version** for every change — which is what makes time travel possible later in this course.',
+      body: '**Delta Lake** is the format every Databricks table uses: ordinary **Parquet** data files plus a **transaction log** kept alongside them.\n\nThat log is what turns a folder of files into a real table. It gives you **ACID transactions** (your query never sees a half-finished write), and a numbered **version** for every change — which makes **time travel** possible: reading a table as it was at an earlier version. Module 4 covers time travel in detail.',
       takeaways: [
         'Delta Lake = Parquet files + a transaction log.',
         'The log provides ACID transactions and table versions.',
@@ -61,7 +61,7 @@ export const platformComponentsLesson: Lesson = {
       title: 'This one has had three names',
       myth: '"Delta Live Tables, Lakeflow Spark Declarative Pipelines, and Lakeflow Pipelines are three different products I need to learn."',
       reality:
-        'They are the **same product**, renamed twice: **Delta Live Tables (DLT)** → **Lakeflow Spark Declarative Pipelines** → **Lakeflow Pipelines**.\n\nThe exam guide still writes "DeltaLive tables"; the console today says Lakeflow. Recognize all three names — the thing underneath never changed.',
+        'They are the **same product**, renamed twice: **Delta Live Tables (DLT)** → **Lakeflow Spark Declarative Pipelines** → **Lakeflow Pipelines**.\n\nThe exam guide still writes "DeltaLive tables"; the console today says Lakeflow. Recognize all three names — the thing underneath never changed. *Spark* in the middle name is **Apache Spark**, the open-source engine that splits one large job across many machines.',
     },
     {
       id: 'concept-mosaic-dbie',

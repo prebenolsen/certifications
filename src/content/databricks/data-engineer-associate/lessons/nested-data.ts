@@ -26,7 +26,7 @@ export const nestedDataLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'One column, a whole document inside',
-      body: 'An events feed lands in bronze. Each row has a `customer` object (id, name, address), an `items` list and a free-form `attributes` dictionary. Sometimes the whole payload is still a raw JSON **string**.\n\nNone of it can be filtered, joined or summed until you can reach inside. The exam asks precise questions about it: which function keeps the row count, which index starts at 1, what happens to rows with an empty array.',
+      body: 'An events feed lands in bronze. Each row has a `customer` object (id, name, address), an `items` list and a free-form `attributes` dictionary. Sometimes the whole payload is still a raw JSON **string**.\n\nNone of the nested data can be filtered, joined or summed until you can reach inside it. The exam asks precise questions about nested data: which function keeps the row count, which index starts at 1, what happens to rows with an empty array.',
       atWork:
         'Semi-structured sources (APIs, Kafka, logs, document databases) are the normal case, not the exception.',
     },
@@ -34,7 +34,7 @@ export const nestedDataLesson: Lesson = {
       id: 'concept-complex-types',
       type: 'concept',
       title: 'Three complex types',
-      body: 'Spark has three types that hold several values in one cell:\n\n• **STRUCT**: a fixed set of **named fields**, each with its own type. `customer STRUCT<id: BIGINT, name: STRING, city: STRING>`. Every row has the same fields.\n• **ARRAY**: an **ordered list** of values of **one** type. `items ARRAY<STRING>`. Rows can have different lengths, including zero.\n• **MAP**: **key → value** pairs where the keys are data, not schema. `attributes MAP<STRING, STRING>`. Rows can have different keys.\n\nThey nest freely: an array of structs (`ARRAY<STRUCT<sku: STRING, qty: INT>>`) is how most JSON order lines arrive.',
+      body: 'Spark has three types that hold several values in one cell:\n\n• **STRUCT**: a fixed set of **named fields**, each with its own type. `customer STRUCT<id: BIGINT, name: STRING, city: STRING>`. Every row has the same fields.\n• **ARRAY**: an **ordered list** of values of **one** type. `items ARRAY<STRING>`. Rows can have different lengths, including zero.\n• **MAP**: **key → value** pairs where the keys are data, not schema. `attributes MAP<STRING, STRING>`. Rows can have different keys.\n\nThe three types nest freely: an array of structs (`ARRAY<STRUCT<sku: STRING, qty: INT>>`) is how most JSON order lines arrive.',
       takeaways: [
         'STRUCT = fixed named fields (like a nested row).',
         'ARRAY = ordered list of one type, variable length.',
@@ -75,7 +75,7 @@ export const nestedDataLesson: Lesson = {
       id: 'concept-json-strings',
       type: 'concept',
       title: 'JSON that is still a string',
-      body: 'Often the JSON is not parsed yet: a Kafka message value, an API response saved as text, a bronze `raw` column. Two ways in:\n\n• **Query the string directly** with the `:` path operator: `raw:customer.id`, `raw:items[0].sku` (array indexes 0-based). Results come back as **strings**; cast with `::`, as in `raw:total::double`. Good for exploring and for picking out a few fields.\n• **Parse it into a struct** with `from_json(raw, schema)`. The schema is a DDL string (`\'id BIGINT, items ARRAY<STRING>\'`). `schema_of_json(\'<sample json>\')` derives one from an example. The parsed column is a typed STRUCT, and every function in this lesson applies.\n\nRows that don’t match the schema parse to null rather than failing, so check null counts after `from_json`.',
+      body: 'Often the JSON is not parsed yet: a Kafka message value, an API response saved as text, a bronze `raw` column. Two ways in:\n\n• **Query the string directly** with the `:` path operator: `raw:customer.id`, `raw:items[0].sku` (array indexes 0-based). Results come back as **strings**; cast with `::`, as in `raw:total::double`. Good for exploring and for picking out a few fields.\n• **Parse it into a struct** with `from_json(raw, schema)`. The schema is a DDL string (`\'id BIGINT, items ARRAY<STRING>\'`). `schema_of_json(\'<sample json>\')` derives a schema from an example. The parsed column is a typed STRUCT, and every function in this lesson applies.\n\nRows that don’t match the schema parse to null rather than failing, so check null counts after `from_json`.',
       takeaways: [
         '`raw:path.to.field` queries a JSON string; results are strings.',
         '`from_json(col, schema)` → typed STRUCT; `schema_of_json` infers a schema.',
@@ -97,11 +97,11 @@ export const nestedDataLesson: Lesson = {
       id: 'concept-variant',
       type: 'concept',
       title: 'VARIANT: semi-structured without a fixed schema',
-      body: 'A third option sits between "string" and "struct". **`VARIANT`** is a column type that stores semi-structured data in an efficient binary encoding, with no schema up front (Databricks Runtime 15.4+). Create it with `parse_json(raw)`; query it with the **same `:` path syntax** and `::` casts.\n\nWhy it exists: a STRING is re-parsed on every query, and a STRUCT breaks or drops data when the source adds or changes fields. VARIANT keeps the string’s flexibility with much better query performance. Databricks recommends VARIANT over JSON strings for semi-structured data.',
+      body: 'A third option sits between "string" and "struct". **`VARIANT`** is a column type that stores semi-structured data in an efficient binary encoding, with no schema up front (Databricks Runtime 15.4+). Create a VARIANT value with `parse_json(raw)`; query it with the **same `:` path syntax** and `::` casts.\n\nWhy VARIANT exists: a STRING is re-parsed on every query, and a STRUCT breaks or drops data when the source adds or changes fields. VARIANT keeps the string’s flexibility with much better query performance. Databricks recommends VARIANT over JSON strings for semi-structured data.',
       takeaways: [
         '`parse_json(str)` → VARIANT; query with `v:field::type`.',
-        'Flexible like a string, faster to query.',
-        'Recommended over storing JSON as STRING.',
+        'VARIANT is flexible like a string, but faster to query.',
+        'VARIANT is recommended over storing JSON as STRING.',
       ],
     },
     {
@@ -138,10 +138,10 @@ export const nestedDataLesson: Lesson = {
       id: 'concept-explode-family',
       type: 'concept',
       title: 'explode, explode_outer, posexplode',
-      body: 'All three turn one row into one row **per element**, copying the other columns:\n\n• **`explode(arr)`**: one row per element. An **empty or null array produces no rows**: the parent row disappears.\n• **`explode_outer(arr)`**: the same, but an empty or null array yields **one row with null**, so the parent survives.\n• **`posexplode(arr)`**: also returns each element’s **position** (0-based) as a `pos` column, for when order matters (line numbers).\n\nOn a **map**, `explode` returns two columns, `key` and `value`, one row per entry.',
+      body: 'All three functions turn one row into one row **per element**, copying the other columns:\n\n• **`explode(arr)`**: one row per element. An **empty or null array produces no rows**: the parent row disappears.\n• **`explode_outer(arr)`**: the same, but an empty or null array yields **one row with null**, so the parent survives.\n• **`posexplode(arr)`**: also returns each element’s **position** (0-based) as a `pos` column, for when order matters (line numbers).\n\nOn a **map**, `explode` returns two columns, `key` and `value`, one row per entry.',
       takeaways: [
         'explode drops rows with empty/null arrays.',
-        'explode_outer keeps them, with a null element.',
+        'explode_outer keeps rows with empty/null arrays, with a null element.',
         'posexplode adds the element’s position.',
       ],
     },
@@ -157,7 +157,7 @@ export const nestedDataLesson: Lesson = {
       id: 'concept-flatten',
       type: 'concept',
       title: 'flatten: fewer brackets, same rows',
-      body: '`flatten` is easy to confuse with explode. It takes an **array of arrays** and removes **one level of nesting**, giving a single array **in the same row**:\n\n`flatten(array(array(1, 2), array(3)))` → `[1, 2, 3]`\n\nThe row count does not change. Use it when data arrives as batches of lists (an order with several shipments, each a list of items) and you want one list per row. `flatten` is a built-in Spark SQL and PySpark function; it works on arrays of arrays, not on structs.',
+      body: '`flatten` is easy to confuse with explode. `flatten` takes an **array of arrays** and removes **one level of nesting**, giving a single array **in the same row**:\n\n`flatten(array(array(1, 2), array(3)))` → `[1, 2, 3]`\n\nThe row count does not change. Use `flatten` when data arrives as batches of lists (an order with several shipments, each a list of items) and you want one list per row. `flatten` is a built-in Spark SQL and PySpark function; it works on arrays of arrays, not on structs.',
       takeaways: [
         'flatten: `ARRAY<ARRAY<T>>` → `ARRAY<T>`, same row.',
         'explode: array → rows; row count grows.',
@@ -196,7 +196,7 @@ export const nestedDataLesson: Lesson = {
       id: 'concept-array-functions',
       type: 'concept',
       title: 'Array functions: answer questions without exploding',
-      body: 'Many questions about an array don’t need one row per element:\n\n• `size(items)`: number of elements.\n• `array_contains(tags, \'vip\')`: true/false; ideal inside `filter`.\n• `element_at(items, 1)`: a single element (1-based).\n• `sort_array(arr)` (ascending; `asc=False` / `false` for descending) and `array_distinct(arr)`.\n• `array_union`, `array_intersect`, `array_except` combine two arrays.\n\nExploding a billion orders to check for a gift line multiplies the data; `array_contains` answers it in place.',
+      body: 'Many questions about an array don’t need one row per element:\n\n• `size(items)`: number of elements.\n• `array_contains(tags, \'vip\')`: true/false; ideal inside `filter`.\n• `element_at(items, 1)`: a single element (1-based).\n• `sort_array(arr)` (ascending; `asc=False` / `false` for descending) and `array_distinct(arr)`.\n• `array_union`, `array_intersect`, `array_except` combine two arrays.\n\nExploding a billion orders to check for a gift line multiplies the data; `array_contains` answers the question in place.',
       takeaways: [
         'size, array_contains, element_at, sort_array, array_distinct.',
         'Prefer an array function over explode + groupBy when the answer is per row.',
@@ -206,7 +206,7 @@ export const nestedDataLesson: Lesson = {
       id: 'concept-higher-order',
       type: 'concept',
       title: 'Higher-order functions: a lambda over each element',
-      body: 'When each element needs computing, **higher-order functions** apply a small lambda inside the array, without exploding:\n\n• `transform(items, x -> x.qty * x.price)` → a new array of line totals.\n• `filter(items, x -> x.qty > 0)` → only the elements that pass.\n• `exists(items, x -> x.sku = \'GIFT\')` → true if any element matches.\n• `aggregate(arr, 0, (acc, x) -> acc + x)` → fold to one value.\n\nIn PySpark: `F.transform("items", lambda x: x.qty * x.price)`. These run inside the engine, unlike a Python UDF.',
+      body: 'When each element needs computing, **higher-order functions** apply a small lambda inside the array, without exploding:\n\n• `transform(items, x -> x.qty * x.price)` → a new array of line totals.\n• `filter(items, x -> x.qty > 0)` → only the elements that pass.\n• `exists(items, x -> x.sku = \'GIFT\')` → true if any element matches.\n• `aggregate(arr, 0, (acc, x) -> acc + x)` → fold to one value.\n\nIn PySpark: `F.transform("items", lambda x: x.qty * x.price)`. Higher-order functions run inside the engine, unlike a Python UDF.',
       takeaways: [
         'transform = map over elements; filter = keep some; exists = any match.',
         'Element-wise logic without changing the row count.',
@@ -216,10 +216,10 @@ export const nestedDataLesson: Lesson = {
       id: 'concept-collect',
       type: 'concept',
       title: 'collect_list and collect_set: the inverse of explode',
-      body: 'The other way round, an aggregate can **build** an array from rows:\n\n• `collect_list(col)` gathers every value in the group into an array, **duplicates included**.\n• `collect_set(col)` gathers the **distinct** values.\n\n`groupBy("order_id").agg(F.collect_list("sku"))` rebuilds the items array that `explode` took apart. Element order in the result is **not guaranteed**; wrap in `sort_array` when it matters. Nulls are skipped.',
+      body: 'The other way round, an aggregate can **build** an array from rows:\n\n• `collect_list(col)` gathers every value in the group into an array, **duplicates included**.\n• `collect_set(col)` gathers the **distinct** values.\n\n`groupBy("order_id").agg(F.collect_list("sku"))` rebuilds the items array that `explode` took apart. Element order in the result is **not guaranteed**; wrap the result in `sort_array` when order matters. Nulls are skipped.',
       takeaways: [
         'collect_list keeps duplicates; collect_set removes them.',
-        'Order isn’t guaranteed; sort_array if needed.',
+        'The element order isn’t guaranteed; use sort_array if needed.',
       ],
     },
     {
@@ -294,7 +294,7 @@ export const nestedDataLesson: Lesson = {
         'STRUCT = named fields (dot notation, `s.*`), ARRAY = ordered list, MAP = dynamic keys.',
         '`arr[0]` is 0-based; `element_at(arr, 1)` is 1-based.',
         'JSON strings: `raw:path::type` to query, `from_json` + `schema_of_json` to parse; VARIANT (`parse_json`) for flexible, fast semi-structured storage.',
-        'explode drops empty arrays, explode_outer keeps them, posexplode adds position; flatten keeps the row count.',
+        'explode drops rows with empty arrays, explode_outer keeps those rows, posexplode adds the element’s position; flatten keeps the row count.',
         'size, array_contains, transform, filter, exists answer per-row questions without exploding.',
         'collect_list (with duplicates) / collect_set (distinct) build arrays back.',
       ],

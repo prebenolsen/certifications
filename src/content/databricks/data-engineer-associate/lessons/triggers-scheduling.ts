@@ -30,7 +30,7 @@ export const triggersSchedulingLesson: Lesson = {
       title: 'The job that runs on nothing',
       body: 'A partner delivers files “sometime during the night.” To be safe, the job runs hourly from midnight. Most runs find **nothing** and burn compute anyway. On the night the files land at 06:59, the 06:00 run misses them and the data is an hour stale.\n\nPolling on a clock for an event-shaped problem gives waste *and* staleness. The trigger is a design decision, not a detail.',
       atWork:
-        'Check a job’s run history for runs that processed zero new records. Each one hints that the trigger type is wrong.',
+        'Check a job’s run history for runs that processed zero new records. Each such run hints that the trigger type is wrong.',
     },
     {
       id: 'concept-trigger-menu',
@@ -40,14 +40,14 @@ export const triggersSchedulingLesson: Lesson = {
       takeaways: [
         'Trigger types: scheduled, file arrival, table update, continuous; none = manual.',
         'Manual and API runs are always possible.',
-        'Think “one trigger per job”; continuous never combines.',
+        'Think “one trigger per job”; a continuous trigger never combines with others.',
       ],
     },
     {
       id: 'concept-pause',
       type: 'concept',
       title: 'Pausing a trigger',
-      body: 'Every trigger is either **Active** or **Paused**. Pausing stops new triggered runs; a run in progress continues, and manual runs still work. Resuming re-arms it. Pausing needs **CAN MANAGE** on the job.\n\nPause to stop a schedule during a migration or incident without deleting the job and its history. A bundle’s development mode pauses every schedule and trigger it deploys, so a developer’s copy of a production job never fires by itself.',
+      body: 'Every trigger is either **Active** or **Paused**. Pausing stops new triggered runs; a run in progress continues, and manual runs still work. Resuming re-arms the trigger. Pausing needs **CAN MANAGE** on the job.\n\nPause to stop a schedule during a migration or incident without deleting the job and its history. A bundle’s development mode pauses every schedule and trigger it deploys, so a developer’s copy of a production job never fires by itself.',
       takeaways: [
         'Paused = no new triggered runs; current run finishes; manual runs still allowed.',
         'Pause, don’t delete, to stop a job temporarily.',
@@ -60,7 +60,7 @@ export const triggersSchedulingLesson: Lesson = {
       body: 'A scheduled trigger has two modes.\n\n• **Simple**: an interval, such as every 15 minutes or every day. Easy, but you cannot choose the time of the first run.\n• **Advanced**: period, start time and **time zone**. **Show Cron Syntax** lets you write a **Quartz cron** expression for anything more specific (“06:00 on weekdays”).\n\nTwo rules: Databricks enforces a **minimum of 10 seconds** between runs, and the scheduler “is not intended for low-latency jobs.” For near-real-time work, use a continuous job or streaming.\n\nTime zones matter around daylight saving time: in a DST zone, hourly runs can be skipped or doubled at the switch. Use **UTC** when the requirement is a fixed interval, not a local wall-clock time.',
       takeaways: [
         'Simple = interval. Advanced = start time, time zone, Quartz cron.',
-        'Minimum 10 s between runs; not for low latency.',
+        'Minimum 10 seconds between runs; schedules are not for low latency.',
         'Fixed intervals → UTC; local deadlines → local time zone.',
       ],
     },
@@ -69,14 +69,14 @@ export const triggersSchedulingLesson: Lesson = {
       type: 'example',
       title: 'Reading Quartz cron',
       intro:
-        'Quartz cron has **six** fields (plus an optional year), and the first one is **seconds**. Unix cron has five and starts with minutes:',
+        'Quartz cron has **six** fields (plus an optional year), and the first one is **seconds**. Unix cron has five fields and starts with minutes:',
       code: {
         language: 'text',
         content:
           '# sec  min   hour  day-of-month  month  day-of-week\n  0    30    2     *             *      ?           # every day at 02:30:00\n  0    0/15  *     *             *      ?           # every 15 minutes\n  0    0     6     ?             *      MON-FRI     # 06:00 on weekdays\n  0    0     1     1             *      ?           # 01:00 on the 1st of each month\n\n# Unix cron (not accepted as-is):  30 2 * * *',
       },
       explanation:
-        '`?` means “no specific value”. Quartz requires it in **either** day-of-month **or** day-of-week, since setting both could contradict. `0/15` means “starting at 0, every 15”. Dashboard and SQL alert schedules use the same Quartz syntax.',
+        '`?` means “no specific value”. Quartz requires `?` in **either** day-of-month **or** day-of-week, since setting both fields could contradict. In the minutes field, `0/15` means “starting at minute 0, every 15 minutes”. Dashboard and SQL alert schedules use the same Quartz syntax.',
     },
     {
       id: 'tf-cron',
@@ -91,29 +91,29 @@ export const triggersSchedulingLesson: Lesson = {
       id: 'concept-datadriven',
       type: 'concept',
       title: 'Data-driven triggers: run when data shows up',
-      body: 'Two triggers fire on **data events** instead of the clock:\n\n• **File arrival** watches a storage location: new files → run. This replaces polling a landing zone.\n• **Table update** watches Unity Catalog tables: a new commit → run. This chains pipelines **by data dependency**: “rebuild gold whenever silver changes,” whichever job or team changed silver.\n\nBoth answer “when should this run?” with “when there is something to do”: no empty runs, and latency that follows the data.',
+      body: 'Two triggers fire on **data events** instead of the clock:\n\n• **File arrival** watches a storage location: new files → run. File arrival replaces polling a landing zone.\n• **Table update** watches Unity Catalog tables: a new commit → run. Table update chains pipelines **by data dependency**: “rebuild gold whenever silver changes,” whichever job or team changed silver.\n\nBoth triggers answer “when should this run?” with “when there is something to do”: no empty runs, and latency that follows the data.',
       takeaways: [
         'File arrival: files landing in a UC volume or external location.',
         'Table update: commits to UC tables.',
-        'Zero empty runs; freshness follows the source.',
+        'Data-driven triggers mean zero empty runs; freshness follows the source.',
       ],
     },
     {
       id: 'concept-file-arrival',
       type: 'concept',
       title: 'File arrival triggers: requirements and limits',
-      body: 'The monitored path must be governed by **Unity Catalog**: a **volume**, an **external location**, or a subpath of one. Ungoverned cloud paths are not allowed. Setup requires **READ** on the location (`READ VOLUME` or `READ FILES`) and CAN MANAGE on the job.\n\nDatabricks checks for new files about **every minute** (best effort). Only **new** files count: overwriting a file with the same name does not trigger a run. The path cannot contain wildcards.\n\nWithout **file events** enabled on the external location, limits apply: at most **50 jobs per workspace** with file arrival triggers, and at most **10,000 files** in the monitored location. Enabling file events (recommended) removes the file limit.\n\nThe trigger says *that* files arrived, not *which*. The task should use **Auto Loader** or `COPY INTO` to pick up exactly the new ones.',
+      body: 'The monitored path must be governed by **Unity Catalog**: a **volume**, an **external location**, or a subpath of one. Ungoverned cloud paths are not allowed. Setup requires **READ** on the location (`READ VOLUME` or `READ FILES`) and CAN MANAGE on the job.\n\nDatabricks checks for new files about **every minute** (best effort). Only **new** files count: overwriting a file with the same name does not trigger a run. The path cannot contain wildcards.\n\nWithout **file events** enabled on the external location, limits apply: at most **50 jobs per workspace** with file arrival triggers, and at most **10,000 files** in the monitored location. Enabling file events (recommended) removes the file limit.\n\nThe trigger says *that* files arrived, not *which* files. The task should use **Auto Loader** or `COPY INTO` to pick up exactly the new files.',
       takeaways: [
         'Location: UC **volume** or **external location**; no wildcards.',
         'New files only; overwrites do not trigger.',
-        'Without file events: 50 jobs / workspace, 10,000 files.',
+        'Without file events: at most 50 jobs per workspace and 10,000 files per location.',
       ],
     },
     {
       id: 'concept-trigger-settings',
       type: 'concept',
       title: 'Cooldown and debounce',
-      body: 'File arrival and table update triggers share two advanced settings:\n\n• **Minimum time between triggers (seconds)**: a **cooldown**. After a triggered run, no new run is triggered until this much time has passed. For table update, it counts from when the previous run completes.\n• **Wait after last change (seconds)**: a **debounce**. The trigger waits until no new file or table change has arrived for this long; each new change resets the timer.\n\nWhy it matters: a partner uploading 300 files over ten minutes would otherwise start a run on the first file, and that run would see only part of the batch. Waiting a few minutes after the last change lets one run see the whole batch. If both are set, the minimum interval applies first, then the wait.',
+      body: 'File arrival and table update triggers share two advanced settings:\n\n• **Minimum time between triggers (seconds)**: a **cooldown**. After a triggered run, no new run is triggered until this much time has passed. For table update, the cooldown counts from when the previous run completes.\n• **Wait after last change (seconds)**: a **debounce**. The trigger waits until no new file or table change has arrived for this long; each new change resets the timer.\n\nWhy the debounce matters: a partner uploading 300 files over ten minutes would otherwise start a run on the first file, and that run would see only part of the batch. Waiting a few minutes after the last change lets one run see the whole batch. If both settings are used, the minimum interval applies first, then the wait.',
       takeaways: [
         'Minimum time between triggers = cooldown, limits run frequency.',
         'Wait after last change = debounce, lets a batch finish landing.',
@@ -123,11 +123,11 @@ export const triggersSchedulingLesson: Lesson = {
       id: 'concept-table-update',
       type: 'concept',
       title: 'Table update triggers',
-      body: 'A table update trigger watches one or more Unity Catalog tables: managed Delta or Iceberg tables, external Delta tables, materialized views, streaming tables, and views built on them.\n\nWith several tables, a run starts when **any** of them is updated, or only when **all** have been. *All* fits a gold table built from three silver tables that must all be fresh.\n\nThe job’s Run as identity needs `SELECT` on the tables plus `USE CATALOG` and `USE SCHEMA`. One trigger watches up to **25 tables**; more than 10 requires file events. In the task, `{{job.trigger.table_update.updated_tables}}` says which tables changed.',
+      body: 'A table update trigger watches one or more Unity Catalog tables: managed Delta or Iceberg tables, external Delta tables, materialized views, streaming tables, and views built on them.\n\nWith several tables, a run starts when **any** of them is updated, or only when **all** have been. *All* fits a gold table built from three silver tables that must all be fresh.\n\nThe job’s Run as identity needs `SELECT` on the tables plus `USE CATALOG` and `USE SCHEMA`. One trigger watches up to **25 tables**; more than 10 tables requires file events. In the task, `{{job.trigger.table_update.updated_tables}}` says which tables changed.',
       takeaways: [
         '**Any** table updated vs **all** tables updated.',
         'Up to 25 tables; Run as needs SELECT + USE CATALOG + USE SCHEMA.',
-        'Chains jobs by data, not by clock.',
+        'Table update triggers chain jobs by data, not by clock.',
       ],
     },
     {
@@ -166,7 +166,7 @@ export const triggersSchedulingLesson: Lesson = {
       title: 'Polling for events',
       myth: '“Files arrive irregularly, so we run every 10 minutes to check. That is basically event-driven.”',
       reality:
-        'That is polling: 144 runs a day, most doing nothing, each paying start-up and compute, and still up to 10 minutes stale. A **file arrival trigger** is event-driven: no empty runs, and processing starts within about a minute of the data landing.',
+        'Running every 10 minutes is polling: 144 runs a day, most doing nothing, each paying start-up and compute, and still up to 10 minutes stale. A **file arrival trigger** is event-driven: no empty runs, and processing starts within about a minute of the data landing.',
     },
     {
       id: 'mcq-triggers',
@@ -209,27 +209,27 @@ export const triggersSchedulingLesson: Lesson = {
         d: 'Nothing failed; retries do not change when runs start.',
       },
       explanation:
-        'File arrival and table update triggers have two advanced settings. **Wait after last change** delays the run until no new file has arrived for the given time, so a batch lands completely first. **Minimum time between triggers** is a cooldown between runs. Both reduce partial-batch and duplicate runs.',
+        'File arrival and table update triggers have two advanced settings. **Wait after last change** delays the run until no new file has arrived for the given time, so a batch lands completely first. **Minimum time between triggers** is a cooldown between runs. Both settings reduce partial-batch and duplicate runs.',
       examObjective: OBJ_SCHEDULE,
     },
     {
       id: 'concept-continuous',
       type: 'concept',
       title: 'Continuous jobs',
-      body: 'A **continuous** trigger keeps a job always running: exactly **one active run** at a time. When it ends, in success or failure, the next starts within about a minute. It suits a streaming workload that should never stop.\n\nIt changes other rules:\n• **No retry policies.** Failed tasks are retried with exponential backoff instead (up to 3 times for a single-task job); then the run is canceled and a new one starts.\n• **No task dependencies.** A continuous job is not a DAG.\n• Stop it by **pausing**; use **Restart run** to pick up a configuration change.\n• On serverless, the streaming code must use a bounded trigger such as `availableNow`.',
+      body: 'A **continuous** trigger keeps a job always running: exactly **one active run** at a time. When that run ends, in success or failure, the next run starts within about a minute. A continuous trigger suits a streaming workload that should never stop.\n\nA continuous trigger changes other job rules:\n• **No retry policies.** Failed tasks are retried with exponential backoff instead (up to 3 times for a single-task job); then the run is canceled and a new one starts.\n• **No task dependencies.** A continuous job is not a DAG.\n• Stop a continuous job by **pausing** it; use **Restart run** to pick up a configuration change.\n• On serverless, the streaming code must use a bounded trigger such as `availableNow`.',
       takeaways: [
         'Continuous = one run always active, restarted automatically.',
         'No retry policies (backoff instead), no task dependencies.',
-        'Stop with pause; can’t be combined with other triggers.',
+        'Stop a continuous job with pause; a continuous trigger can’t be combined with other triggers.',
       ],
     },
     {
       id: 'concept-concurrency',
       type: 'concept',
       title: 'Overlapping runs and queueing',
-      body: 'If a trigger fires while the previous run is still going, **maximum concurrent runs** (`max_concurrent_runs`) decides what happens. It is **1 by default** for new jobs.\n\nWith **queueing** enabled, the extra run waits in the **Queued** state for up to 48 hours and starts when a slot frees up. Queueing is the default for jobs created in the UI since April 2024. Runs also queue when workspace-wide concurrency limits are reached. With queueing **off**, a run that would exceed the limit is **skipped**.\n\nRaise the limit only if runs are independent. Two runs of the same incremental load writing one table at once are a classic source of duplicates and conflicts.',
+      body: 'If a trigger fires while the previous run is still going, **maximum concurrent runs** (`max_concurrent_runs`) decides what happens. The limit is **1 run by default** for new jobs.\n\nWith **queueing** enabled, the extra run waits in the **Queued** state for up to 48 hours and starts when a slot frees up. Queueing is the default for jobs created in the UI since April 2024. Runs also queue when workspace-wide concurrency limits are reached. With queueing **off**, a run that would exceed the limit is **skipped**.\n\nRaise the limit only if runs are independent. Two runs of the same incremental load writing one table at once are a classic source of duplicates and conflicts.',
       takeaways: [
-        'Max concurrent runs: default **1**.',
+        'Max concurrent runs: default **1** run.',
         'Queueing on (default) → extra runs **Queued**; off → **Skipped**.',
         'Allow overlap only for runs that are truly independent.',
       ],
@@ -241,7 +241,7 @@ export const triggersSchedulingLesson: Lesson = {
         'A Structured Streaming notebook must run around the clock and restart automatically if it stops. The engineer creates a job with a continuous trigger and tries to set Retries = 5 and a dependency on a setup task. What happens?',
       options: [
         { id: 'a', text: 'Both settings work as in any job.' },
-        { id: 'b', text: 'Neither is available: continuous jobs do not support retry policies or task dependencies; failures are retried automatically with exponential backoff.' },
+        { id: 'b', text: 'Neither setting is available: continuous jobs do not support retry policies or task dependencies; failures are retried automatically with exponential backoff.' },
         { id: 'c', text: 'Retries work, but the setup task runs only once.' },
         { id: 'd', text: 'The job falls back to a schedule every minute.' },
       ],
@@ -268,13 +268,13 @@ export const triggersSchedulingLesson: Lesson = {
       title: 'Your jobs now start themselves, sensibly',
       points: [
         'Scheduled triggers: simple interval or advanced with time zone and **Quartz cron** (seconds first, `?`).',
-        'File arrival: UC volume/external location, new files only, ~1-minute checks, limits without file events.',
+        'File arrival: UC volume/external location, new files only, ~1-minute checks, job and file-count limits without file events.',
         'Table update: any/all of up to 25 UC tables; chains pipelines by data.',
         'Cooldown (minimum time between triggers) and debounce (wait after last change).',
         'Continuous: one active run, no retry policies, no dependencies.',
         'Max concurrent runs defaults to 1; extra runs queue (or are skipped without queueing). Pause instead of deleting.',
       ],
-      closing: 'Jobs now run on time. Next: knowing when they fail, run long, or produce numbers someone should look at. 🔔',
+      closing: 'Jobs now run on time. Next: knowing when jobs fail, run long, or produce numbers someone should look at. 🔔',
     },
   ],
 }

@@ -81,7 +81,7 @@ export const queryInsightsHistoryLesson: Lesson = {
       body: 'Open a query from history and its **query profile** shows the executed plan stage by stage: **bytes and rows read** per scan, which **join** strategy ran, how much data was **shuffled** across the network, and whether anything **spilled** to disk.\n\nThree signatures cover most slow queries:\n\n• **Huge bytes read for a selective filter** → file skipping is not working.\n• **A large shuffle on a join with one small side** → it should have been broadcast.\n• **Spill to disk** → the stage handled more data than fit in memory.',
       takeaways: [
         'The profile shows the plan that actually ran, with per-stage metrics.',
-        'Bytes read ≫ result size means poor data skipping.',
+        'Bytes read ≫ result size means poor **data skipping**: Databricks could not skip the files that hold no matching rows. The next lesson covers the fix.',
         'History finds the slow query; the profile explains it.',
       ],
     },

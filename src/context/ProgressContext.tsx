@@ -102,6 +102,12 @@ interface ProgressState {
   /** `${certId}/${moduleId}` → quiz progress */
   quizzes: Record<string, ModuleQuizProgress>
   knowledge: Record<string, QuizKnowledgeRecord>
+  /**
+   * `${certId}/${lessonId}` → active seconds spent on the first time through.
+   * Kept out of `LessonProgress` because it changes every few seconds and has
+   * its own table, so a project without that table still syncs lesson progress.
+   */
+  times: Record<string, number>
 }
 
 interface ProgressContextValue {
@@ -117,6 +123,9 @@ interface ProgressContextValue {
     correct: boolean,
   ) => void
   markCompleted: (certId: string, lessonId: string) => void
+  /** Active seconds spent on a lesson, or undefined if it was never timed. */
+  getLessonSeconds: (certId: string, lessonId: string) => number | undefined
+  addLessonSeconds: (certId: string, lessonId: string, seconds: number) => void
   startQuizAttempt: (
     certId: string,
     moduleId: string,
@@ -162,6 +171,7 @@ function normalize(parsed: unknown): ProgressState {
     lessons: p.lessons ?? {},
     quizzes: p.quizzes ?? {},
     knowledge: p.knowledge ?? {},
+    times: p.times ?? {},
   }
 }
 
@@ -174,7 +184,7 @@ function migrateV1(v1: Partial<ProgressState>): ProgressState {
     )
     if (cert) lessons[progressKey(cert.id, lessonId)] = progress
   }
-  return { lessons, quizzes: {}, knowledge: {} }
+  return { lessons, quizzes: {}, knowledge: {}, times: {} }
 }
 
 function loadLocal(): ProgressState {
@@ -190,7 +200,7 @@ function loadLocal(): ProgressState {
   } catch {
     // Corrupt or unavailable storage — start fresh rather than crashing.
   }
-  return { lessons: {}, quizzes: {}, knowledge: {} }
+  return { lessons: {}, quizzes: {}, knowledge: {}, times: {} }
 }
 
 function saveLocal(state: ProgressState) {
@@ -347,6 +357,49 @@ async function upsertQuizKnowledge(userId: string, records: QuizKnowledgeRecord[
   if (error) console.warn('[progress] could not save quiz knowledge', error.message)
 }
 
+async function fetchLessonTimes(
+  userId: string,
+): Promise<{ times: Record<string, number>; error: boolean }> {
+  if (!supabase) return { times: {}, error: true }
+  const { data, error } = await supabase
+    .from(TABLES.lessonTime)
+    .select('cert_id,lesson_id,seconds')
+    .eq('user_id', userId)
+  if (error || !data) {
+    // Usually a missing table: 04_lesson_time.sql was never run. The timer then
+    // stays in this browser, and everything else syncs as usual.
+    console.warn('[progress] could not read lesson times', error?.message)
+    return { times: {}, error: true }
+  }
+  const times: Record<string, number> = {}
+  for (const row of data as { cert_id: string; lesson_id: string; seconds: number }[]) {
+    times[progressKey(row.cert_id, row.lesson_id)] = row.seconds
+  }
+  return { times, error: false }
+}
+
+async function upsertLessonTime(userId: string, key: string, seconds: number) {
+  if (!supabase) return
+  const [cert_id, lesson_id] = splitKey(key)
+  const { error } = await supabase.from(TABLES.lessonTime).upsert(
+    { user_id: userId, cert_id, lesson_id, seconds, updated_at: new Date().toISOString() },
+    { onConflict: 'user_id,cert_id,lesson_id' },
+  )
+  if (error) console.warn('[progress] could not save lesson time', error.message)
+}
+
+async function deleteLessonTime(userId: string, key: string) {
+  if (!supabase) return
+  const [cert_id, lesson_id] = splitKey(key)
+  const { error } = await supabase
+    .from(TABLES.lessonTime)
+    .delete()
+    .eq('user_id', userId)
+    .eq('cert_id', cert_id)
+    .eq('lesson_id', lesson_id)
+  if (error) console.warn('[progress] could not delete lesson time', error.message)
+}
+
 /**
  * Deletes cloud knowledge rows so a reset actually resets. Without this the
  * rows survive locally-cleared state and re-hydrate on the next sign-in.
@@ -377,6 +430,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const syncedRef = useRef<Record<string, LessonProgress>>({})
   const hydratedForRef = useRef<string>(GUEST)
+  /** What the cloud holds, or `null` when lesson times cannot sync. */
+  const syncedTimesRef = useRef<Record<string, number> | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -384,14 +439,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     if (!uid || !supabase) {
       hydratedForRef.current = GUEST
       syncedRef.current = {}
+      syncedTimesRef.current = null
       setState(loadLocal())
       return
     }
 
     hydratedForRef.current = ''
+    syncedTimesRef.current = null
     ;(async () => {
-      const [{ lessons: cloud, error }, { knowledge: cloudKnowledge, error: knowledgeError }] =
-        await Promise.all([fetchCloud(uid), fetchQuizKnowledge(uid)])
+      const [
+        { lessons: cloud, error },
+        { knowledge: cloudKnowledge, error: knowledgeError },
+        { times: cloudTimes, error: timesError },
+      ] = await Promise.all([
+        fetchCloud(uid),
+        fetchQuizKnowledge(uid),
+        fetchLessonTimes(uid),
+      ])
       if (cancelled) return
 
       const local = loadLocal()
@@ -425,7 +489,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
       // `quizzes` holds attempt history and drafts, which are local by design —
       // carry it across sign-in rather than dropping it on the floor.
-      setState({ lessons: merged, quizzes: local.quizzes, knowledge })
+      // Lesson times follow the same rule, except that a failed read only turns
+      // off syncing for the times. An empty `syncedTimesRef` makes the writer
+      // effect push every adopted local time.
+      const times =
+        timesError || Object.keys(cloudTimes).length === 0 ? local.times : cloudTimes
+      syncedTimesRef.current = timesError ? null : cloudTimes
+
+      setState({ lessons: merged, quizzes: local.quizzes, knowledge, times })
       syncedRef.current = { ...merged }
       hydratedForRef.current = uid
       for (const key of toPush) void upsertCloud(uid, key, merged[key])
@@ -456,6 +527,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       if (!(key in state.lessons)) void deleteCloud(uid, key)
     }
     syncedRef.current = { ...state.lessons }
+
+    const prevTimes = syncedTimesRef.current
+    if (prevTimes) {
+      for (const [key, seconds] of Object.entries(state.times)) {
+        if (prevTimes[key] !== seconds) void upsertLessonTime(uid, key, seconds)
+      }
+      for (const key of Object.keys(prevTimes)) {
+        if (!(key in state.times)) void deleteLessonTime(uid, key)
+      }
+      syncedTimesRef.current = { ...state.times }
+    }
   }, [state, uid])
 
   const getLesson = useCallback(
@@ -542,6 +624,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       }
     })
   }, [])
+
+  const getLessonSeconds = useCallback(
+    (certId: string, lessonId: string) => state.times[progressKey(certId, lessonId)],
+    [state],
+  )
+
+  const addLessonSeconds = useCallback(
+    (certId: string, lessonId: string, seconds: number) => {
+      if (seconds <= 0) return
+      const key = progressKey(certId, lessonId)
+      setState((prev) => ({
+        ...prev,
+        times: { ...prev.times, [key]: (prev.times[key] ?? 0) + seconds },
+      }))
+    },
+    [],
+  )
 
   const startQuizAttempt = useCallback(
     (certId: string, moduleId: string, input: { mode: QuizMode; seed: number; questionIds: string[] }) => {
@@ -720,12 +819,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setState((prev) => {
       const next = { ...prev.lessons }
       delete next[key]
-      return { ...prev, lessons: next }
+      const times = { ...prev.times }
+      delete times[key]
+      return { ...prev, lessons: next, times }
     })
   }, [])
 
   const resetAll = useCallback(() => {
-    setState({ lessons: {}, quizzes: {}, knowledge: {} })
+    setState({ lessons: {}, quizzes: {}, knowledge: {}, times: {} })
     // Lesson rows are removed by the sync effect's diff; knowledge rows are not
     // in that diff, so they need an explicit delete or they come back on the
     // next sign-in.
@@ -740,6 +841,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       markCardViewed,
       recordAnswer,
       markCompleted,
+      getLessonSeconds,
+      addLessonSeconds,
       startQuizAttempt,
       recordQuizResponse,
       finishQuizAttempt,
@@ -755,6 +858,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       markCardViewed,
       recordAnswer,
       markCompleted,
+      getLessonSeconds,
+      addLessonSeconds,
       startQuizAttempt,
       recordQuizResponse,
       finishQuizAttempt,

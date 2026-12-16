@@ -135,7 +135,7 @@ export const streamingTablesVsMvsLesson: Lesson = {
         'Materialized views cost more but stay correct when history changes.',
         'Rule of thumb: ingest with streaming tables, aggregate with materialized views.',
       ],
-      closing: 'Next: handling sources that update and delete — APPLY CHANGES. 🔀',
+      closing: 'Next: handling sources that update and delete, with APPLY CHANGES (now called AUTO CDC): the pipeline command that applies a source’s inserts, updates and deletes to a table in the right order. 🔀',
     },
   ],
 }

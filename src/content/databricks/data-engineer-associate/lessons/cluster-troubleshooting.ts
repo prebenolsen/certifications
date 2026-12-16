@@ -48,7 +48,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       id: 'scenario-quota',
       type: 'scenario',
       title: 'A quota you didn’t know you had',
-      body: 'On Azure, an engineer creates a 4-worker cluster of `Standard_DS3_v2` VMs. It fails to launch. The event log says the request would exceed the subscription’s **regional vCPU quota for the DSv2 family**: 4 more cores were needed, and 0 were available for that family.\n\nNothing is wrong with Databricks or the configuration. Cloud providers cap vCPUs per **region and VM family**, often low on new subscriptions. Options: request a quota increase, choose an instance type from a family with free quota, or use a region with capacity. Retrying the same request fails the same way.',
+      body: 'On Azure, an engineer creates a 4-worker cluster of `Standard_DS3_v2` VMs. The cluster fails to launch. The event log says the request would exceed the subscription’s **regional vCPU quota for the DSv2 family**: 4 more cores were needed, and 0 were available for that family.\n\nNothing is wrong with Databricks or the configuration. Cloud providers cap vCPUs per **region and VM family**, often low on new subscriptions. Options: request a quota increase, choose an instance type from a family with free quota, or use a region with capacity. Retrying the same request fails the same way.',
       atWork:
         'Quota errors look alarming and are entirely a cloud-account matter. AWS reports the equivalent as `AWS_RESOURCE_QUOTA_EXCEEDED`.',
     },
@@ -58,7 +58,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       title: 'Init scripts: startup code that can block startup',
       body: 'An **init script** is a shell script that runs on **every node** of a classic compute resource during startup, before Spark starts. Typical uses: installing OS packages, setting environment variables, configuring agents. **Compute-scoped** scripts belong to one compute; **global** init scripts, set by admins, run on every compute in the workspace.\n\nIf a script exits non-zero on **any** node, the launch fails with `INIT_SCRIPT_FAILURE`. The event log shows `INIT_SCRIPTS_STARTED` and `INIT_SCRIPTS_FINISHED`. The script’s own output is in the init script logs, under `<log-delivery-path>/<cluster-id>/init_scripts` when compute log delivery is configured.\n\nStore scripts as **workspace files** or in **Unity Catalog volumes**. Serverless compute does not run init scripts.',
       takeaways: [
-        'Runs on every node at startup; non-zero exit = launch fails.',
+        'An init script runs on every node at startup; non-zero exit = launch fails.',
         'Event log for the failure, init script logs for the reason.',
       ],
     },
@@ -98,7 +98,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       id: 'concept-libraries',
       type: 'concept',
       title: 'Two scopes for a library',
-      body: 'A **library** is third-party or custom code (a PyPI package, a JAR, a wheel) added on top of the packages the Databricks Runtime ships.\n\n• **Compute-scoped**: installed from the compute’s **Libraries** tab. Available to **every** notebook and job on it, and reinstalled at each start.\n• **Notebook-scoped**: `%pip install` in a notebook. Applies to **that notebook’s Python session only**, and is gone when the session ends. JARs cannot be notebook-scoped.\n\nThe runtime pins hundreds of package versions. Installing your own can replace one that something else depends on, and the error shows up elsewhere: “pandas broke” because a dependency was upgraded underneath it. Notebook scope contains that damage.',
+      body: 'A **library** is third-party or custom code (a PyPI package, a JAR, a wheel) added on top of the packages the Databricks Runtime ships.\n\n• **Compute-scoped**: installed from the compute’s **Libraries** tab. Available to **every** notebook and job on that compute, and reinstalled at each start.\n• **Notebook-scoped**: `%pip install` in a notebook. Applies to **that notebook’s Python session only**, and is gone when the session ends. JARs cannot be notebook-scoped.\n\nThe runtime pins hundreds of package versions. Installing your own version can replace one that another package depends on, and the error shows up elsewhere: “pandas broke” because a dependency was upgraded underneath it. Notebook scope contains that damage.',
       takeaways: [
         '`%pip install` = this notebook only; Libraries tab = everyone on the compute.',
         'Pin versions; unpinned installs drift.',
@@ -109,7 +109,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       id: 'concept-library-sources',
       type: 'concept',
       title: 'Where compute libraries come from',
-      body: 'A compute-scoped library can be installed from **PyPI**, **Maven** (Java/Scala), **CRAN** (R), **workspace files**, **Unity Catalog volumes**, or cloud object storage. For your own wheels and JARs, Databricks recommends **workspace files** or **volumes**.\n\nTwo legacy patterns to recognize as wrong today:\n\n• storing library files in the **DBFS root**: deprecated, and disabled by default from Databricks Runtime 15.1;\n• the old *workspace library* object: deprecated (workspace *files* are fine).\n\nA library that fails to install does not stop the compute. Its status shows **failed** on the Libraries tab, and imports fail. **Serverless** has no compute-scoped libraries: use `%pip` or the notebook’s **environment** panel.',
+      body: 'A compute-scoped library can be installed from **PyPI**, **Maven** (Java/Scala), **CRAN** (R), **workspace files**, **Unity Catalog volumes**, or cloud object storage. For your own wheels and JARs, Databricks recommends **workspace files** or **volumes**.\n\nTwo legacy patterns to recognize as wrong today:\n\n• storing library files in the **DBFS root**: deprecated, and disabled by default from Databricks Runtime 15.1;\n• the old *workspace library* object: deprecated (workspace *files* are fine).\n\nA library that fails to install does not stop the compute. The library’s status shows **failed** on the Libraries tab, and imports fail. **Serverless** has no compute-scoped libraries: use `%pip` or the notebook’s **environment** panel.',
       takeaways: [
         'Sources: PyPI, Maven, CRAN, workspace files, volumes, cloud storage.',
         'DBFS-root libraries: deprecated.',
@@ -142,7 +142,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       id: 'concept-conflicts',
       type: 'concept',
       title: 'Diagnosing a library conflict',
-      body: 'When an import fails or the wrong version loads, work out **which copy wins**. Python resolves imports in this order:\n\n1. the current directory of a **Git folder** (a local `utils.py` beats an installed `utils`)\n2. **notebook-scoped** libraries\n3. **compute-scoped** libraries\n4. libraries built into the **Databricks Runtime**\n\nThen check what was installed: `%pip list` (or `pkg.__version__`), and the Libraries tab for failed installs. Typical fixes: pin the version you need, and restart Python after installing. Test before upgrading the runtime, since each version changes the built-in baseline.',
+      body: 'When an import fails or the wrong version loads, work out **which copy wins**. Python resolves imports in this order:\n\n1. the current directory of a **Git folder** (a local `utils.py` beats an installed `utils`)\n2. **notebook-scoped** libraries\n3. **compute-scoped** libraries\n4. libraries built into the **Databricks Runtime**\n\nThen check what was installed: `%pip list` (or `pkg.__version__`), and the Libraries tab for failed installs. Typical fixes: pin the version you need, and restart Python after installing. Test before upgrading the runtime, since each runtime version changes the built-in baseline.',
       takeaways: [
         'Git folder > notebook-scoped > compute-scoped > runtime.',
         'Check versions, pin, restart Python.',
@@ -152,7 +152,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       id: 'concept-restart-terminate',
       type: 'concept',
       title: 'Restart vs terminate',
-      body: '**Restart** stops and starts the compute with the same configuration. Driver and workers come back clean: **all state is lost**, including Python variables, temporary views, the Spark cache, and notebook-scoped libraries. Compute-scoped libraries reinstall. Restart fixes a wedged driver or a broken environment, and some configuration edits need it to take effect.\n\n**Terminate** stops the compute and releases the VMs, so **billing stops** (no DBUs, no VM cost). The configuration is kept, and the compute can be started again. Terminated compute is **permanently deleted 30 days** after termination unless an admin pins it.',
+      body: '**Restart** stops and starts the compute with the same configuration. Driver and workers come back clean: **all state is lost**, including Python variables, temporary views, the Spark cache, and notebook-scoped libraries. Compute-scoped libraries reinstall. Restart fixes a wedged driver or a broken environment, and some configuration edits need a restart to take effect.\n\n**Terminate** stops the compute and releases the VMs, so **billing stops** (no DBUs, no VM cost). The configuration is kept, and the compute can be started again. Terminated compute is **permanently deleted 30 days** after termination unless an admin pins it.',
       takeaways: [
         'Restart = same compute, all in-memory state cleared.',
         'Terminate = stop paying; config kept; deleted after 30 days unless pinned.',
@@ -177,7 +177,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       id: 'concept-oom',
       type: 'concept',
       title: 'Out of memory: driver or executor? It matters.',
-      body: 'The stack trace or driver log says which process died. They are different problems.\n\n• **Driver OOM**: the code pulled data *to* the driver. Typical causes are `collect()`, `toPandas()` on millions of rows, broadcasting a large table, or huge results sent to `display`. Fix the pattern: aggregate or limit in Spark first, and write results to a table instead of collecting them.\n• **Executor OOM**, often shown as “executor lost” or a container killed for exceeding memory: the distributed work doesn’t fit. Partitions are too large (too few), skew concentrates data in one task, or too much is cached. Fix partitions and skew first; a memory-optimized instance type is the last resort.',
+      body: 'The stack trace or driver log says which process died. Driver OOM and executor OOM are different problems.\n\n• **Driver OOM**: the code pulled data *to* the driver. Typical causes are `collect()`, `toPandas()` on millions of rows, broadcasting a large table, or huge results sent to `display`. Fix the pattern: aggregate or limit in Spark first, and write results to a table instead of collecting them.\n• **Executor OOM**, often shown as “executor lost” or a container killed for exceeding memory: the distributed work doesn’t fit. Partitions are too large (too few of them), skew concentrates data in one task, or too much is cached. Fix partitions and skew first; a memory-optimized instance type is the last resort.',
       takeaways: [
         'Driver OOM → `collect()` / `toPandas()` / oversized broadcast.',
         'Executor OOM → partitions, skew, caching before instance size.',
@@ -189,7 +189,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       title: 'The memory reflex',
       myth: '“OutOfMemoryError means we need instances with more memory.”',
       reality:
-        'Often the existing instance would have done. A `collect()` on a billion rows will exhaust *any* driver, and a skewed join puts one partition on one executor **whatever its size**. Doubling memory doubles cost and usually only delays the same crash. First find which side ran out, and why it held that much data.',
+        'Often the existing instance would have done. A `collect()` on a billion rows will exhaust *any* driver, and a skewed join puts one partition on one executor **whatever the executor’s size**. Doubling memory doubles cost and usually only delays the same crash. First find whether the driver or an executor ran out, and why that process held so much data.',
     },
     {
       id: 'mcq-oom',
@@ -205,12 +205,12 @@ export const clusterTroubleshootingLesson: Lesson = {
       correct: ['a'],
       optionFeedback: {
         a: '`toPandas()` materializes everything on the driver. Keep big data distributed; convert only small final results.',
-        b: 'Even if it barely fits today, next month’s data won’t. The pattern is the bug.',
+        b: 'Even if the result barely fits today, next month’s data won’t. The pattern is the bug.',
         c: 'The executors are fine; the driver is what died.',
         d: 'A deterministic OOM fails identically on every retry.',
       },
       explanation:
-        '`toPandas()` and `collect()` copy every row of a DataFrame onto the **driver**, a single machine. The fix for a driver OutOfMemoryError after one of them is to keep the data distributed and convert only small results. Aggregate, filter or sample in Spark, or write to a table. A bigger driver is not the fix.',
+        '`toPandas()` and `collect()` copy every row of a DataFrame onto the **driver**, a single machine. The fix for a driver OutOfMemoryError after either call is to keep the data distributed and convert only small results. Aggregate, filter or sample in Spark, or write to a table. A bigger driver is not the fix.',
       examObjective: 'Diagnose cluster startup failures, library conflicts, and out-of-memory issues.',
     },
     {
@@ -227,9 +227,9 @@ export const clusterTroubleshootingLesson: Lesson = {
       correct: ['a'],
       optionFeedback: {
         a: '`%pip` doesn’t restart Python, so the already imported old version stays loaded. Restarting Python makes the new version importable.',
-        b: 'Far heavier than needed, and the notebook-scoped install would be lost with the session anyway.',
+        b: 'Recreating the compute is far heavier than needed, and the notebook-scoped install would be lost with the session anyway.',
         c: 'Compute-scoped libraries rank *below* notebook-scoped ones, and affect everyone on the compute.',
-        d: 'Clears the Spark cache of tables and views; it has nothing to do with Python packages.',
+        d: '`CLEAR CACHE` clears the Spark cache of tables and views; it has nothing to do with Python packages.',
       },
       explanation:
         'Notebook-scoped `%pip` installs do not restart the Python process, so a module imported earlier stays loaded at its old version. `dbutils.library.restartPython()` restarts the process and clears Python state; imports then use the newly installed version. Installs in the first cells avoid the problem.',
@@ -239,7 +239,7 @@ export const clusterTroubleshootingLesson: Lesson = {
       id: 'flash-scoped',
       type: 'flashcard',
       front: 'You need a specific package version for one analysis without affecting teammates on the shared compute. What do you run?',
-      back: 'A **notebook-scoped** install, `%pip install pkg==1.2.3`, then `dbutils.library.restartPython()`. It applies to your notebook session only.',
+      back: 'A **notebook-scoped** install, `%pip install pkg==1.2.3`, then `dbutils.library.restartPython()`. The install applies to your notebook session only.',
     },
     {
       id: 'recap',

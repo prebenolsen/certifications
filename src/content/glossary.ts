@@ -51,7 +51,7 @@ export const glossary: GlossaryTerm[] = [
     introducedIn: [
       'what-is-databricks-intro',
       'what-is-databricks',
-      'what-is-databricks-analyst',
+      'what-is-databricks-analyst', 'llm-basics',
     ],
   },
   {
@@ -74,7 +74,7 @@ export const glossary: GlossaryTerm[] = [
       'The open-source engine that does the processing. Its trick is **splitting one big job across many machines**: the work is broken into pieces, the pieces run in parallel, and the results are combined.',
     note: 'Databricks was founded by Spark’s creators. You write Spark code in Python (**PySpark**) or SQL; Databricks runs it.',
     seeAlso: ['databricks', 'data-intelligence-platform'],
-    introducedIn: ['what-is-databricks-intro', 'what-is-databricks', 'photon'],
+    introducedIn: ['what-is-databricks-intro', 'what-is-databricks', 'photon', 'platform-components'],
   },
   {
     id: 'lakehouse',
@@ -189,7 +189,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'A managed table fed by an append-only source, where **each incoming record is processed exactly once**. Use it when new rows arrive and old rows never change.',
     seeAlso: ['materialized-view', 'lakeflow-pipelines'],
-    introducedIn: ['gold-layer', 'lakeflow-pipelines', 'streaming-tables-vs-mvs', 'auto-loader', 'unity-catalog-objects'],
+    introducedIn: ['gold-layer', 'lakeflow-pipelines', 'streaming-tables-vs-mvs', 'auto-loader', 'unity-catalog-objects', 'declarative-pipelines'],
     source: 'https://docs.databricks.com/aws/en/ldp/concepts',
   },
   {
@@ -200,7 +200,7 @@ export const glossary: GlossaryTerm[] = [
       'A managed table whose contents are defined by a query and **recomputed as needed** so they reflect the current state of the source data. Use it when upstream rows can change.',
     note: 'The trade-off against a **streaming table**: a materialized view can absorb updates and deletes, but may have to recompute rather than just append.',
     seeAlso: ['streaming-table', 'lakeflow-pipelines'],
-    introducedIn: ['gold-layer', 'lakeflow-pipelines', 'streaming-tables-vs-mvs', 'views-mv-streaming', 'unity-catalog-objects'],
+    introducedIn: ['gold-layer', 'lakeflow-pipelines', 'streaming-tables-vs-mvs', 'views-mv-streaming', 'unity-catalog-objects', 'declarative-pipelines'],
     source: 'https://docs.databricks.com/aws/en/ldp/concepts',
   },
   {
@@ -222,7 +222,7 @@ export const glossary: GlossaryTerm[] = [
       'A pipeline flow that applies **change data capture** feeds to a target table: it handles out-of-order events and supports both **SCD Type 1** (overwrite) and **SCD Type 2** (keep history).',
     note: 'Formerly written as `APPLY CHANGES INTO`.',
     seeAlso: ['lakeflow-pipelines'],
-    introducedIn: ['apply-changes-cdc', 'pipelines-in-practice', 'delta-writes-merge'],
+    introducedIn: ['apply-changes-cdc', 'pipelines-in-practice', 'delta-writes-merge', 'streaming-tables-vs-mvs'],
     source: 'https://docs.databricks.com/aws/en/ldp/concepts',
   },
 
@@ -247,7 +247,7 @@ export const glossary: GlossaryTerm[] = [
       'Controlling **who can access which data**, and keeping a record of where the data came from and who used it.',
     note: 'On Databricks, data governance is the job of **Unity Catalog**: permissions, lineage, and audit logs.',
     seeAlso: ['unity-catalog'],
-    introducedIn: ['what-is-databricks'],
+    introducedIn: ['what-is-databricks', 'lakehouse-intro', 'what-is-databricks-analyst', 'mosaic-ai-stack'],
   },
   {
     id: 'unity-catalog',
@@ -297,7 +297,7 @@ export const glossary: GlossaryTerm[] = [
       'A project folder that describes your Databricks resources as code — a `databricks.yml` manifest naming the jobs, pipelines and dashboards, plus the notebooks and source files themselves — so a workspace becomes the *product of a deployment* rather than something hand-edited.',
     note: 'Renamed **Declarative Automation Bundles** in current docs; the exam guide uses both names, and the CLI command is still `databricks bundle`.',
     seeAlso: ['lakeflow-jobs', 'git-folder'],
-    introducedIn: ['lakeflow-pipelines', 'asset-bundles', 'cicd-asset-bundles', 'lakeflow-connect'],
+    introducedIn: ['lakeflow-pipelines', 'asset-bundles', 'cicd-asset-bundles', 'lakeflow-connect', 'python-project-structure'],
   },
   {
     id: 'git-folder',
@@ -315,7 +315,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'A Delta table layout that keeps related rows physically close so queries can skip files, and which you can **re-key without rewriting the table** — unlike partitioning, whose layout is fixed at creation.',
     seeAlso: ['delta-lake'],
-    introducedIn: ['liquid-clustering', 'delta-history-maintenance'],
+    introducedIn: ['liquid-clustering', 'delta-history-maintenance', 'dimensional-modeling'],
   },
   {
     id: 'predictive-optimization',
@@ -337,7 +337,7 @@ export const glossary: GlossaryTerm[] = [
       'The managed vector database on Databricks: it indexes embeddings and answers **nearest-neighbor** queries — "which chunks are closest in meaning to this question?"',
     note: 'Renamed **Databricks AI Search** in current docs; the exam guide still says *Mosaic AI Vector Search*. It uses **HNSW with L2 distance**, so cosine behavior requires normalizing embeddings first.',
     seeAlso: ['embedding', 'rag'],
-    introducedIn: ['mosaic-ai-stack'],
+    introducedIn: ['mosaic-ai-stack', 'embeddings-vectors'],
     source:
       'src_material/databricks/databricks-certified-generative-ai-engineer-associate/research/foundations.md',
   },
@@ -348,7 +348,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'A list of numbers representing a piece of text, positioned so that **similar meanings sit close together**. Comparing meanings becomes measuring distance.',
     seeAlso: ['vector-search', 'rag'],
-    introducedIn: ['embeddings-vectors'],
+    introducedIn: ['embeddings-vectors', 'llm-basics'],
   },
   {
     id: 'rag',
@@ -358,7 +358,7 @@ export const glossary: GlossaryTerm[] = [
       '**R**etrieval-**A**ugmented **G**eneration: before answering, retrieve the relevant documents and paste them into the prompt, so the model answers from supplied facts rather than memory.',
     note: 'The fix for *missing knowledge*. It does not change how the model behaves or writes — that is what fine-tuning and system prompts are for.',
     seeAlso: ['embedding', 'vector-search'],
-    introducedIn: ['rag-vs-alternatives'],
+    introducedIn: ['rag-vs-alternatives', 'llm-basics'],
   },
   {
     id: 'foundation-model-apis',
@@ -366,7 +366,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'Pay-per-token access to hosted foundation models on Databricks, with no endpoint to provision. Three modes: **pay-per-token**, **provisioned throughput**, and **AI Functions optimized models** for batch inference.',
     seeAlso: ['model-serving'],
-    introducedIn: ['mosaic-ai-stack'],
+    introducedIn: ['mosaic-ai-stack', 'embeddings-vectors'],
     source:
       'src_material/databricks/databricks-certified-generative-ai-engineer-associate/research/foundations.md',
   },
@@ -396,7 +396,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'The analyst-facing half of the platform: the SQL editor, the SQL warehouses that run queries, AI/BI dashboards, alerts, and query history.',
     seeAlso: ['sql-warehouse', 'aibi-dashboard'],
-    introducedIn: ['analytics-ai-intro', 'platform-components', 'query-profiling', 'what-is-databricks'],
+    introducedIn: ['analytics-ai-intro', 'platform-components', 'query-profiling', 'what-is-databricks', 'what-is-databricks-analyst'],
   },
   {
     id: 'sql-warehouse',
@@ -459,7 +459,7 @@ export const glossary: GlossaryTerm[] = [
       'The per-stage breakdown of one executed query: bytes and rows read, the join strategy chosen, data shuffled, and any spill to disk.',
     note: 'Query **history** finds which query was slow and since when; the **profile** explains why that execution was slow.',
     seeAlso: ['sql-warehouse'],
-    introducedIn: ['query-profiling', 'query-insights-history', 'spark-ui-bottlenecks', 'compute-choices'],
+    introducedIn: ['query-profiling', 'query-insights-history', 'spark-ui-bottlenecks', 'compute-choices', 'photon'],
   },
   /* ---------------------------------------------------------------- */
   /* Sharing, discovery and the AI surfaces                            */
@@ -472,7 +472,7 @@ export const glossary: GlossaryTerm[] = [
       'An open protocol for sharing live tables with another organization without copying them: a provider grants a **share**, and the recipient queries the provider’s current data.',
     note: 'Databricks-to-Databricks recipients see the share as a catalog; anyone else uses the open protocol with a credential file. Renamed **OpenSharing** in 2026 docs; the exam guide says Delta Sharing.',
     seeAlso: ['marketplace', 'unity-catalog'],
-    introducedIn: ['delta-sharing', 'ingestion-methods', 'unity-catalog-explained', 'lineage-audit-sharing', 'unity-catalog-objects'],
+    introducedIn: ['delta-sharing', 'ingestion-methods', 'unity-catalog-explained', 'lineage-audit-sharing', 'unity-catalog-objects', 'managed-tables-overhead'],
   },
   {
     id: 'marketplace',
@@ -493,7 +493,7 @@ export const glossary: GlossaryTerm[] = [
       'Querying an external database (PostgreSQL, Snowflake, BigQuery and others) **in place** by registering it as a foreign catalog in Unity Catalog — no ingestion, no copy.',
     note: 'Best for small, occasionally-queried reference data: every query hits the source system, and Unity Catalog governance still applies.',
     seeAlso: ['unity-catalog'],
-    introducedIn: ['lakehouse-federation', 'joins-and-sets', 'lakeflow-connect', 'lineage-audit-sharing', 'unity-catalog-objects'],
+    introducedIn: ['lakehouse-federation', 'joins-and-sets', 'lakeflow-connect', 'lineage-audit-sharing', 'unity-catalog-objects', 'delta-sharing'],
   },
   {
     id: 'aibi-dashboard',
@@ -591,7 +591,7 @@ export const glossary: GlossaryTerm[] = [
       'Querying or restoring a Delta table as it was at an earlier version, with `VERSION AS OF n` or `TIMESTAMP AS OF` (and `RESTORE TABLE` to roll back).',
     note: 'Limited by retention: once `VACUUM` has removed a version’s data files (7 days by default), that version can no longer be read.',
     seeAlso: ['delta-lake'],
-    introducedIn: ['delta-lake-intro', 'lakehouse-foundations', 'delta-history-maintenance'],
+    introducedIn: ['delta-lake-intro', 'lakehouse-foundations', 'delta-history-maintenance', 'platform-components', 'time-travel'],
   },
   {
     id: 'deletion-vectors',
@@ -611,7 +611,7 @@ export const glossary: GlossaryTerm[] = [
       'Delta’s use of per-file statistics (min, max, null count — on the first 32 columns by default) to skip files that cannot contain rows matching a query’s filter.',
     note: 'Clustering (Liquid Clustering, or legacy Z-ordering) makes skipping effective by keeping similar values in the same files.',
     seeAlso: ['liquid-clustering'],
-    introducedIn: ['liquid-clustering', 'delta-history-maintenance'],
+    introducedIn: ['liquid-clustering', 'delta-history-maintenance', 'query-insights-history', 'ingestion-formats'],
     source: 'https://docs.databricks.com/aws/en/delta/data-skipping',
   },
   {
@@ -680,7 +680,7 @@ export const glossary: GlossaryTerm[] = [
       'Compute that Databricks runs and scales in its own account for notebooks, jobs and pipelines: starts in seconds, needs no configuration, and is billed in DBUs only.',
     note: 'Limits worth knowing: Python and SQL only (no Scala or R), no RDD APIs, a small allow-list of Spark configs, and no Spark UI.',
     seeAlso: ['sql-warehouse', 'control-plane'],
-    introducedIn: ['compute-choices', 'what-is-databricks'],
+    introducedIn: ['compute-choices', 'what-is-databricks', 'auto-loader'],
   },
   {
     id: 'magic-command',
@@ -765,7 +765,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'The legacy, per-workspace catalog that held tables before Unity Catalog. Deprecated; its privilege model (legacy table access control) is the only place the SQL `DENY` statement applies.',
     seeAlso: ['unity-catalog'],
-    introducedIn: ['unity-catalog-objects', 'access-control'],
+    introducedIn: ['unity-catalog-objects', 'access-control', 'unity-namespace'],
   },
   {
     id: 'undrop',
@@ -781,7 +781,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'A non-human Databricks identity for automation — jobs, CI/CD, external tools. It holds privileges and credentials like a user but belongs to no person.',
     note: 'Production jobs should *run as* one, and CI/CD should deploy as one (OAuth machine-to-machine). Users need the **Service Principal User** role to run jobs as it.',
-    introducedIn: ['jobs-tasks-dag', 'access-control', 'cli-and-cicd', 'what-is-databricks'],
+    introducedIn: ['jobs-tasks-dag', 'access-control', 'cli-and-cicd', 'what-is-databricks', 'sharing-scheduling'],
   },
   {
     id: 'metastore-admin',
@@ -934,7 +934,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'Classic compute defined inside a job: created when a run starts, terminated when it ends, and billed at the cheaper jobs rate. Tasks can share one within a run.',
     seeAlso: ['lakeflow-jobs', 'serverless-compute'],
-    introducedIn: ['what-is-databricks', 'compute-choices', 'jobs-tasks-dag'],
+    introducedIn: ['what-is-databricks', 'compute-choices', 'jobs-tasks-dag', 'compute-intro'],
   },
   {
     id: 'task-values',

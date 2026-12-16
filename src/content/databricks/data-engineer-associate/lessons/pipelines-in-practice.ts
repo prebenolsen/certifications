@@ -28,7 +28,7 @@ export const pipelinesInPracticeLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'A change feed, two questions',
-      body: 'The CRM database emits a **change feed**: every insert, update and delete to the `customers` table, as rows with an operation type and a sequence number. Some arrive out of order.\n\nThe BI team asks "what is each customer’s address **now**?" Compliance asks "what was it **on 1 March**?" With hand-written MERGE you deduplicate, order, handle deletes and version history yourself. A Lakeflow pipeline does it in one declaration, with retries, run history and quality metrics included.',
+      body: 'The CRM database emits a **change feed**: every insert, update and delete to the `customers` table, as rows with an operation type and a sequence number. Some change rows arrive out of order.\n\nThe BI team asks "what is each customer’s address **now**?" Compliance asks "what was it **on 1 March**?" With hand-written MERGE you deduplicate, order, handle deletes and version history yourself. A Lakeflow pipeline does all of that work in one declaration, with retries, run history and quality metrics included.',
       atWork:
         'CDC into SCD type 2 dimensions is one of the most common, and most commonly botched, jobs in data engineering.',
     },
@@ -49,7 +49,7 @@ export const pipelinesInPracticeLesson: Lesson = {
       id: 'concept-python-api',
       type: 'concept',
       title: 'The same pipeline in Python',
-      body: 'Python pipelines use decorators on functions that **return a DataFrame**. The current module is `from pyspark import pipelines as dp`:\n\n• **`@dp.table`** on a function returning a **streaming** read (`spark.readStream…`) creates a **streaming table**.\n• **`@dp.materialized_view`** on a function returning a **batch** read creates a **materialized view**.\n• **`@dp.temporary_view`** creates a non-persisted view.\n\nThe function name becomes the table name unless you pass `name=`. You never call the functions or write the results; the engine does.\n\nOlder code uses `import dlt`, with `@dlt.table` for both kinds and `dlt.read` / `dlt.read_stream`. It still works, but Databricks recommends the `pipelines` module.',
+      body: 'Python pipelines use decorators on functions that **return a DataFrame**. The current module is `from pyspark import pipelines as dp`:\n\n• **`@dp.table`** on a function returning a **streaming** read (`spark.readStream…`) creates a **streaming table**.\n• **`@dp.materialized_view`** on a function returning a **batch** read creates a **materialized view**.\n• **`@dp.temporary_view`** creates a non-persisted view.\n\nThe function name becomes the table name unless you pass `name=`. You never call the functions or write the results; the engine does.\n\nOlder code uses `import dlt`, with `@dlt.table` for both kinds and `dlt.read` / `dlt.read_stream`. The `dlt` module still works, but Databricks recommends the `pipelines` module.',
       takeaways: [
         '`@dp.table` + streaming read → streaming table.',
         '`@dp.materialized_view` + batch read → materialized view.',
@@ -105,7 +105,7 @@ export const pipelinesInPracticeLesson: Lesson = {
       id: 'concept-scd',
       type: 'concept',
       title: 'SCD type 1 vs type 2',
-      body: 'A **slowly changing dimension** (SCD) is a dimension table whose rows change occasionally: a customer moves, a product is renamed. Two standard ways to apply a change:\n\n• **SCD type 1**: **overwrite** the row. The table shows the current value; the old one is gone. Simple; answers "what is it now?".\n• **SCD type 2**: **keep history**. The current row is closed off and a new row added; each version carries the time range when it was valid. Also answers "what was it then?".\n\nIn Lakeflow pipelines a type 2 table gets two extra columns, **`__START_AT`** and **`__END_AT`**; the current version is the row whose `__END_AT` is **null**.',
+      body: 'A **slowly changing dimension** (SCD) is a dimension table whose rows change occasionally: a customer moves, a product is renamed. Two standard ways to apply a change:\n\n• **SCD type 1**: **overwrite** the row. The table shows the current value; the old one is gone. Simple; answers "what is the value now?".\n• **SCD type 2**: **keep history**. The current row is closed off and a new row added; each version carries the time range when it was valid. SCD type 2 also answers "what was the value then?".\n\nIn Lakeflow pipelines a type 2 table gets two extra columns, **`__START_AT`** and **`__END_AT`**; the current version is the row whose `__END_AT` is **null**.',
       takeaways: [
         'SCD1 = overwrite, current state only.',
         'SCD2 = new row per change; `__END_AT IS NULL` = current.',
@@ -144,7 +144,7 @@ export const pipelinesInPracticeLesson: Lesson = {
       id: 'concept-auto-cdc',
       type: 'concept',
       title: 'AUTO CDC: change feeds, applied correctly',
-      body: '**AUTO CDC** (formerly `APPLY CHANGES INTO`, same syntax) is a pipeline flow that applies a change feed to a target streaming table. You state:\n\n• **`KEYS (id)`**: which column(s) identify a row.\n• **`SEQUENCE BY seq`**: the column that orders events. It handles **out-of-order** arrival: a late, older update never overwrites a newer one.\n• **`APPLY AS DELETE WHEN op = \'DELETE\'`**: which events are deletes.\n• **`COLUMNS * EXCEPT (op, seq)`**: which columns to store.\n• **`STORED AS SCD TYPE 1`** or **`2`**, optionally `TRACK HISTORY ON` chosen columns.\n\nIt replaces the MERGE, dedup and ordering code you would otherwise write. It exists only in Lakeflow pipelines.',
+      body: '**AUTO CDC** (formerly `APPLY CHANGES INTO`, same syntax) is a pipeline flow that applies a change feed to a target streaming table. You state:\n\n• **`KEYS (id)`**: which column(s) identify a row.\n• **`SEQUENCE BY seq`**: the column that orders events. `SEQUENCE BY` handles **out-of-order** arrival: a late, older update never overwrites a newer one.\n• **`APPLY AS DELETE WHEN op = \'DELETE\'`**: which events are deletes.\n• **`COLUMNS * EXCEPT (op, seq)`**: which columns to store.\n• **`STORED AS SCD TYPE 1`** or **`2`**, optionally `TRACK HISTORY ON` chosen columns.\n\nAUTO CDC replaces the MERGE, dedup and ordering code you would otherwise write. AUTO CDC exists only in Lakeflow pipelines.',
       takeaways: [
         'KEYS = identity; SEQUENCE BY = ordering (out-of-order safe).',
         'APPLY AS DELETE WHEN = deletes; STORED AS SCD TYPE 1|2.',
@@ -167,7 +167,7 @@ export const pipelinesInPracticeLesson: Lesson = {
       id: 'mcq-scd2',
       type: 'mcq',
       question:
-        'A pipeline receives customer change events that can arrive out of order. Analysts must be able to see every past address of each customer and the period it was valid. Which definition meets this?',
+        'A pipeline receives customer change events that can arrive out of order. Analysts must be able to see every past address of each customer and the period it was valid. Which definition meets this requirement?',
       options: [
         { id: 'a', text: 'AUTO CDC with `KEYS (customer_id)`, `SEQUENCE BY event_ts`, `STORED AS SCD TYPE 2`.' },
         { id: 'b', text: 'AUTO CDC with `KEYS (customer_id)`, `SEQUENCE BY event_ts`, `STORED AS SCD TYPE 1`.' },
@@ -190,7 +190,7 @@ export const pipelinesInPracticeLesson: Lesson = {
       id: 'concept-triggered-continuous',
       type: 'concept',
       title: 'Triggered vs continuous',
-      body: 'The pipeline mode decides how long an update runs:\n\n• **Triggered** (the default): an update processes all data available when it starts, refreshes every dataset, then **stops** and releases compute. A job or schedule starts the next one. Latency = your schedule interval; you pay only while it runs.\n• **Continuous**: the pipeline **keeps running** and processes new data as it arrives. Seconds-to-minutes latency, but compute runs around the clock.\n\nChoose by required latency: hourly reports want triggered; a fraud alert that must fire within a minute justifies continuous. New pipelines also default to **serverless** compute.',
+      body: 'The pipeline mode decides how long an update runs:\n\n• **Triggered** (the default): an update processes all data available when it starts, refreshes every dataset, then **stops** and releases compute. A job or schedule starts the next update. Latency = your schedule interval; you pay only while an update runs.\n• **Continuous**: the pipeline **keeps running** and processes new data as it arrives. Seconds-to-minutes latency, but compute runs around the clock.\n\nChoose by required latency: hourly reports want triggered; a fraud alert that must fire within a minute justifies continuous. New pipelines also default to **serverless** compute.',
       takeaways: [
         'Triggered (default) = run, finish, stop: cheapest.',
         'Continuous = always on: lowest latency, highest cost.',
@@ -210,11 +210,11 @@ export const pipelinesInPracticeLesson: Lesson = {
       id: 'concept-full-refresh',
       type: 'concept',
       title: 'Refresh vs full refresh',
-      body: 'A normal **refresh** is incremental: streaming tables process only new records since their checkpoint; materialized views recompute what changed (incrementally when cheaper).\n\nA **full refresh** of a streaming table **clears its data and its checkpoints** and reprocesses **every** record from the source. That is how you rebuild after a logic change. The risk: if the source no longer holds old data (a Kafka topic with 7-day retention, files already archived), that history is **lost** from the table.\n\nProtect such tables with the table property **`pipelines.reset.allowed = false`**. You can also refresh only selected tables, or only the ones that failed.',
+      body: 'A normal **refresh** is incremental: streaming tables process only new records since their checkpoint; materialized views recompute what changed (incrementally when cheaper).\n\nA **full refresh** of a streaming table **clears its data and its checkpoints** and reprocesses **every** record from the source. A full refresh is how you rebuild a table after a logic change. The risk: if the source no longer holds old data (a Kafka topic with 7-day retention, files already archived), that history is **lost** from the table.\n\nProtect such tables with the table property **`pipelines.reset.allowed = false`**. You can also refresh only selected tables, or only the ones that failed.',
       takeaways: [
         'Refresh = incremental. Full refresh = truncate + reprocess everything.',
         'Data gone from the source is gone from the table after a full refresh.',
-        '`pipelines.reset.allowed = false` blocks it.',
+        '`pipelines.reset.allowed = false` blocks a full refresh.',
       ],
     },
     {
@@ -230,7 +230,7 @@ export const pipelinesInPracticeLesson: Lesson = {
       id: 'concept-event-log',
       type: 'concept',
       title: 'The event log: the pipeline’s flight recorder',
-      body: 'Every pipeline writes an **event log**: a record of each update, and each dataset’s progress, schema, lineage and errors. The UI’s run view is built on it; when an update fails, it points to the failing dataset, error message and stage. You can also query it:\n\n`SELECT * FROM event_log(\'<pipeline-id>\')`\n\nor publish it to a named Unity Catalog table in the pipeline settings. The event types you will query most:\n\n• **`flow_progress`**: rows processed, and **expectation results** (passed/failed counts per rule, dropped records).\n• **`flow_definition`**: each dataset’s inputs and outputs, i.e. **lineage**.\n• **`update_progress`**: the state of each update (running, completed, failed).\n• **`user_action`**: who started, stopped or changed what.',
+      body: 'Every pipeline writes an **event log**: a record of each update, and each dataset’s progress, schema, lineage and errors. The UI’s run view is built on the event log; when an update fails, the run view points to the failing dataset, error message and stage. You can also query the event log:\n\n`SELECT * FROM event_log(\'<pipeline-id>\')`\n\nor publish it to a named Unity Catalog table in the pipeline settings. The event types you will query most:\n\n• **`flow_progress`**: rows processed, and **expectation results** (passed/failed counts per rule, dropped records).\n• **`flow_definition`**: each dataset’s inputs and outputs, i.e. **lineage**.\n• **`update_progress`**: the state of each update (running, completed, failed).\n• **`user_action`**: who started, stopped or changed what.',
       takeaways: [
         '`event_log(\'<pipeline-id>\')` or publish to a table.',
         'flow_progress = metrics + data quality; flow_definition = lineage.',
@@ -258,7 +258,7 @@ export const pipelinesInPracticeLesson: Lesson = {
         { id: 'a', text: 'The pipeline’s event log, filtering `flow_progress` events and reading their data-quality details.' },
         { id: 'b', text: '`DESCRIBE HISTORY` on each target table.' },
         { id: 'c', text: 'The Spark UI of the pipeline’s compute.' },
-        { id: 'd', text: 'Nothing records it; expectations only act on rows.' },
+        { id: 'd', text: 'Nothing records the rejected rows; expectations only act on rows.' },
       ],
       correct: ['a'],
       optionFeedback: {
@@ -268,7 +268,7 @@ export const pipelinesInPracticeLesson: Lesson = {
         d: 'Recording violations per run is a core purpose of expectations.',
       },
       explanation:
-        'Every pipeline update writes expectation metrics (passed, failed and dropped records per rule) to the pipeline **event log** as `flow_progress` events. Query it with `event_log(\'<pipeline-id>\')` or from the table it is published to.',
+        'Every pipeline update writes expectation metrics (passed, failed and dropped records per rule) to the pipeline **event log** as `flow_progress` events. Query the event log with `event_log(\'<pipeline-id>\')` or from the table it is published to.',
       examObjective:
         'Apply data quality checks and validation rules to ensure reliable Silver and Gold datasets.',
     },

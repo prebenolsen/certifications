@@ -70,7 +70,7 @@ export const dimensionalModelingLesson: Lesson = {
       id: 'concept-dont-overpartition',
       type: 'concept',
       title: 'Most tables should not be partitioned at all',
-      body: 'Databricks guidance: **don’t partition tables under ~1 TB**. Below that, partitioning usually creates small files and hurts more than it helps. Delta’s file-level statistics already skip data without any partitioning.\n\nWhen you *do* need to shape layout, the modern default is **Liquid Clustering** (`CLUSTER BY`), not partitioning — it adapts as data and queries evolve.',
+      body: 'Databricks guidance: **don’t partition tables under ~1 TB**. Below that, partitioning usually creates small files and hurts more than it helps. Delta’s file-level statistics already skip data without any partitioning.\n\nWhen you *do* need to shape layout, the modern default is **Liquid Clustering** (`CLUSTER BY`), not partitioning. Liquid Clustering stores rows with similar values in the same files, and the clustering columns can be changed later without rewriting the table. The next lesson covers it in detail.',
       takeaways: [
         'Small/medium tables: no partitioning; rely on data skipping.',
         'Partitioning is a big-table, low-cardinality tool.',

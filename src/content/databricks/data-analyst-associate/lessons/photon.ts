@@ -83,7 +83,7 @@ export const photonLesson: Lesson = {
       title: '"Turn on Photon" as the answer to slow',
       myth: '"The dashboard query is slow — enable Photon and it will be fine."',
       reality:
-        'Photon accelerates execution. If the query is slow because it scans a whole table for a 0.5% filter, or because it waits in a queue behind twenty other users, execution was never the bottleneck.\n\nDiagnose first — the query profile and query history tell you whether you are looking at scan volume, queueing, or genuine compute. Photon only helps the last one.',
+        'Photon accelerates execution. If the query is slow because it scans a whole table for a 0.5% filter, or because it waits in a queue behind twenty other users, execution was never the bottleneck.\n\nDiagnose first. **Query history** lists past queries and how long each one took, and the **query profile** breaks one query down step by step; the next lesson covers both. Together they tell you whether you are looking at scan volume, queueing, or genuine compute. Photon only helps the last one.',
     },
     {
       id: 'mcq-photon',

@@ -23,7 +23,7 @@ export const reshapingDataLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The table is right, the shape is wrong',
-      body: 'Silver has everything the marketing team asked for, technically. The name is one `full_name` column; they need first and last split. Amounts are in cents; they want euros. Dates are timestamps; they want a `yyyy-MM` month. Each order row holds an **array of items**, and their tool needs **one row per item**. Finance wants the same sales with **one column per month**.\n\nNo new data is needed, only reshaping. These moves are most of day-to-day PySpark and SQL.',
+      body: 'Silver has everything the marketing team asked for, technically. The name is one `full_name` column; marketing needs first and last name split. Amounts are in cents, not euros. Dates are timestamps, not `yyyy-MM` months. Each order row holds an **array of items**, and marketing’s tool needs **one row per item**. Finance wants the same sales with **one column per month**.\n\nNo new data is needed, only reshaping. These moves are most of day-to-day PySpark and SQL.',
       atWork:
         'Most transformation code is not clever algorithms; it reshapes data to match what a consumer expects.',
     },
@@ -31,7 +31,7 @@ export const reshapingDataLesson: Lesson = {
       id: 'concept-columns',
       type: 'concept',
       title: 'The column toolkit',
-      body: 'Four verbs cover nearly everything:\n\n• **Add or replace**: `withColumn("price_eur", F.col("price_cents") / 100)`. An existing name is overwritten. `withColumns({...})` does several at once.\n• **Rename**: `withColumnRenamed("cust_nm", "customer_name")`.\n• **Drop**: `drop("legacy_id", "temp_col")`. Dropping a column that doesn’t exist is silently ignored.\n• **Split**: `F.split("full_name", " ")` returns an **array**; take parts with `.getItem(0)` (0-based).\n\nEach returns a **new** DataFrame; the original is untouched.',
+      body: 'Four verbs cover nearly everything:\n\n• **Add or replace**: `withColumn("price_eur", F.col("price_cents") / 100)`. An existing column with that name is overwritten. `withColumns({...})` adds several columns at once.\n• **Rename**: `withColumnRenamed("cust_nm", "customer_name")`.\n• **Drop**: `drop("legacy_id", "temp_col")`. Dropping a column that doesn’t exist is silently ignored.\n• **Split**: `F.split("full_name", " ")` returns an **array**; take parts with `.getItem(0)` (0-based).\n\nEach method returns a **new** DataFrame; the original DataFrame is untouched.',
       takeaways: [
         'withColumn adds or replaces; withColumnRenamed renames; drop removes.',
         'split() turns one string into an array of parts (pattern is a regex).',
@@ -92,17 +92,17 @@ export const reshapingDataLesson: Lesson = {
           'from pyspark.sql import functions as F\n\nresult = (orders\n  .withColumn("price_eur", F.col("price_cents") / 100)\n  .withColumn("name_parts", F.split("full_name", " "))\n  .withColumn("first_name", F.col("name_parts").getItem(0))\n  .withColumn("email_domain", F.regexp_extract("email", "@(.*)$", 1))\n  .withColumn("order_month", F.date_format("order_ts", "yyyy-MM"))\n  .withColumnRenamed("cust_id", "customer_id")\n  .filter((F.col("status") == "completed") & F.col("email").isNotNull())\n  .withColumn("item", F.explode("items"))\n  .select("order_id", "customer_id", "first_name", "email_domain",\n          "order_month", "item", "price_eur"))',
       },
       explanation:
-        'Read it top to bottom: derive, split, extract, format, rename, filter, explode, then a final `select` that fixes the output schema. Chained single-purpose steps are easier to debug than one clever expression.',
+        'Read the chain top to bottom: derive, split, extract, format, rename, filter, explode, then a final `select` that fixes the output schema. Chained single-purpose steps are easier to debug than one clever expression.',
     },
     {
       id: 'concept-explode',
       type: 'concept',
       title: 'explode(): arrays become rows',
-      body: 'Nested JSON often produces a row like `order 42 → items: [book, pen, mug]`. In that shape you cannot aggregate revenue per item.\n\n`F.explode("items")` **unfolds the array**: one output row per element, with the other columns copied along. Three items → three rows. It is the standard bridge from nested bronze data to flat silver tables. Its variants (`explode_outer`, `posexplode`) and the rest of the array toolkit are the next lesson.',
+      body: 'Nested JSON often produces a row like `order 42 → items: [book, pen, mug]`. In that shape you cannot aggregate revenue per item.\n\n`F.explode("items")` **unfolds the array**: one output row per element, with the other columns copied along. Three items → three rows. `explode` is the standard bridge from nested bronze data to flat silver tables. Its variants (`explode_outer`, `posexplode`) and the rest of the array toolkit are the next lesson.',
       takeaways: [
         'explode = one row per array element.',
         'Other columns are duplicated onto each new row.',
-        'Row count grows; expect and verify that.',
+        'The row count grows; expect and verify the growth.',
       ],
     },
     {
@@ -131,7 +131,7 @@ export const reshapingDataLesson: Lesson = {
       id: 'concept-pivot',
       type: 'concept',
       title: 'PIVOT: long to wide',
-      body: 'Data usually arrives **long**: one row per product per month. Reports often want it **wide**: one row per product, one column per month. A pivot turns the distinct values of one column into column headers and fills the cells with an aggregate, like a spreadsheet pivot table.\n\nPySpark: `df.groupBy("product").pivot("month", ["Jan", "Feb", "Mar"]).agg(F.sum("sales"))`\n\nThe value list is optional, but supply it. Without it Spark runs an **extra job** to find the distinct values, and a new value next month silently adds a column. Every pivot needs an aggregate, even when each cell has one value (`first()` then).',
+      body: 'Data usually arrives **long**: one row per product per month. Reports often want the data **wide**: one row per product, one column per month. A pivot turns the distinct values of one column into column headers and fills the cells with an aggregate, like a spreadsheet pivot table.\n\nPySpark: `df.groupBy("product").pivot("month", ["Jan", "Feb", "Mar"]).agg(F.sum("sales"))`\n\nThe list of pivot values is optional, but supply it. Without the list, Spark runs an **extra job** to find the distinct values, and a new value next month silently adds a column. Every pivot needs an aggregate, even when each cell has one value (use `first()` then).',
       takeaways: [
         'Pivot = distinct values of one column become columns.',
         'Grouping column(s) stay as rows; an aggregate fills the cells.',
@@ -154,7 +154,7 @@ export const reshapingDataLesson: Lesson = {
       id: 'concept-unpivot',
       type: 'concept',
       title: 'UNPIVOT: wide back to long',
-      body: 'The reverse: a spreadsheet export with columns `jan`, `feb`, `mar` becomes rows of `(product, month, sales)`, the shape every aggregation and chart expects.\n\n• SQL: `SELECT * FROM wide UNPIVOT (sales FOR month IN (jan, feb, mar))`\n• PySpark: `df.unpivot("product", ["jan", "feb", "mar"], "month", "sales")` (alias `melt`)\n• Older code uses the `stack` expression: `selectExpr("product", "stack(3, \'jan\', jan, \'feb\', feb, \'mar\', mar) AS (month, sales)")`\n\nBy default `UNPIVOT` drops rows whose value is null; `UNPIVOT INCLUDE NULLS` keeps them.',
+      body: 'UNPIVOT is the reverse of PIVOT: a spreadsheet export with columns `jan`, `feb`, `mar` becomes rows of `(product, month, sales)`, the shape every aggregation and chart expects.\n\n• SQL: `SELECT * FROM wide UNPIVOT (sales FOR month IN (jan, feb, mar))`\n• PySpark: `df.unpivot("product", ["jan", "feb", "mar"], "month", "sales")` (alias `melt`)\n• Older code uses the `stack` expression: `selectExpr("product", "stack(3, \'jan\', jan, \'feb\', feb, \'mar\', mar) AS (month, sales)")`\n\nBy default `UNPIVOT` drops rows whose value is null; `UNPIVOT INCLUDE NULLS` keeps them.',
       takeaways: [
         'Unpivot = columns become (name, value) rows.',
         'SQL UNPIVOT · DataFrame unpivot/melt · legacy stack().',
@@ -174,7 +174,7 @@ export const reshapingDataLesson: Lesson = {
       correct: ['a'],
       optionFeedback: {
         a: 'Unfold the array to one row per tag; then an ordinary groupBy/count works.',
-        b: 'That counts rows that *have* tags, not occurrences of each tag.',
+        b: 'This code counts rows that *have* tags, not occurrences of each tag.',
         c: 'Renaming doesn’t change the type; you would be grouping by whole arrays.',
         d: 'Dropping the column removes exactly the data you need.',
       },
@@ -187,7 +187,7 @@ export const reshapingDataLesson: Lesson = {
       id: 'mcq-pivot',
       type: 'mcq',
       question:
-        'Table `sales(region STRING, quarter STRING, amount DOUBLE)` has 5 regions and 4 quarters (Q1–Q4), one row per region per quarter. What does this return?\n\n`SELECT * FROM (SELECT region, quarter, amount FROM sales) PIVOT (SUM(amount) FOR quarter IN (\'Q1\', \'Q2\', \'Q3\', \'Q4\'))`',
+        'Table `sales(region STRING, quarter STRING, amount DOUBLE)` has 5 regions and 4 quarters (Q1–Q4), one row per region per quarter. What does this query return?\n\n`SELECT * FROM (SELECT region, quarter, amount FROM sales) PIVOT (SUM(amount) FOR quarter IN (\'Q1\', \'Q2\', \'Q3\', \'Q4\'))`',
       options: [
         { id: 'a', text: '5 rows and 5 columns: `region` plus one column per quarter.' },
         { id: 'b', text: '20 rows and 3 columns, unchanged.' },
@@ -197,7 +197,7 @@ export const reshapingDataLesson: Lesson = {
       correct: ['a'],
       optionFeedback: {
         a: 'The non-pivoted column `region` becomes the grouping (5 rows); each listed quarter value becomes a column holding SUM(amount).',
-        b: 'That is the long input shape; PIVOT turns quarter values into columns.',
+        b: '20 rows and 3 columns is the long input shape; PIVOT turns quarter values into columns.',
         c: 'Backwards: the values in the `FOR` column become columns, and the remaining column stays as rows.',
         d: 'PIVOT groups implicitly by every column not used in the aggregate or the `FOR` clause.',
       },

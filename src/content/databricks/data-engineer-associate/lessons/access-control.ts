@@ -25,7 +25,7 @@ export const accessControlLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The intern and the salary table',
-      body: 'A new intern, added to the `analytics` group on day one, runs `SELECT * FROM hr.payroll.salaries`, and it *works*. Months ago someone granted the group `SELECT` on the whole `hr` catalog “temporarily”. That grant covers every table in the catalog, including tables created later.\n\nThe obvious fix, “deny that one table”, does not exist in Unity Catalog. Access control here means knowing **where** a grant lands, what it covers below it, and how to design grants so exclusions are never needed.',
+      body: 'A new intern, added to the `analytics` group on day one, runs `SELECT * FROM hr.payroll.salaries`, and the query *works*. Months ago someone granted the group `SELECT` on the whole `hr` catalog “temporarily”. That grant covers every table in the catalog, including tables created later.\n\nThe obvious fix, “deny that one table”, does not exist in Unity Catalog. Access control here means knowing **where** a grant lands, what it covers below it, and how to design grants so exclusions are never needed.',
       atWork:
         '“Who can read this table, and why?” should always be answerable. Inheritance is usually the surprising part of the answer.',
     },
@@ -33,7 +33,7 @@ export const accessControlLesson: Lesson = {
       id: 'concept-scopes',
       type: 'concept',
       title: 'Three systems, three kinds of object',
-      body: 'Databricks has three permission systems, and exam questions often hinge on picking the right one:\n\n• **Workspace access control lists (ACLs)** govern workspace objects: notebooks, folders, clusters, jobs, pipelines, SQL warehouses, dashboards. They have levels such as *CAN READ*, *CAN RUN*, *CAN EDIT* and *CAN MANAGE*, set from each object’s **Permissions** dialog.\n• **Account-level roles** govern identities and administration: who is an account admin, who manages a service principal.\n• **Unity Catalog privileges** govern data and AI assets: catalogs, schemas, tables, views, volumes, functions, models. Set with `GRANT`/`REVOKE` or in **Catalog Explorer**.\n\nBeing able to run a notebook (an ACL) does not let that notebook read a table (a privilege).',
+      body: 'Databricks has three permission systems, and exam questions often hinge on picking the right one:\n\n• **Workspace access control lists (ACLs)** govern workspace objects: notebooks, folders, clusters, jobs, pipelines, SQL warehouses, dashboards. ACLs have levels such as *CAN READ*, *CAN RUN*, *CAN EDIT* and *CAN MANAGE*, set from each object’s **Permissions** dialog.\n• **Account-level roles** govern identities and administration: who is an account admin, who manages a service principal.\n• **Unity Catalog privileges** govern data and AI assets: catalogs, schemas, tables, views, volumes, functions, models. Privileges are set with `GRANT`/`REVOKE` or in **Catalog Explorer**.\n\nBeing able to run a notebook (an ACL) does not let that notebook read a table (a privilege).',
       takeaways: [
         'Workspace objects → ACLs. Identities and admin → account roles. Data → Unity Catalog privileges.',
         'GRANT/REVOKE apply to Unity Catalog securables only.',
@@ -55,7 +55,7 @@ export const accessControlLesson: Lesson = {
       id: 'concept-hierarchy',
       type: 'concept',
       title: 'The securable hierarchy and inheritance',
-      body: 'Securables nest: **metastore → catalog → schema → table / view / volume / function / model**. A privilege granted on a container applies to everything inside it, **including objects created after the grant**. `GRANT SELECT ON SCHEMA sales.reporting` lets the grantee read every current and future table and view in that schema.\n\nReaching an object also needs the path privileges: **`USE CATALOG`** on the catalog and **`USE SCHEMA`** on the schema. They give no data access by themselves; they only open the path.',
+      body: 'Securables nest: **metastore → catalog → schema → table / view / volume / function / model**. A privilege granted on a container applies to everything inside it, **including objects created after the grant**. `GRANT SELECT ON SCHEMA sales.reporting` lets the grantee read every current and future table and view in that schema.\n\nReaching an object also needs the path privileges: **`USE CATALOG`** on the catalog and **`USE SCHEMA`** on the schema. These two privileges give no data access by themselves; they only open the path.',
       takeaways: [
         'Grants inherit downward and cover future objects.',
         '`USE CATALOG` + `USE SCHEMA` + the object privilege are all required.',
@@ -92,7 +92,7 @@ export const accessControlLesson: Lesson = {
       id: 'concept-browse-manage',
       type: 'concept',
       title: 'BROWSE and MANAGE: seeing vs administering',
-      body: '**`BROWSE`** lets a principal see an object’s **metadata** (name, columns, comments, lineage) in Catalog Explorer and search, without `USE CATALOG` and without reading data. Granted on a catalog, it makes the contents discoverable, so people can find a dataset and then request access.\n\n**`MANAGE`** lets a principal administer an object without owning it: grant and revoke privileges on it, rename it, drop it, transfer its ownership. It does **not** grant read access. A holder of only `MANAGE` still needs `SELECT`, though they can grant it to themselves. `MANAGE` on a catalog or schema applies to its children.',
+      body: '**`BROWSE`** lets a principal see an object’s **metadata** (name, columns, comments, lineage) in Catalog Explorer and search, without `USE CATALOG` and without reading data. Granted on a catalog, `BROWSE` makes the contents discoverable, so people can find a dataset and then request access.\n\n**`MANAGE`** lets a principal administer an object without owning it: grant and revoke privileges on it, rename it, drop it, transfer its ownership. `MANAGE` does **not** grant read access. A holder of only `MANAGE` still needs `SELECT`, though they can grant it to themselves. `MANAGE` on a catalog or schema applies to its children.',
       takeaways: [
         '`BROWSE` = discover metadata, no data access.',
         '`MANAGE` = administer permissions/lifecycle; not automatically read access.',
@@ -102,7 +102,7 @@ export const accessControlLesson: Lesson = {
       id: 'concept-ownership',
       type: 'concept',
       title: 'Owners, and who can grant',
-      body: 'Every securable has exactly one **owner**, by default the principal that created it. The owner holds all privileges on the object and can grant them to others.\n\nThree kinds of principal can grant and revoke privileges on an object:\n\n• its **owner** (or the owner of a containing catalog or schema),\n• a principal with **`MANAGE`** on it,\n• a **metastore admin**.\n\nOwnership moves with `ALTER … OWNER TO`. Production objects should be owned by a **group** or service principal, not a person who might leave.',
+      body: 'Every securable has exactly one **owner**, by default the principal that created it. The owner holds all privileges on the object and can grant them to others.\n\nThree kinds of principal can grant and revoke privileges on an object:\n\n• the object’s **owner** (or the owner of a containing catalog or schema),\n• a principal with **`MANAGE`** on the object,\n• a **metastore admin**.\n\nOwnership moves with `ALTER … OWNER TO`. Production objects should be owned by a **group** or service principal, not a person who might leave.',
       takeaways: [
         'Grantors: owner, holder of `MANAGE`, metastore admin.',
         '`ALTER TABLE t OWNER TO data_platform` transfers ownership.',
@@ -113,7 +113,7 @@ export const accessControlLesson: Lesson = {
       id: 'concept-principals',
       type: 'concept',
       title: 'Principals: who receives access',
-      body: 'A **principal** is an identity that can hold privileges. Three kinds:\n\n• **Users**: people, identified by email.\n• **Groups**: collections of users, service principals and other groups. Grant to groups and manage membership, so access follows team changes without new SQL.\n• **Service principals**: non-human identities for automation (next card).\n\nUnity Catalog grants go to **account-level** principals. These are managed once in the account console and assigned to workspaces (**identity federation**). Old *workspace-local* groups cannot receive Unity Catalog privileges.',
+      body: 'A **principal** is an identity that can hold privileges. Three kinds:\n\n• **Users**: people, identified by email.\n• **Groups**: collections of users, service principals and other groups. Grant to groups and manage membership, so access follows team changes without new SQL.\n• **Service principals**: non-human identities for automation (next card).\n\nUnity Catalog grants go to **account-level** principals. Account-level principals are managed once in the account console and assigned to workspaces (**identity federation**). Old *workspace-local* groups cannot receive Unity Catalog privileges.',
       takeaways: [
         'Grant to **groups**, not individuals.',
         'Unity Catalog uses account-level users, groups and service principals.',
@@ -123,7 +123,7 @@ export const accessControlLesson: Lesson = {
       id: 'concept-service-principals',
       type: 'concept',
       title: 'Service principals: identities for automation',
-      body: 'A **service principal** is an **API-only identity** for jobs, scripts and CI/CD. It cannot log in to the UI; it authenticates with OAuth or tokens. It is granted privileges and added to groups exactly like a user.\n\nWhy it matters: a production job that runs as a person breaks when that person leaves, and silently has all of that person’s access. A job set to **Run as** a service principal has a stable identity with exactly the privileges it was given.\n\nTwo roles govern a service principal itself. **Service Principal Manager** manages its roles (the creator gets this). **Service Principal User** may **run jobs as** it. A manager does not automatically have the user role.',
+      body: 'A **service principal** is an **API-only identity** for jobs, scripts and CI/CD. A service principal cannot log in to the UI; it authenticates with OAuth or tokens. Service principals are granted privileges and added to groups exactly like users.\n\nWhy it matters: a production job that runs as a person breaks when that person leaves, and silently has all of that person’s access. A job set to **Run as** a service principal has a stable identity with exactly the privileges it was given.\n\nTwo roles govern a service principal itself. **Service Principal Manager** manages the service principal’s roles (the creator gets this role). **Service Principal User** may **run jobs as** the service principal. A manager does not automatically have the user role.',
       takeaways: [
         'Service principal = API-only identity; never a human login.',
         'Production jobs should run as a service principal.',
@@ -134,7 +134,7 @@ export const accessControlLesson: Lesson = {
       id: 'concept-admin-roles',
       type: 'concept',
       title: 'The three admin roles',
-      body: '• **Account admin**: the whole Databricks account. Creates workspaces and metastores, manages users, groups and service principals, and assigns the other admin roles. Works in the **account console**.\n• **Workspace admin**: one workspace. Manages its users’ access, compute, entitlements and settings. Members of the workspace’s `admins` group.\n• **Metastore admin**: optional, Unity Catalog-specific. Can manage privileges and ownership on any securable in the metastore.\n\nA workspace admin cannot automatically read Unity Catalog data: workspace administration and data privileges are separate systems.',
+      body: '• **Account admin**: the whole Databricks account. Creates workspaces and metastores, manages users, groups and service principals, and assigns the other admin roles. Works in the **account console**.\n• **Workspace admin**: one workspace. Manages user access, compute, entitlements and settings. Members of the workspace’s `admins` group.\n• **Metastore admin**: optional, Unity Catalog-specific. Can manage privileges and ownership on any securable in the metastore.\n\nA workspace admin cannot automatically read Unity Catalog data: workspace administration and data privileges are separate systems.',
       takeaways: [
         'Account admin → account; workspace admin → one workspace; metastore admin → Unity Catalog securables.',
         'Admin of a workspace ≠ reader of its data.',
@@ -152,7 +152,7 @@ export const accessControlLesson: Lesson = {
           "-- Read access to one schema, including future tables\nGRANT USE CATALOG ON CATALOG sales TO `analysts`;\nGRANT USE SCHEMA, SELECT ON SCHEMA sales.reporting TO `analysts`;\n\n-- A pipeline's service principal may write one table\nGRANT MODIFY ON TABLE sales.core.orders TO `etl-prod-sp`;\n\n-- Discoverable but not readable\nGRANT BROWSE ON CATALOG sales TO `account users`;\n\nREVOKE SELECT ON SCHEMA sales.reporting FROM `analysts`;\n\nALTER SCHEMA sales.reporting OWNER TO `sales_data_owners`;\n\nSHOW GRANTS ON SCHEMA sales.reporting;      -- who has what here\nSHOW GRANTS `analysts` ON CATALOG sales;    -- one principal",
       },
       explanation:
-        '`REVOKE` removes a grant **at the level where it was made**. It cannot carve an exception out of a grant inherited from higher up, and Unity Catalog has no `DENY` statement to do that either.',
+        '`REVOKE` removes a grant **at the level where it was made**. It cannot carve an exception out of a grant inherited from higher up, and Unity Catalog has no `DENY` statement to create an exception either.',
     },
     {
       id: 'tf-inherit',
@@ -161,7 +161,7 @@ export const accessControlLesson: Lesson = {
         'A table created next month in a schema will automatically be readable by a group that was granted `USE CATALOG`, `USE SCHEMA` and `SELECT` on that schema today.',
       answer: true,
       explanation:
-        'Privileges granted on a catalog or schema apply to all **current and future** objects inside it. That is inheritance’s convenience and its risk. It is why sensitive tables belong in their own tightly granted schema.',
+        'Privileges granted on a catalog or schema apply to all **current and future** objects inside it. This automatic coverage is inheritance’s convenience and its risk. The risk is why sensitive tables belong in their own tightly granted schema.',
     },
     {
       id: 'concept-no-deny',
@@ -209,14 +209,14 @@ export const accessControlLesson: Lesson = {
       id: 'example-hms-deny',
       type: 'example',
       title: 'DENY in the legacy Hive metastore',
-      intro: 'For recognition only. This runs against `hive_metastore` objects, never Unity Catalog ones:',
+      intro: 'For recognition only. This code runs against `hive_metastore` objects, never Unity Catalog ones:',
       code: {
         language: 'sql',
         content:
           "GRANT SELECT ON SCHEMA hive_metastore.hr TO `analysts`;\nDENY SELECT ON TABLE hive_metastore.hr.salaries TO `analysts`;\n-- analysts read every hr table except salaries: DENY beats the inherited GRANT\n\nREVOKE SELECT ON TABLE hive_metastore.hr.salaries FROM `analysts`;\n-- removes the DENY; the schema-level GRANT applies again",
       },
       explanation:
-        'In legacy table access control, a deny beats any explicit or implicit grant, and `REVOKE` of the same privilege undoes it. The same `DENY` on `hr.payroll.salaries` in a Unity Catalog catalog is rejected as unsupported.',
+        'In legacy table access control, a deny beats any explicit or implicit grant, and `REVOKE` of the same privilege undoes the deny. The same `DENY` on `hr.payroll.salaries` in a Unity Catalog catalog is rejected as unsupported.',
     },
     {
       id: 'mistake-revoke-deny',
@@ -224,7 +224,7 @@ export const accessControlLesson: Lesson = {
       title: 'REVOKE vs DENY confusion',
       myth: '“The group inherited SELECT from the catalog, so I’ll REVOKE SELECT on the salaries table — or DENY it — to block them.”',
       reality:
-        'In Unity Catalog neither works. A table-level `REVOKE` removes nothing, because the grant lives on the catalog, so the inherited access still applies. `DENY` is not supported on Unity Catalog objects at all.\n\nChange the grant instead: revoke the catalog-level `SELECT`, grant `SELECT` on the schemas the group should read, and keep `salaries` in a schema they are not granted. If the table must stay where it is, protect it with a row filter, column mask or ABAC policy.',
+        'In Unity Catalog neither works. A table-level `REVOKE` removes nothing, because the grant lives on the catalog, so the inherited access still applies. `DENY` is not supported on Unity Catalog objects at all.\n\nChange the grant instead: revoke the catalog-level `SELECT`, grant `SELECT` on the schemas the group should read, and keep `salaries` in a schema the group is not granted. If the table must stay where it is, protect it with a row filter, column mask or ABAC policy.',
     },
     {
       id: 'tf-deny',
@@ -233,7 +233,7 @@ export const accessControlLesson: Lesson = {
         'In Unity Catalog, `DENY SELECT ON TABLE` blocks a group from one table even when the group inherits `SELECT` from the table’s schema.',
       answer: false,
       explanation:
-        'Unity Catalog does not support the `DENY` statement. Its privileges are additive, granted with `GRANT` and removed with `REVOKE`. `DENY` applies only to the legacy `hive_metastore` catalog. In Unity Catalog, exclude a table by granting at a narrower level or moving it to a separately granted schema.',
+        'Unity Catalog does not support the `DENY` statement. Unity Catalog privileges are additive, granted with `GRANT` and removed with `REVOKE`. `DENY` applies only to the legacy `hive_metastore` catalog. In Unity Catalog, exclude a table by granting at a narrower level or moving it to a separately granted schema.',
     },
     {
       id: 'mcq-grants',
@@ -248,13 +248,13 @@ export const accessControlLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'Catalog-level `SELECT` covers every schema in the catalog, current and future, which is far more than asked. It also lacks `USE CATALOG`/`USE SCHEMA`.',
-        b: '`USE` privileges open the path; schema-level `SELECT` covers current and future tables in that schema only. Granted to a group.',
+        a: 'Catalog-level `SELECT` covers every schema in the catalog, current and future, which is far more than asked. The grant also lacks `USE CATALOG`/`USE SCHEMA`.',
+        b: '`USE` privileges open the path; schema-level `SELECT` covers current and future tables in that schema only. Both grants go to a group.',
         c: 'Misses future tables and future analysts, and turns every staffing change into SQL.',
         d: 'Ownership grants full control, including dropping and re-granting, which is far more than querying.',
       },
       explanation:
-        'Grant at the level that matches the requirement. “Everything in this schema” means `SELECT` on the schema, which inherits to current and future tables. Add `USE CATALOG` and `USE SCHEMA` to reach it. Grant to the **group**, so membership changes need no new grants.',
+        'Grant at the level that matches the requirement. “Everything in this schema” means `SELECT` on the schema, which inherits to current and future tables. Add `USE CATALOG` and `USE SCHEMA` to reach the schema. Grant to the **group**, so membership changes need no new grants.',
       examObjective:
         'Configure access controls using the UI and SQL by applying GRANT, REVOKE, and DENY privileges to principals (users, groups, and service principals) at appropriate levels of the security hierarchy.',
     },
@@ -274,7 +274,7 @@ export const accessControlLesson: Lesson = {
         a: '`DENY` is not supported in Unity Catalog. It exists only for the legacy `hive_metastore` catalog.',
         b: 'There is no table-level grant to revoke; the access is inherited from the catalog, so it remains.',
         c: 'Unity Catalog access is additive, so exceptions are created by granting more narrowly and placing sensitive tables where the broad grant does not reach.',
-        d: 'This blocks every table in `hr`, not just `salaries`.',
+        d: 'Revoking `USE CATALOG` blocks every table in `hr`, not just `salaries`.',
       },
       explanation:
         'Unity Catalog privileges are grant-only and inherit downward. No negative grant overrides inheritance, and a `REVOKE` must target the level where the grant was made. To exclude one table, replace the broad catalog grant with narrower schema- or table-level grants. `DENY`, which does override inherited grants, works only on legacy `hive_metastore` objects.',
@@ -285,7 +285,7 @@ export const accessControlLesson: Lesson = {
       id: 'mcq-service-principal',
       type: 'mcq',
       question:
-        'A nightly production job currently runs as the engineer who created it. The team wants it to keep working when people leave and to hold only the privileges the pipeline needs. What should they do?',
+        'A nightly production job currently runs as the engineer who created it. The team wants the job to keep working when people leave and to hold only the privileges the pipeline needs. What should they do?',
       options: [
         { id: 'a', text: 'Set the job to run as a service principal that has been granted only the required Unity Catalog privileges.' },
         { id: 'b', text: 'Add the job’s notebook to the `admins` group so it always has access.' },
@@ -294,13 +294,13 @@ export const accessControlLesson: Lesson = {
       ],
       correct: ['a'],
       optionFeedback: {
-        a: 'A service principal is a stable, API-only identity; the job runs with exactly the privileges granted to it. Setting “Run as” requires the Service Principal User role on it.',
+        a: 'A service principal is a stable, API-only identity; the job runs with exactly the privileges granted to it. Setting “Run as” requires the Service Principal User role on that service principal.',
         b: 'Notebooks are not principals and cannot join groups; `admins` is also far too broad.',
-        c: 'Still tied to a person, and the token carries all of that person’s access.',
-        d: 'Maximizes the blast radius and still breaks when the engineer leaves.',
+        c: 'A personal access token is still tied to a person, and it carries all of that person’s access.',
+        d: 'This grant maximizes the blast radius, and the job still breaks when the engineer leaves.',
       },
       explanation:
-        'Automation should run as a **service principal**: an API-only identity that does not leave the company and holds only the privileges granted to it. A user needs the **Service Principal User** role on it to set a job to run as it.',
+        'Automation should run as a **service principal**: an API-only identity that does not leave the company and holds only the privileges granted to it. To set a job to run as a service principal, a user needs the **Service Principal User** role on it.',
       examObjective:
         'Configure access controls using the UI and SQL by applying GRANT, REVOKE, and DENY privileges to principals (users, groups, and service principals) at appropriate levels of the security hierarchy.',
     },

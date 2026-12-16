@@ -28,7 +28,7 @@ export const sharingSchedulingLesson: Lesson = {
       id: 'concept-permissions',
       type: 'concept',
       title: 'Permissions: who may see and change it',
-      body: 'Dashboards are shared like other workspace objects, from the **Share** dialog: pick a user, a **group**, or a service principal, and give them a level — typically **CAN VIEW** (open it), **CAN EDIT** (change it), or **CAN MANAGE** (change it and control access).\n\nGrant to groups rather than individuals so access follows team membership. And grant the smallest level that works: a stakeholder who only reads the numbers needs CAN VIEW, never CAN MANAGE.',
+      body: 'Dashboards are shared like other workspace objects, from the **Share** dialog: pick a user, a **group**, or a **service principal** (an identity for automation, not a person; Module 9 returns to it), and give them a level — typically **CAN VIEW** (open it), **CAN EDIT** (change it), or **CAN MANAGE** (change it and control access).\n\nGrant to groups rather than individuals so access follows team membership. And grant the smallest level that works: a stakeholder who only reads the numbers needs CAN VIEW, never CAN MANAGE.',
       takeaways: [
         'Levels: CAN VIEW, CAN EDIT, CAN MANAGE.',
         'Share with groups so joiners and leavers are handled automatically.',

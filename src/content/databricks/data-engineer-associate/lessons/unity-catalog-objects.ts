@@ -22,7 +22,7 @@ export const unityCatalogObjectsLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: '"Hive metastore is disabled"',
-      body: 'You open the SQL editor in a new workspace and run `CREATE TABLE tasks (...)`. It fails:\n\n*"The operation attempted to use Hive metastore which is disabled… Please double check the default catalog in the current session."*\n\nThe SQL is fine. The statement used a one-part name, so Databricks had to guess **which catalog and schema** you meant, and it guessed a legacy one. Every object in Unity Catalog has an address, and most first-week errors are address errors.',
+      body: 'You open the SQL editor in a new workspace and run `CREATE TABLE tasks (...)`. The statement fails:\n\n*"The operation attempted to use Hive metastore which is disabled… Please double check the default catalog in the current session."*\n\nThe SQL is fine. The statement used a one-part name, so Databricks had to guess **which catalog and schema** you meant, and it guessed a legacy catalog. Every object in Unity Catalog has an address, and most first-week errors are address errors.',
       atWork:
         'Knowing the object model turns "permission denied" and "table not found" from mysteries into a short checklist.',
     },
@@ -46,10 +46,10 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'concept-metastore',
       type: 'concept',
       title: 'Metastore: the top container',
-      body: 'The **metastore** is Unity Catalog’s top-level container for metadata. It records every catalog, schema, table and other object, and the **permissions** on each. It is an **account-level** object, created in the account console, with **only one per region**.\n\nA workspace must be **attached** to a metastore to use Unity Catalog. Several workspaces in the same region can attach to the same metastore. Dev, test and prod workspaces attached to the same metastore share the same catalogs and the same permissions. Module 7 returns to how those permissions are granted. Workspaces created since late 2023 get Unity Catalog enabled automatically.\n\nTo see which metastore you are on: `SELECT current_metastore();`',
+      body: 'The **metastore** is Unity Catalog’s top-level container for metadata. The metastore records every catalog, schema, table and other object, and the **permissions** on each. The metastore is an **account-level** object, created in the account console, with **only one per region**.\n\nA workspace must be **attached** to a metastore to use Unity Catalog. Several workspaces in the same region can attach to the same metastore. Dev, test and prod workspaces attached to the same metastore share the same catalogs and the same permissions. Module 7 returns to how those permissions are granted. Workspaces created since late 2023 get Unity Catalog enabled automatically.\n\nTo see which metastore you are on: `SELECT current_metastore();`',
       takeaways: [
         'One metastore per region; many workspaces per metastore.',
-        'Holds metadata and permissions, not the data files.',
+        'The metastore holds metadata and permissions, not the data files.',
         '`SELECT current_metastore()` confirms UC is enabled.',
       ],
     },
@@ -57,19 +57,19 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'concept-catalog-schema',
       type: 'concept',
       title: 'Catalogs and schemas',
-      body: 'A **catalog** is the first level of the name and the usual unit of isolation. Teams create one per environment (`dev`, `prod`) or per business unit (`finance`). The create-catalog dialog offers three **types**:\n\n• **Standard** — a normal catalog whose data Databricks manages.\n• **Foreign** — mirrors a database in an external system (PostgreSQL, Snowflake…) through **Lakehouse Federation**, Databricks’ query-in-place feature. Read-only.\n• **Shared** — created from a share someone sent you via **Delta Sharing**: Databricks’ open protocol for sharing live tables across organizations, renamed **OpenSharing** in 2026. Read-only.\n\nA **schema** is the second level; other systems call it a *database*. `CREATE DATABASE` and `CREATE SCHEMA` are synonyms. A schema groups the tables, views and volumes for one subject area.',
+      body: 'A **catalog** is the first level of the name and the usual unit of isolation. Teams create one catalog per environment (`dev`, `prod`) or per business unit (`finance`). The create-catalog dialog offers three **types**:\n\n• **Standard** — a normal catalog whose data Databricks manages.\n• **Foreign** — mirrors a database in an external system (PostgreSQL, Snowflake…) through **Lakehouse Federation**, Databricks’ query-in-place feature. A foreign catalog is read-only.\n• **Shared** — created from a share someone sent you via **Delta Sharing**: Databricks’ open protocol for sharing live tables across organizations, renamed **OpenSharing** in 2026. A shared catalog is read-only.\n\nA **schema** is the second level; other systems call it a *database*. `CREATE DATABASE` and `CREATE SCHEMA` are synonyms. A schema groups the tables, views and volumes for one subject area.',
       takeaways: [
         'Catalog types: standard, foreign (Lakehouse Federation), shared (Delta Sharing).',
-        'Schema = database. Catalog is the level above.',
+        'Schema = database. Catalog is the level above the schema.',
       ],
     },
     {
       id: 'concept-tables',
       type: 'concept',
       title: 'Tables: managed, external, foreign',
-      body: 'A table’s **metadata** is in Unity Catalog; its **data** is files in cloud storage. Who owns those files decides the type:\n\n• **Managed** (the default) — Unity Catalog chooses the storage location and manages the files, in Delta or Iceberg. Dropping it deletes the data (after a recovery window). Gets automatic maintenance.\n• **External** — you give a `LOCATION` in your own storage; Unity Catalog governs access but does not own the files. Dropping it leaves the files.\n• **Foreign** — a table in a foreign catalog, read in place from another system.\n\nTwo more managed table kinds come from Lakeflow pipelines: **streaming tables** (incremental, append-style) and **materialized views** (stored query results kept up to date). Module 7 goes deep on managed vs external.',
+      body: 'A table’s **metadata** is in Unity Catalog; its **data** is files in cloud storage. Who owns those files decides the type:\n\n• **Managed** (the default) — Unity Catalog chooses the storage location and manages the files, in Delta or Iceberg. Dropping a managed table deletes the data (after a recovery window). Managed tables get automatic maintenance.\n• **External** — you give a `LOCATION` in your own storage; Unity Catalog governs access but does not own the files. Dropping an external table leaves the files.\n• **Foreign** — a table in a foreign catalog, read in place from another system.\n\nTwo more managed table kinds come from Lakeflow pipelines: **streaming tables** (incremental, append-style) and **materialized views** (stored query results kept up to date). Module 7 goes deep on managed vs external.',
       takeaways: [
-        'Managed = UC owns the files (DROP deletes data). External = you own them (DROP keeps data).',
+        'Managed = UC owns the files (DROP deletes data). External = you own the files (DROP keeps data).',
         'Foreign = federated, read-only. Streaming tables and MVs are managed too.',
       ],
     },
@@ -88,7 +88,7 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'concept-volumes',
       type: 'concept',
       title: 'Volumes: governed folders for files',
-      body: 'Tables govern **tabular** data. **Volumes** govern **non-tabular** data: raw CSV and JSON drops, images, PDFs, library wheels, anything that is a file rather than rows. A volume is a schema-level object, so like a table it has a three-level name and permissions (`READ VOLUME`, `WRITE VOLUME`).\n\nEvery language reaches it through the same path:\n`/Volumes/<catalog>/<schema>/<volume>/<path>/<file>`\n\nLike tables, volumes are **managed** or **external**. A managed volume’s storage is chosen by Unity Catalog, and its files are deleted on drop. An external volume is registered on a path in your storage, and its files are kept on drop. You cannot register a file in a volume *as* a table; you read it and write a table from it.',
+      body: 'Tables govern **tabular** data. **Volumes** govern **non-tabular** data: raw CSV and JSON drops, images, PDFs, library wheels, anything that is a file rather than rows. A volume is a schema-level object, so like a table it has a three-level name and permissions (`READ VOLUME`, `WRITE VOLUME`).\n\nEvery language reaches a volume through the same path:\n`/Volumes/<catalog>/<schema>/<volume>/<path>/<file>`\n\nLike tables, volumes are **managed** or **external**. A managed volume’s storage is chosen by Unity Catalog, and its files are deleted on drop. An external volume is registered on a path in your storage, and its files are kept on drop. You cannot register a file in a volume *as* a table; you read the file and write a table from it.',
       takeaways: [
         'Tables = rows. Volumes = files.',
         'Path: `/Volumes/catalog/schema/volume/...`',
@@ -112,13 +112,13 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'concept-functions-models',
       type: 'concept',
       title: 'Functions and models',
-      body: 'Two more object types live in schemas alongside tables:\n\n• **Functions** — user-defined functions created with `CREATE FUNCTION` and called by three-level name: `main.util.hash_email(email)`. The `EXECUTE` privilege governs them. They are also the building blocks of row filters and column masks.\n• **Models** — machine-learning models registered through MLflow, versioned and permissioned in the same namespace as their training data.\n\nThe point is uniformity: data, logic and models are found, secured and audited the same way.',
+      body: 'Two more object types live in schemas alongside tables:\n\n• **Functions** — user-defined functions created with `CREATE FUNCTION` and called by three-level name: `main.util.hash_email(email)`. The `EXECUTE` privilege governs them. Functions are also the building blocks of row filters and column masks.\n• **Models** — machine-learning models registered through MLflow, versioned and permissioned in the same namespace as their training data.\n\nThe point is uniformity: data, logic and models are found, secured and audited the same way.',
     },
     {
       id: 'concept-credential-location',
       type: 'concept',
       title: 'Storage credential vs external location',
-      body: 'Unity Catalog needs two objects before it can touch **your own** cloud storage:\n\n• A **storage credential** wraps a cloud identity that may read and write some storage, such as an AWS IAM role or an Azure managed identity.\n• An **external location** pairs a **storage path** (`s3://acme-raw/landing/`) with a storage credential.\n\nPermissions (`READ FILES`, `CREATE EXTERNAL TABLE`, …) are granted on the external location, so users never see the credential itself. External locations **cannot overlap**: one path, one location.\n\nBoth are metastore-level objects, created under **Catalog → External data**.',
+      body: 'Unity Catalog needs two objects before it can touch **your own** cloud storage:\n\n• A **storage credential** wraps a cloud identity that may read and write some storage, such as an AWS IAM role or an Azure managed identity.\n• An **external location** pairs a **storage path** (`s3://acme-raw/landing/`) with a storage credential.\n\nPermissions (`READ FILES`, `CREATE EXTERNAL TABLE`, …) are granted on the external location, so users never see the credential itself. External locations **cannot overlap**: one path, one location.\n\nBoth objects are metastore-level objects, created under **Catalog → External data**.',
       takeaways: [
         'Credential = *who* (a cloud identity). Location = *where* (path + credential).',
         'External tables and external volumes need an external location.',
@@ -148,7 +148,7 @@ export const unityCatalogObjectsLesson: Lesson = {
           tone: 'accent',
           items: [
             '`URL` + `STORAGE CREDENTIAL`',
-            'Grant `READ FILES`, `CREATE EXTERNAL TABLE` here',
+            'Grant `READ FILES`, `CREATE EXTERNAL TABLE` on the location',
             'Paths may not overlap',
             '`DESCRIBE EXTERNAL LOCATION` shows the URL',
           ],
@@ -161,7 +161,7 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'concept-name-resolution',
       type: 'concept',
       title: 'How names resolve: the current catalog and schema',
-      body: 'A one- or two-part name is completed from the session’s **current catalog** and **current schema**. Each workspace has a **default catalog**. On new workspaces that is the auto-created **workspace catalog**, usually named after the workspace. Change the current one with `USE CATALOG prod; USE SCHEMA sales;` or the editor’s catalog dropdown.\n\nThe opening error comes from **`hive_metastore`**: the legacy, per-workspace catalog that holds pre-Unity-Catalog tables. It is deprecated, and many accounts disable legacy access. If a statement resolves to it, set the catalog or use a full three-level name.\n\nA catalog can also be **bound to specific workspaces**, so the `prod` catalog is invisible from the dev workspace.',
+      body: 'A one- or two-part name is completed from the session’s **current catalog** and **current schema**. Each workspace has a **default catalog**. On new workspaces the default is the auto-created **workspace catalog**, usually named after the workspace. Change the current catalog and schema with `USE CATALOG prod; USE SCHEMA sales;` or the editor’s catalog dropdown.\n\nThe opening error comes from **`hive_metastore`**: the legacy, per-workspace catalog that holds pre-Unity-Catalog tables. `hive_metastore` is deprecated, and many accounts disable legacy access. If a statement resolves to `hive_metastore`, set the catalog or use a full three-level name.\n\nA catalog can also be **bound to specific workspaces**, so the `prod` catalog is invisible from the dev workspace.',
       takeaways: [
         'Fully qualified names never depend on session state.',
         '`hive_metastore` = legacy; Unity Catalog workspaces migrate away from it.',
@@ -181,10 +181,10 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'concept-describe',
       type: 'concept',
       title: 'Finding where things live: DESCRIBE and SHOW',
-      body: 'Exam questions often ask which statement reveals a storage path or owner:\n\n• `DESCRIBE TABLE EXTENDED t` — columns, then type, provider, owner and **location**.\n• `DESCRIBE DETAIL t` — Delta table facts as one row: **location**, format, `numFiles`, `sizeInBytes`, clustering columns.\n• `DESCRIBE EXTERNAL LOCATION loc` — name, **url**, credential name, owner.\n• `DESCRIBE VOLUME v` — the volume’s type and **storage location**.\n• `DESCRIBE CATALOG` / `DESCRIBE SCHEMA` — owner, comment, properties. They do **not** list contents.\n• `SHOW TABLES IN sales`, `SHOW SCHEMAS`, `SHOW CATALOGS`, `SHOW VOLUMES` — the listings.\n\nEvery catalog also has an `information_schema` schema whose views (`tables`, `columns`…) can be queried with SQL.',
+      body: 'Exam questions often ask which statement reveals a storage path or owner:\n\n• `DESCRIBE TABLE EXTENDED t` — columns, then type, provider, owner and **location**.\n• `DESCRIBE DETAIL t` — Delta table facts as one row: **location**, format, `numFiles`, `sizeInBytes`, clustering columns.\n• `DESCRIBE EXTERNAL LOCATION loc` — name, **url**, credential name, owner.\n• `DESCRIBE VOLUME v` — the volume’s type and **storage location**.\n• `DESCRIBE CATALOG` / `DESCRIBE SCHEMA` — owner, comment, properties. These two statements do **not** list contents.\n• `SHOW TABLES IN sales`, `SHOW SCHEMAS`, `SHOW CATALOGS`, `SHOW VOLUMES` — the listings.\n\nEvery catalog also has an `information_schema` schema whose views (`tables`, `columns`…) can be queried with SQL.',
       takeaways: [
         'Where is the data? `DESCRIBE DETAIL` / `DESCRIBE TABLE EXTENDED` / `DESCRIBE EXTERNAL LOCATION` / `DESCRIBE VOLUME`.',
-        'What is in it? `SHOW …`.',
+        'What is in a catalog or schema? `SHOW …`.',
       ],
     },
     {
@@ -198,7 +198,7 @@ export const unityCatalogObjectsLesson: Lesson = {
           "SELECT current_metastore(), current_catalog(), current_schema();\n\nUSE CATALOG prod;\nSHOW TABLES IN sales;                         -- what exists\n\nDESCRIBE DETAIL prod.sales.orders;           -- location, numFiles, size\nDESCRIBE EXTERNAL LOCATION raw_landing;      -- url, credential, owner",
       },
       explanation:
-        '`current_catalog()` and `current_schema()` show exactly what a one-part name resolves to. That is the fastest fix for "table not found" and the Hive metastore error.',
+        '`current_catalog()` and `current_schema()` show exactly what a one-part name resolves to. That check is the fastest fix for "table not found" and the Hive metastore error.',
     },
     {
       id: 'mistake-dbfs',
@@ -212,7 +212,7 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'mcq-describe-location',
       type: 'mcq',
       question:
-        'A data engineer needs to confirm which cloud storage URL and which storage credential are behind the Unity Catalog object `raw_landing`, which other teams use to create external tables. Which statement returns this?',
+        'A data engineer needs to confirm which cloud storage URL and which storage credential are behind the Unity Catalog object `raw_landing`, which other teams use to create external tables. Which statement returns this information?',
       options: [
         { id: 'a', text: '`DESCRIBE SCHEMA EXTENDED raw_landing`' },
         { id: 'b', text: '`DESCRIBE EXTERNAL LOCATION raw_landing`' },
@@ -223,11 +223,11 @@ export const unityCatalogObjectsLesson: Lesson = {
       optionFeedback: {
         a: '`raw_landing` is an external location, not a schema; and DESCRIBE SCHEMA returns schema metadata, not a credential.',
         b: 'Returns name, url, credential_name, owner, created_by, created_at and comment.',
-        c: 'Lists the tables in a schema. It says nothing about storage paths or credentials.',
+        c: 'Lists the tables in a schema, and says nothing about storage paths or credentials.',
         d: 'Returns the version history of a Delta table, not the definition of a storage location.',
       },
       explanation:
-        'An **external location** pairs a storage path with a **storage credential**. `DESCRIBE EXTERNAL LOCATION <name>` returns its **url** and **credential_name** (plus owner and creation details). For tables, the equivalents are `DESCRIBE DETAIL` and `DESCRIBE TABLE EXTENDED`; for volumes, `DESCRIBE VOLUME`.',
+        'An **external location** pairs a storage path with a **storage credential**. `DESCRIBE EXTERNAL LOCATION <name>` returns the location’s **url** and **credential_name** (plus owner and creation details). For tables, the equivalents are `DESCRIBE DETAIL` and `DESCRIBE TABLE EXTENDED`; for volumes, `DESCRIBE VOLUME`.',
       examObjective:
         'Understand the core components of the Databricks Data Intelligence Platform, such as its architecture, Delta Lake, and Unity Catalog.',
     },
@@ -235,7 +235,7 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'mcq-object-choice',
       type: 'mcq',
       question:
-        'A team receives thousands of PDF contracts and JSON files a day. They must be stored under Unity Catalog governance, readable from Python by path, with access granted per team, before any table is built from them. What should they create?',
+        'A team receives thousands of PDF contracts and JSON files a day. The files must be stored under Unity Catalog governance, readable from Python by path, with access granted per team, before any table is built from them. What should the team create?',
       options: [
         { id: 'a', text: 'A managed table with one row per file.' },
         { id: 'b', text: 'A DBFS mount of the storage bucket.' },
@@ -258,7 +258,7 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'flash-credential',
       type: 'flashcard',
       front: 'Storage credential vs external location: what is each?',
-      back: '**Storage credential** = a cloud identity (IAM role, managed identity) that can access storage. **External location** = a storage **path** plus the credential used to reach it; privileges such as `READ FILES` and `CREATE EXTERNAL TABLE` are granted on it.',
+      back: '**Storage credential** = a cloud identity (IAM role, managed identity) that can access storage. **External location** = a storage **path** plus the credential used to reach it; privileges such as `READ FILES` and `CREATE EXTERNAL TABLE` are granted on the external location.',
     },
     {
       id: 'recap',
@@ -267,15 +267,15 @@ export const unityCatalogObjectsLesson: Lesson = {
       points: [
         '**Metastore** (one per region, account-level) → **catalog** → **schema** (= database) → objects.',
         'Catalog types: standard, foreign (Lakehouse Federation), shared (Delta Sharing).',
-        'Tables: managed (UC owns files), external (you do), foreign (read-only); plus streaming tables and MVs.',
+        'Tables: managed (UC owns files), external (you own the files), foreign (read-only); plus streaming tables and MVs.',
         'Views: standard, temporary, dynamic, materialized (stores results), metric.',
         '**Volumes** govern files at `/Volumes/cat/schema/vol/...`; DBFS root and mounts are legacy.',
-        '**Storage credential** = identity; **external location** = path + credential; no overlaps.',
+        '**Storage credential** = identity; **external location** = path + credential; location paths cannot overlap.',
         'Unqualified names use the current/default catalog; `hive_metastore` is legacy.',
-        'Find locations with `DESCRIBE DETAIL`, `DESCRIBE TABLE EXTENDED`, `DESCRIBE EXTERNAL LOCATION`, `DESCRIBE VOLUME`.',
+        'Find storage locations with `DESCRIBE DETAIL`, `DESCRIBE TABLE EXTENDED`, `DESCRIBE EXTERNAL LOCATION`, `DESCRIBE VOLUME`.',
       ],
       closing:
-        'Storage and governance are in place. Next: **Lakeflow**, the product family that moves data through them. 🌊',
+        'Storage and governance are in place. Next: **Lakeflow**, the product family that moves the data. 🌊',
     },
   ],
 }

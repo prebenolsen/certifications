@@ -1,9 +1,10 @@
 import { Link, useParams } from 'react-router-dom'
 import { getModule } from '@/content/registry'
 import { useLessonStats } from '@/hooks/useStats'
-import { formatMinutes, lessonMinutes } from '@/lib/courseTime'
+import { formatMinutes, lessonMinutes, moduleMinutes } from '@/lib/courseTime'
 import { ProgressBar } from '@/components/layout/ProgressBar'
 import { StatusBadge } from '@/components/layout/StatusBadge'
+import { ModuleTimeResult } from '@/components/player/ModuleTimeResult'
 import { ModuleQuizCard } from '@/components/quiz/ModuleQuizCard'
 import { NotFound } from './NotFound'
 import type { Lesson } from '@/types/content'
@@ -28,7 +29,9 @@ export function ModulePage() {
         </span>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
-            Module {module.order} · {module.examSections.join(' · ')}
+            Module {module.order}
+            {moduleMinutes(module) > 0 &&
+              ` · Estimated time ${formatMinutes(moduleMinutes(module))}`}
           </p>
           <h1 className="mt-1 text-2xl font-extrabold text-ink">{module.title}</h1>
           <p className="mt-2 max-w-2xl text-base text-ink-soft">
@@ -36,6 +39,8 @@ export function ModulePage() {
           </p>
         </div>
       </header>
+
+      <ModuleTimeResult certId={certId} module={module} />
 
       <ModuleQuizCard certId={certId} module={module} />
 

@@ -25,7 +25,7 @@ export const bronzeToSilverLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'Raw data lies',
-      body: 'The bronze `customers` table just ingested has ages stored as strings (`"34"`), phone numbers that are sometimes null, dates in three formats, and a `country` column containing `"NO"`, `" no"` and `"Norway"`.\n\nIf analysts query this directly, each one fixes these problems differently. The **silver layer** exists so the fixing happens once, with rules everyone shares.',
+      body: 'The bronze `customers` table just ingested has ages stored as strings (`"34"`), phone numbers that are sometimes null, dates in three formats, and a `country` column containing `"NO"`, `" no"` and `"Norway"`.\n\nIf analysts query this table directly, each analyst fixes these problems differently. The **silver layer** exists so the fixing happens once, with rules everyone shares.',
       atWork:
         'When two dashboards disagree, the usual culprit is two analysts cleaning raw data in two different ways.',
     },
@@ -33,7 +33,7 @@ export const bronzeToSilverLesson: Lesson = {
       id: 'analogy-kitchen',
       type: 'analogy',
       title: 'Medallion = a restaurant’s food flow',
-      body: 'A restaurant never cooks straight from the delivery truck. Deliveries land at the **loading dock** (bronze). Prep **washes, trims and portions** them (silver). Service **plates them into dishes** (gold).\n\nThe dock keeps raw goods untouched, so a ruined prep batch is re-prepped from raw instead of reordered.',
+      body: 'A restaurant never cooks straight from the delivery truck. Deliveries land at the **loading dock** (bronze). Prep **washes, trims and portions** the ingredients (silver). Service **plates the ingredients into dishes** (gold).\n\nThe dock keeps raw goods untouched, so a ruined prep batch is re-prepped from raw instead of reordered.',
       mapping: [
         { from: 'Loading dock: accept everything as delivered', to: 'Bronze: raw, as ingested' },
         { from: 'Prep station: washed, trimmed, portioned', to: 'Silver: cleaned, typed, deduplicated, joined' },
@@ -55,18 +55,18 @@ export const bronzeToSilverLesson: Lesson = {
         arrows: ['clean · type · dedupe · join', 'aggregate · model'],
       },
       caption:
-        'Each hop raises quality. Also called the **multi-hop architecture**. Bronze is never edited in place; it is the replayable source of truth.',
+        'Each hop raises quality. The medallion architecture is also called the **multi-hop architecture**. Bronze is never edited in place; it is the replayable source of truth.',
     },
     {
       id: 'concept-layers',
       type: 'concept',
       title: 'What each layer holds',
-      body: '**Bronze** is the source’s data in its original form, often semi-structured, typically loaded by Auto Loader or a Lakeflow Connect connector. It adds ingest metadata (source file name, load timestamp) and is kept for replay and audit.\n\n**Silver** is filtered, cleaned, typed, deduplicated and **joined** data with business rules applied. It is the most flexible layer: analysts, ML features and many gold tables all start here.\n\n**Gold** is shaped for one use: KPI aggregates, and **fact and dimension tables** for BI tools.\n\nAll three are **persisted tables**: the data is stored three times, at three levels of refinement.',
+      body: '**Bronze** is the source’s data in its original form, often semi-structured, typically loaded by Auto Loader or a Lakeflow Connect connector. Bronze adds ingest metadata (source file name, load timestamp) and is kept for replay and audit.\n\n**Silver** is filtered, cleaned, typed, deduplicated and **joined** data with business rules applied. Silver is the most flexible layer: analysts, ML features and many gold tables all start here.\n\n**Gold** is shaped for one use: KPI aggregates, and **fact and dimension tables** for BI tools.\n\nAll three are **persisted tables**: the data is stored three times, at three levels of refinement.',
       takeaways: [
         'Bronze = raw + ingest metadata; replayable.',
         'Silver = clean, deduplicated, joined, conformed; most reusable.',
         'Gold = aggregated or modeled for a specific consumer.',
-        'Every layer is a real table, not a view over the one before.',
+        'Every layer is a real table, not a view over the layer before.',
       ],
     },
     {
@@ -75,7 +75,7 @@ export const bronzeToSilverLesson: Lesson = {
       title: 'The cleanup toolkit: nulls and types',
       body: 'A silver job reads bronze, applies a small set of standard moves, and writes a new table.\n\n• **Nulls**: `dropna(subset=[...])` removes rows missing critical fields; `fillna({...})` defaults optional ones; `coalesce(a, b, \'unknown\')` returns the first non-null value.\n• **Types**: `cast()` strings into real `int`, `double`, `date`, `timestamp` columns.\n\nUnder **ANSI mode** (the default on serverless, SQL warehouses and Databricks Runtime 17.0+), casting `"abc"` to `INT` **fails the query** rather than quietly producing null. When bad values are expected, use `try_cast(...)`: it returns null for unparseable input, and you handle the nulls deliberately.',
       takeaways: [
-        'dropna / fillna / coalesce: decide per column which is right.',
+        'dropna / fillna / coalesce: decide per column which function is right.',
         'Cast early: typed columns catch bad data and enable date maths.',
         '`try_cast` returns null instead of failing on bad input.',
       ],
@@ -108,7 +108,7 @@ export const bronzeToSilverLesson: Lesson = {
       id: 'concept-profiling',
       type: 'concept',
       title: 'Profiling: three counts that mean different things',
-      body: 'Before cleaning, measure how dirty the data is. Three counts look alike but answer different questions:\n\n• `count(*)` counts **rows**, nulls included.\n• `count(col)` counts **non-null values** in that column.\n• `count_if(cond)` counts rows where a condition is true, e.g. `count_if(email IS NULL)`.\n\nSo `count(*) - count(email)` and `count_if(email IS NULL)` both give the number of missing emails. `count_if` says it directly and works for any condition (`count_if(age < 0)`).',
+      body: 'Before cleaning, measure how dirty the data is. Three counts look alike but answer different questions:\n\n• `count(*)` counts **rows**, nulls included.\n• `count(col)` counts **non-null values** in that column.\n• `count_if(cond)` counts rows where a condition is true, e.g. `count_if(email IS NULL)`.\n\nSo `count(*) - count(email)` and `count_if(email IS NULL)` both give the number of missing emails. `count_if` states the null check directly and works for any condition (`count_if(age < 0)`).',
       takeaways: [
         '`count(*)` = rows; `count(col)` = non-null values.',
         '`count_if(col IS NULL)` = null count, in one readable expression.',
@@ -124,7 +124,7 @@ export const bronzeToSilverLesson: Lesson = {
           "SELECT\n  count(*)                              AS total_rows,\n  count(email)                          AS emails_present,\n  count_if(email IS NULL)               AS emails_missing,\n  count_if(try_cast(age AS INT) IS NULL\n           AND age IS NOT NULL)         AS ages_unparseable,\n  count(DISTINCT customer_id)           AS distinct_ids\nFROM crm.bronze.customers;",
       },
       explanation:
-        'Run this on bronze before writing the silver rules. `distinct_ids` lower than `total_rows` means duplicates to handle; `ages_unparseable` tells you whether `try_cast` will silently null out real data.',
+        'Run this query on bronze before writing the silver rules. `distinct_ids` lower than `total_rows` means duplicates to handle; `ages_unparseable` tells you whether `try_cast` will silently null out real data.',
     },
     {
       id: 'tf-count-col',
@@ -132,13 +132,13 @@ export const bronzeToSilverLesson: Lesson = {
       statement: 'On a table of 1,000 rows where 40 rows have a null `email`, `SELECT count(email)` returns 1,000.',
       answer: false,
       explanation:
-        '`count(col)` counts only **non-null** values, so it returns **960**. `count(*)` returns 1,000; `count_if(email IS NULL)` returns 40.',
+        '`count(col)` counts only **non-null** values, so `count(email)` returns **960** (1,000 rows minus 40 nulls). `count(*)` returns 1,000; `count_if(email IS NULL)` returns 40.',
     },
     {
       id: 'concept-quality',
       type: 'concept',
       title: 'Quality checks: two places to put them',
-      body: 'Cleaning fixes what you *expected* to be wrong. **Quality checks** catch the rest. They go in one of two places:\n\n• **Table constraints** on a Delta table: `NOT NULL` and `CHECK`. The table itself **rejects** any write that breaks them.\n• **Pipeline expectations**: rules on a table in a Lakeflow pipeline (taught at the end of this module). They keep, drop, or fail on violating rows, and **count** violations on every run, so quality becomes a number you can watch.',
+      body: 'Cleaning fixes what you *expected* to be wrong. **Quality checks** catch the problems you did not expect. Quality checks go in one of two places:\n\n• **Table constraints** on a Delta table: `NOT NULL` and `CHECK`. The table itself **rejects** any write that breaks a constraint.\n• **Pipeline expectations**: rules on a table in a Lakeflow pipeline (taught at the end of this module). Expectations keep, drop, or fail on violating rows, and **count** violations on every run, so quality becomes a number you can watch.',
       takeaways: [
         'Constraints = the table defends itself; a bad write fails.',
         'Expectations = quality measured and acted on per pipeline run.',
@@ -149,10 +149,10 @@ export const bronzeToSilverLesson: Lesson = {
       id: 'concept-constraints',
       type: 'concept',
       title: 'Enforced vs informational constraints',
-      body: 'Delta tables in Unity Catalog accept several kinds of constraint; only two are **enforced**:\n\n• **`NOT NULL`** and **`CHECK (expr)`** are enforced. A write containing even one violating row **fails as a whole transaction**; nothing is partly written. Adding one with `ALTER TABLE … ADD CONSTRAINT` first verifies that **all existing rows** satisfy it.\n• **`PRIMARY KEY`** and **`FOREIGN KEY`** are **informational**. They document relationships for BI tools and the optimizer, but Databricks does **not** stop duplicate keys or orphan foreign keys.\n\nTwo prerequisites trip people up: a primary key column must be `NOT NULL`, and a foreign key must reference a column that has a declared primary key.',
+      body: 'Delta tables in Unity Catalog accept several kinds of constraint; only two are **enforced**:\n\n• **`NOT NULL`** and **`CHECK (expr)`** are enforced. A write containing even one violating row **fails as a whole transaction**; nothing is partly written. Adding a `CHECK` with `ALTER TABLE … ADD CONSTRAINT` first verifies that **all existing rows** satisfy it.\n• **`PRIMARY KEY`** and **`FOREIGN KEY`** are **informational**. Primary and foreign keys document relationships for BI tools and the optimizer, but Databricks does **not** stop duplicate keys or orphan foreign keys.\n\nTwo prerequisites trip people up: a primary key column must be `NOT NULL`, and a foreign key must reference a column that has a declared primary key.',
       takeaways: [
         'Enforced: NOT NULL, CHECK. Informational: PRIMARY KEY, FOREIGN KEY.',
-        'One violating row fails the whole write.',
+        'One row that violates an enforced constraint fails the whole write.',
         'Uniqueness and referential integrity are your pipeline’s job.',
       ],
     },
@@ -182,7 +182,7 @@ export const bronzeToSilverLesson: Lesson = {
       title: 'The tidy-bronze temptation',
       myth: '“The bronze table is messy. Let’s clean it in place and keep one tidy table.”',
       reality:
-        'Bronze’s messiness is its value: it is the **faithful record of what the source sent**. Clean it in place and you can no longer replay history, debug ingestion, or recover from a cleaning mistake. Keep bronze raw and append-only; put the cleaned version in silver.',
+        'Bronze’s messiness is its value: bronze is the **faithful record of what the source sent**. Clean bronze in place and you can no longer replay history, debug ingestion, or recover from a cleaning mistake. Keep bronze raw and append-only; put the cleaned version in silver.',
     },
     {
       id: 'mcq-cleaning',
@@ -211,7 +211,7 @@ export const bronzeToSilverLesson: Lesson = {
       id: 'mcq-constraints',
       type: 'mcq',
       question:
-        'A silver `orders` table declares `customer_id` as a FOREIGN KEY referencing `customers(customer_id)` and has `CONSTRAINT valid_qty CHECK (quantity > 0)`. A batch arrives containing one row with an unknown `customer_id` and one row with `quantity = 0`. What happens when it is inserted?',
+        'A silver `orders` table declares `customer_id` as a FOREIGN KEY referencing `customers(customer_id)` and has `CONSTRAINT valid_qty CHECK (quantity > 0)`. A batch arrives containing one row with an unknown `customer_id` and one row with `quantity = 0`. What happens when the batch is inserted?',
       options: [
         { id: 'a', text: 'Both rows are rejected; the rest of the batch is written.' },
         { id: 'b', text: 'The insert fails as a whole because of the CHECK violation; the unknown customer_id alone would not have stopped it.' },
@@ -234,7 +234,7 @@ export const bronzeToSilverLesson: Lesson = {
       id: 'flash-medallion',
       type: 'flashcard',
       front: 'Which medallion layer is append-only and never edited in place, and why?',
-      back: '**Bronze.** It is the replayable record of what sources actually sent; every downstream fix can be rebuilt from it.',
+      back: '**Bronze.** Bronze is the replayable record of what sources actually sent; every downstream fix can be rebuilt from it.',
     },
     {
       id: 'recap',

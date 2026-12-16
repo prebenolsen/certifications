@@ -31,7 +31,7 @@ Fully authored — every lesson is written, so a learner can finish the track.
   here assumes a working data engineer; this one assumes only general technical
   literacy and answers the question the others skip — *what are all these things,
   and how do they fit together?*
-- **Modules:** 4 · **Lessons authored:** 10 of 10 ✅ · **Cards:** 103 · **~62 minutes**
+- **Modules:** 4 · **Lessons authored:** 10 of 10 ✅ · **Cards:** 103 · **about 1 hour**
 - **Scope discipline:** high-level and abstract. Each lesson says what a component
   **is** and why it exists, then stops. Left out deliberately: Photon, streaming
   tables vs materialized views, Delta Sharing, Marketplace, Lakehouse Federation,
@@ -39,7 +39,7 @@ Fully authored — every lesson is written, so a learner can finish the track.
 - **Reading order is the teaching:** the job before the vendor, the problem before
   the product, storage and governance before pipelines, then a capstone that
   assembles everything. No lesson names a component a later lesson is responsible
-  for introducing, which is why the glossary report shows **21 ✅ and no ⚠️/❌**
+  for introducing, which is why the glossary report shows **25 ✅ and no ⚠️/❌**
   for this course.
 
 #### Module 1 — The job and the platform 🧭 (Orientation) · ✅
@@ -72,7 +72,7 @@ Fully authored — every lesson is written, so a learner can finish the track.
 | Who uses the data, and how | ✅ | 9 | 1 t/f, 1 flashcard | Databricks SQL; AI/BI dashboard Data vs Canvas tabs; Genie runs as the asker; MLflow + Model Serving in one card; four surfaces over one copy (layers); myth "export a CSV for the data scientists" |
 | One pipeline, end to end | ✅ | 11 | 1 mcq, 1 t/f, 1 flashcard | "how many orders shipped yesterday, by region?"; the full six-step flow; a card per step naming the component; what was true at every step (Delta, Unity Catalog, DBUs); lineage + bronze as the recovery story |
 
-- **Introduces 21 glossary terms**, each in the lesson that first uses it.
+- **Introduces 25 glossary terms**, each in the lesson that first uses it.
 - **Future ideas:** a "which component would you use?" sorting exercise; an
   optional fifth module on cost, since every early mistake is a billing mistake.
 
@@ -385,7 +385,7 @@ into *Available*.
 - **Exam:** 45 questions · 90 minutes · USD 200 · valid 2 years
 - **Source of truth:** `src_material/databricks/databricks-certified-generative-ai-engineer-associate`
 - **Modules:** 8 (RAG build-arc order, mapped to the 6 official exam sections)
-- **Lessons authored:** 4 of 35 · **Cards:** 48 · **Recommended:** 6+ months hands-on GenAI on Databricks
+- **Lessons authored:** 4 of 35 · **Cards:** 49 · **Recommended:** 6+ months hands-on GenAI on Databricks
 - **Product naming:** the exam guide uses **Mosaic AI** names; current docs have
   renamed several (Vector Search → *Databricks AI Search*). Lessons lead with the
   **exam guide's** name and note the current one. Research + sources:
@@ -395,7 +395,7 @@ into *Available*.
 
 | Lesson | Status | Cards | Checks | Highlights |
 |--------|:------:|:-----:|--------|------------|
-| How large language models actually work | ✅ | 12 | 1 mcq, 1 t/f, 1 flashcard | autocomplete analogy; generation-loop flow; tokens ≈ 4 chars; context window as a desk; myth "bigger window beats retrieval"; temperature ≠ truthfulness |
+| How large language models actually work | ✅ | 13 | 1 mcq, 1 t/f, 1 flashcard | autocomplete analogy; generation-loop flow; tokens ≈ 4 chars; context window as a desk; myth "bigger window beats retrieval"; temperature ≠ truthfulness |
 | Embeddings and vector similarity | ✅ | 11 | 1 mcq, 1 t/f, 1 flashcard | map-of-meaning analogy; keyword vs semantic (compare); **HNSW/L2 vs cosine needs normalizing**; one model for query + docs |
 | RAG, fine-tuning, or just prompting? | ✅ | 13 | 1 mcq, 1 t/f, 1 flashcard | new-hire analogy; retrieve-then-generate flow (simplified; GA4 completes it); RAG-vs-fine-tune (compare); myth "fine-tune on our docs" |
 | The Databricks GenAI stack (Mosaic AI) | ✅ | 12 | 1 mcq, 1 t/f, 1 flashcard | stack as layers under UC; **four** index types; FM API modes; myth "the index is a copy you refresh" |

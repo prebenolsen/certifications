@@ -23,19 +23,19 @@ export const jdbcRestIngestionLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The two-hour read of a 20-million-row table',
-      body: 'A vendor’s inventory database has no managed connector and no Lakehouse Federation support, so an engineer writes `spark.read.format("jdbc")` against it. The read takes **two hours**. The cluster has 64 cores; the Spark UI shows **one task** running. The database team reports thousands of tiny network round trips.\n\nTwo default settings caused all of it, and both are exam material. JDBC reads are **single-threaded** unless told otherwise. And drivers fetch **very few rows per round trip** by default.',
+      body: 'A vendor’s inventory database has no managed connector and no Lakehouse Federation support, so an engineer writes `spark.read.format("jdbc")` against the database. The read takes **two hours**. The cluster has 64 cores; the Spark UI shows **one task** running. The database team reports thousands of tiny network round trips.\n\nTwo default settings caused the slow read, and both are exam material. JDBC reads are **single-threaded** unless told otherwise. And drivers fetch **very few rows per round trip** by default.',
       atWork:
-        'Custom pulls are the last resort in the ingestion order, but every data team has a few, and they are the ones that break at 3 a.m.',
+        'Custom pulls are the last resort in the ingestion order, but every data team has a few, and custom pulls are the ones that break at 3 a.m.',
     },
     {
       id: 'concept-jdbc',
       type: 'concept',
       title: 'Spark’s JDBC source',
-      body: '**JDBC** is the standard Java API for relational databases, and almost every database ships a JDBC driver. Spark’s `jdbc` source uses that driver to run a query on the database and turn the result into a DataFrame. Write that DataFrame to Delta and the data is in the lakehouse. (**ODBC** is the same idea for non-Java clients; BI tools usually use it to connect *to* Databricks.)\n\nThe essential options:\n• **`url`** — the JDBC connection string, such as `jdbc:postgresql://host:5432/shop`;\n• **`dbtable`** — what to read;\n• **`user`** / **`password`**.\nSpark reads the column names and types from the database, so no schema is needed.',
+      body: '**JDBC** is the standard Java API for relational databases, and almost every database ships a JDBC driver. Spark’s `jdbc` source uses that driver to run a query on the database and turn the result into a DataFrame. Write that DataFrame to Delta and the data is in the lakehouse. (**ODBC** is the same idea for non-Java clients; BI tools usually use ODBC to connect *to* Databricks.)\n\nThe essential options:\n• **`url`** — the JDBC connection string, such as `jdbc:postgresql://host:5432/shop`;\n• **`dbtable`** — what to read;\n• **`user`** / **`password`**.\nSpark reads the column names and types from the database, so no schema is needed.',
       takeaways: [
         '`spark.read.format("jdbc")` + `url`, `dbtable`, `user`, `password`.',
         'Schema comes from the database.',
-        'The driver JAR must be available on the compute (many common ones are built in).',
+        'The driver JAR must be available on the compute (many common drivers are built in).',
       ],
     },
     {
@@ -54,7 +54,7 @@ export const jdbcRestIngestionLesson: Lesson = {
       id: 'concept-secrets',
       type: 'concept',
       title: 'Credentials belong in a secret scope',
-      body: 'A **secret scope** is a named, access-controlled store of key–value secrets in the workspace (covered with notebooks and `dbutils`). `dbutils.secrets.get(scope, key)` returns the value at run time; in SQL, the `secret(scope, key)` function does the same.\n\nDatabricks recommends secrets for all database credentials. If code prints a secret, the notebook shows **`[REDACTED]`** instead. That is a best-effort guard, not a reason to print them. A password in notebook text ends up in revision history, Git, and every copy of the notebook.',
+      body: 'A **secret scope** is a named, access-controlled store of key–value secrets in the workspace (covered with notebooks and `dbutils`). `dbutils.secrets.get(scope, key)` returns the value at run time; in SQL, the `secret(scope, key)` function returns the same value.\n\nDatabricks recommends secrets for all database credentials. If code prints a secret, the notebook shows **`[REDACTED]`** instead. Redaction is a best-effort guard, not a reason to print secrets. A password in notebook text ends up in revision history, Git, and every copy of the notebook.',
       takeaways: [
         '`dbutils.secrets.get("scope", "key")` in Python; `secret(\'scope\', \'key\')` in SQL.',
         'Printed secrets show as `[REDACTED]`.',
@@ -65,7 +65,7 @@ export const jdbcRestIngestionLesson: Lesson = {
       id: 'concept-dbtable-query',
       type: 'concept',
       title: 'dbtable vs query: let the database filter',
-      body: '**`dbtable`** names what to read: a table (`public.orders`) or a **parenthesized subquery with an alias**, such as `(SELECT * FROM orders WHERE updated_at > \'2026-12-01\') AS o`. **`query`** takes the subquery text directly, without the alias. Use one or the other.\n\nEither way the SQL runs **on the database**, so only matching rows cross the network. Spark also pushes simple filters and column selections down automatically. Filter at the source, not after loading.\n\nOne restriction: `query` cannot be combined with parallel reads (`partitionColumn`). If you need both, use the subquery form of `dbtable`.',
+      body: '**`dbtable`** names what to read: a table (`public.orders`) or a **parenthesized subquery with an alias**, such as `(SELECT * FROM orders WHERE updated_at > \'2026-12-01\') AS o`. **`query`** takes the subquery text directly, without the alias. Use `dbtable` or `query`, not both.\n\nEither way the SQL runs **on the database**, so only matching rows cross the network. Spark also pushes simple filters and column selections down automatically. Filter at the source, not after loading.\n\nOne restriction: `query` cannot be combined with parallel reads (`partitionColumn`). If you need a custom query and parallel reads, use the subquery form of `dbtable`.',
       takeaways: [
         '`dbtable` = table name or `(subquery) alias`. `query` = subquery text.',
         'Filtering happens in the database, not in Spark.',
@@ -76,10 +76,10 @@ export const jdbcRestIngestionLesson: Lesson = {
       id: 'concept-parallel',
       type: 'concept',
       title: 'Parallel reads: four options that go together',
-      body: 'By default Spark opens **one connection** and reads the whole result into **one partition**: one task, one core, however large the cluster. To read in parallel, set all four of these:\n\n• **`partitionColumn`**: a numeric, date or timestamp column, ideally indexed and evenly distributed.\n• **`lowerBound`** and **`upperBound`**: the value range to split.\n• **`numPartitions`**: how many slices, and therefore how many **concurrent connections** to the database.\n\nSpark splits the range into equal strides and runs one query per slice (`WHERE id >= 1 AND id < 125001`, …), each in its own task. Docs advice: on small clusters, match `numPartitions` to the cluster’s cores. Be wary of going above about 50, because each partition is another open connection to a production database.',
+      body: 'By default Spark opens **one connection** and reads the whole result into **one partition**: one task, one core, however large the cluster. To read in parallel, set all four of these options:\n\n• **`partitionColumn`**: a numeric, date or timestamp column, ideally indexed and evenly distributed.\n• **`lowerBound`** and **`upperBound`**: the value range to split.\n• **`numPartitions`**: how many slices to read, and therefore how many **concurrent connections** to the database.\n\nSpark splits the range into equal strides and runs one query per slice (`WHERE id >= 1 AND id < 125001`, …), each in its own task. Docs advice: on small clusters, match `numPartitions` to the cluster’s cores. Be wary of going above about 50 partitions, because each partition is another open connection to a production database.',
       takeaways: [
         'Default = single connection, single task.',
-        'All four options are required together.',
+        '`partitionColumn`, `lowerBound`, `upperBound` and `numPartitions` are required together.',
         '`numPartitions` = parallel tasks = concurrent DB connections.',
       ],
     },
@@ -89,17 +89,17 @@ export const jdbcRestIngestionLesson: Lesson = {
       title: '“lowerBound and upperBound filter the rows”',
       myth: '“With `lowerBound` = 1 and `upperBound` = 1,000,000, only orders with ids in that range are read.”',
       reality:
-        'The bounds only set the **stride** of the slices. **Every row is still read.** Values below `lowerBound` go into the first partition, and values above `upperBound` into the last. Set bounds far from the real range and one partition gets most of the table: back to a single slow task, now with skew. To *filter*, put a `WHERE` in the `dbtable` subquery.',
+        'The bounds only set the **stride** of the slices. **Every row is still read.** Values below `lowerBound` go into the first partition, and values above `upperBound` into the last partition. Set bounds far from the real range and one partition gets most of the table: back to a single slow task, now with skew. To *filter*, put a `WHERE` in the `dbtable` subquery.',
     },
     {
       id: 'concept-fetchsize',
       type: 'concept',
       title: 'fetchsize: rows per round trip',
-      body: '**`fetchsize`** is how many rows the driver pulls from the database per network round trip. Many drivers default very low. **Oracle’s default is 10**, so a 20-million-row read makes two million round trips. The time goes to network latency while both CPUs sit idle.\n\nRaising it to hundreds or thousands cuts round trips by orders of magnitude; 10 to 100 alone is roughly a 10× reduction. Too high, and each task holds a huge batch in memory, risking an out-of-memory error. Thousands is a common sweet spot.',
+      body: '**`fetchsize`** is how many rows the driver pulls from the database per network round trip. Many drivers default very low. **Oracle’s default is 10 rows**, so a 20-million-row read makes two million round trips. The time goes to network latency while the CPUs on both sides sit idle.\n\nRaising `fetchsize` to hundreds or thousands of rows cuts round trips by orders of magnitude; going from 10 to 100 rows alone is roughly a 10× reduction. Set `fetchsize` too high, and each task holds a huge batch in memory, risking an out-of-memory error. Thousands of rows is a common sweet spot.',
       takeaways: [
         'Low `fetchsize` → many round trips → slow, idle CPUs.',
-        'Raise it (hundreds to thousands); too high risks OOM.',
-        'It is a read option; `batchsize` is the matching option for JDBC writes.',
+        'Raise `fetchsize` to hundreds or thousands of rows; too high risks an out-of-memory error.',
+        '`fetchsize` is a read option; `batchsize` is the matching option for JDBC writes.',
       ],
     },
     {
@@ -129,11 +129,11 @@ export const jdbcRestIngestionLesson: Lesson = {
       optionFeedback: {
         a: 'Bounds set the stride, not a filter. Rows outside the range are still read.',
         b: 'Correct: the stride is ~125,000, so the eighth slice is `order_id >= ~875,001` with no upper limit: about 4.1 million rows in one task.',
-        c: 'No error: out-of-range values simply fall into the first or last partition.',
-        d: 'Spark does not inspect the data to pick bounds; it uses the values given.',
+        c: 'The read does not fail: out-of-range values simply fall into the first or last partition.',
+        d: 'Spark does not inspect the data to pick bounds; it uses the bounds given.',
       },
       explanation:
-        'For parallel JDBC reads, `lowerBound` and `upperBound` only decide how the `partitionColumn` range is split into `numPartitions` equal strides. **They do not filter**: values below the lower bound go into the first partition, and values above the upper bound into the last. Set the bounds close to the column’s real min and max, and filter with a `WHERE` in the `dbtable` subquery.',
+        'For parallel JDBC reads, `lowerBound` and `upperBound` only decide how the `partitionColumn` range is split into `numPartitions` equal strides. **The bounds do not filter**: values below the lower bound go into the first partition, and values above the upper bound into the last partition. Set the bounds close to the column’s real min and max, and filter with a `WHERE` in the `dbtable` subquery.',
       examObjective:
         'Use JDBC/ODBC or REST clients in notebooks to land data into cloud storage or directly into Unity Catalog–governed tables, usually orchestrated and scheduled with Lakeflow Jobs.',
     },
@@ -141,10 +141,10 @@ export const jdbcRestIngestionLesson: Lesson = {
       id: 'concept-sql-jdbc',
       type: 'concept',
       title: 'The SQL form: USING JDBC',
-      body: 'SQL can register a JDBC source too: `CREATE TEMPORARY VIEW pg_orders USING JDBC OPTIONS (url \'…\', dbtable \'public.orders\', user \'…\', password \'…\')`.\n\nThat object **copies nothing**: every query against it runs against the database. To land the data, copy it into Delta, for example with `CREATE OR REPLACE TABLE main.bronze.vendor_orders AS SELECT * FROM pg_orders`. Older material uses `CREATE TABLE … USING JDBC` for the same pointer object.\n\nPassing credentials safely in SQL is awkward here, one more reason the Python form with `dbutils.secrets.get` is the norm. For SQL access to a supported database *without* copying, **Lakehouse Federation** is the governed way. Databricks recommends it over JDBC wherever the source is supported.',
+      body: 'SQL can register a JDBC source too: `CREATE TEMPORARY VIEW pg_orders USING JDBC OPTIONS (url \'…\', dbtable \'public.orders\', user \'…\', password \'…\')`.\n\nThat view **copies nothing**: every query against the view runs on the database. To land the data, copy the rows into Delta, for example with `CREATE OR REPLACE TABLE main.bronze.vendor_orders AS SELECT * FROM pg_orders`. Older material uses `CREATE TABLE … USING JDBC` for the same pointer object.\n\nPassing credentials safely is awkward in the SQL form, one more reason the Python form with `dbutils.secrets.get` is the norm. For SQL access to a supported database *without* copying, **Lakehouse Federation** is the governed way. Databricks recommends federation over JDBC wherever the source is supported.',
       takeaways: [
         '`USING JDBC` = live pointer to the database, not a copy.',
-        'CTAS from it to land a Delta copy.',
+        'To land a Delta copy, run a CTAS from the JDBC view.',
         'Supported database + no copy needed → Lakehouse Federation instead.',
       ],
     },
@@ -152,7 +152,7 @@ export const jdbcRestIngestionLesson: Lesson = {
       id: 'concept-rest',
       type: 'concept',
       title: 'REST APIs: Python on the driver',
-      body: 'For an HTTP API, the notebook uses an ordinary Python client such as `requests`. It must:\n• call the endpoint with an auth header, using a token from a secret scope;\n• handle **pagination**: keep requesting the next page until none is left;\n• respect **rate limits**: back off on HTTP 429.\n\nThis code runs on the **driver** as plain Python, not across executors. That is fine for the thousands to low millions of records most APIs return. Two places to land the result:\n\n• **Raw JSON files in a volume** (`/Volumes/main/raw/landing/vendor_api/2026-12-12T03.json`). The untouched response is kept for replay, and Auto Loader can ingest it into bronze like any other file feed.\n• **Directly into a Delta table**: build a DataFrame from the records and append or `MERGE`. Fewer moving parts, but the raw payload is gone.',
+      body: 'For an HTTP API, the notebook uses an ordinary Python client such as `requests`. The code must:\n• call the endpoint with an auth header, using a token from a secret scope;\n• handle **pagination**: keep requesting the next page until no page is left;\n• respect **rate limits**: back off on HTTP 429.\n\nThis code runs on the **driver** as plain Python, not across executors. Running on the driver is fine for the thousands to low millions of records most APIs return. Two places to land the result:\n\n• **Raw JSON files in a volume** (`/Volumes/main/raw/landing/vendor_api/2026-12-12T03.json`). The untouched response is kept for replay, and Auto Loader can ingest it into bronze like any other file feed.\n• **Directly into a Delta table**: build a DataFrame from the records and append or `MERGE`. This route has fewer moving parts, but the raw payload is gone.',
       takeaways: [
         'REST pull = Python `requests` on the driver, with pagination and back-off.',
         'Land raw JSON in a volume (replayable) or write straight to Delta.',
@@ -162,10 +162,10 @@ export const jdbcRestIngestionLesson: Lesson = {
       id: 'concept-watermark-pull',
       type: 'concept',
       title: 'Incremental pulls: keep a high-watermark',
-      body: 'Re-pulling a whole API or table every run is slow, costly and hard on the source. Make the pull incremental with a **high-watermark**: the largest change timestamp (or id) already loaded.\n\nEach run:\n1. Read the watermark, from a small Delta control table or `SELECT max(updated_at)` on the target.\n2. Request only newer records: `?updated_since=…` or `WHERE updated_at > …`.\n3. Write them.\n4. Advance the watermark **only after the write succeeds**.\nChanged records come back again, so apply them with **`MERGE`** on the business key, not a blind append. A retried run then cannot duplicate rows.',
+      body: 'Re-pulling a whole API or table every run is slow, costly and hard on the source. Make the pull incremental with a **high-watermark**: the largest change timestamp (or id) already loaded.\n\nEach run:\n1. Read the watermark, from a small Delta control table or `SELECT max(updated_at)` on the target.\n2. Request only newer records: `?updated_since=…` or `WHERE updated_at > …`.\n3. Write those records.\n4. Advance the watermark **only after the write succeeds**.\nChanged records come back again, so apply the records with **`MERGE`** on the business key, not a blind append. A retried run then cannot duplicate rows.',
       takeaways: [
-        'Watermark = last change timestamp loaded; store it durably.',
-        'Advance it only after a successful write.',
+        'Watermark = last change timestamp loaded; store the watermark durably.',
+        'Advance the watermark only after a successful write.',
         'Upsert with MERGE so retries are idempotent.',
       ],
     },
@@ -184,11 +184,11 @@ export const jdbcRestIngestionLesson: Lesson = {
     {
       id: 'concept-schedule',
       type: 'concept',
-      title: 'Orchestrate it with Lakeflow Jobs',
-      body: 'A custom pull is a notebook; **Lakeflow Jobs** turns it into a production process. Make the notebook a **task** in a job with a **schedule**, **retries** for transient network failures, **failure notifications**, and job **parameters** for things like the start date or environment. Run it as a **service principal**, not a person, with `READ` on the secret scope and `MODIFY` on the target table.\n\nDownstream tasks (Auto Loader into bronze, then transformations) can depend on the pull task, so the whole chain runs in order. Module 4 covers jobs in detail.',
+      title: 'Orchestrate the pull with Lakeflow Jobs',
+      body: 'A custom pull is a notebook; **Lakeflow Jobs** turns that notebook into a production process. Make the notebook a **task** in a job with a **schedule**, **retries** for transient network failures, **failure notifications**, and job **parameters** for things like the start date or environment. Run the job as a **service principal**, not a person, with `READ` on the secret scope and `MODIFY` on the target table.\n\nDownstream tasks (Auto Loader into bronze, then transformations) can depend on the pull task, so the whole chain runs in order. Module 4 covers jobs in detail.',
       takeaways: [
         'Notebook task + schedule + retries + alerts.',
-        'Run as a service principal with least privilege.',
+        'Run the job as a service principal with least privilege.',
         'Chain downstream tasks after the pull.',
       ],
     },
@@ -196,7 +196,7 @@ export const jdbcRestIngestionLesson: Lesson = {
       id: 'concept-prefer',
       type: 'concept',
       title: 'Custom code comes last',
-      body: 'Every custom pull is code your team owns: driver upgrades, schema changes, pagination quirks, credential rotation, retries. So the ingestion order is:\n\n1. **Managed connector** (Lakeflow Connect) if the source has one: CDC, history, deletes, no code.\n2. **Lakehouse Federation** if the database is supported and querying in place is enough.\n3. **Partner connector** if the company already uses one that covers the source.\n4. **JDBC / REST in a notebook**, scheduled by Lakeflow Jobs, for everything else.',
+      body: 'Every custom pull is code your team owns: driver upgrades, schema changes, pagination quirks, credential rotation, retries. So the ingestion order is:\n\n1. **Managed connector** (Lakeflow Connect) if the source has a managed connector: CDC, history, deletes, no code.\n2. **Lakehouse Federation** if the database is supported and querying in place is enough.\n3. **Partner connector** if the company already uses a partner tool that covers the source.\n4. **JDBC / REST in a notebook**, scheduled by Lakeflow Jobs, for everything else.',
       takeaways: [
         'Managed connector → federation → partner tool → custom code.',
         'JDBC/REST notebooks are for the long tail.',
@@ -225,12 +225,12 @@ export const jdbcRestIngestionLesson: Lesson = {
       correct: ['a'],
       optionFeedback: {
         a: 'Correct: Oracle’s driver fetches 10 rows per round trip by default; raising `fetchsize` cuts round trips by orders of magnitude.',
-        b: '500 concurrent connections would overload the database (docs advise caution above about 50), and each would still make tiny round trips.',
-        c: '`query` changes how the SQL is passed, not how rows are fetched, and it cannot be combined with `partitionColumn`.',
+        b: '500 concurrent connections would overload the database (docs advise caution above about 50), and each connection would still make tiny round trips.',
+        c: '`query` changes how the SQL is passed, not how rows are fetched, and `query` cannot be combined with `partitionColumn`.',
         d: 'Photon speeds up computation; this read is waiting on the network, not on CPU.',
       },
       explanation:
-        '**`fetchsize`** sets how many rows a JDBC driver returns per network round trip. Many drivers default very low (**Oracle: 10**), so large reads spend their time on round-trip latency while both sides sit idle. Raising it to hundreds or thousands is the standard fix; too high risks executor memory pressure.',
+        '**`fetchsize`** sets how many rows a JDBC driver returns per network round trip. Many drivers default very low (**Oracle: 10 rows**), so large reads spend their time on round-trip latency while both sides sit idle. Raising `fetchsize` to hundreds or thousands of rows is the standard fix; too high a value risks executor memory pressure.',
       examObjective:
         'Use JDBC/ODBC or REST clients in notebooks to land data into cloud storage or directly into Unity Catalog–governed tables, usually orchestrated and scheduled with Lakeflow Jobs.',
     },
@@ -238,7 +238,7 @@ export const jdbcRestIngestionLesson: Lesson = {
       id: 'flash-parallel',
       type: 'flashcard',
       front: 'Which four JDBC options enable a parallel read, and what do the bounds actually do?',
-      back: '`partitionColumn`, `lowerBound`, `upperBound`, `numPartitions`, all four together. The bounds set the **stride** of the slices; they **do not filter** rows (out-of-range values land in the first or last partition).',
+      back: '`partitionColumn`, `lowerBound`, `upperBound`, `numPartitions`, all four options together. The bounds set the **stride** of the slices; they **do not filter** rows (out-of-range values land in the first or last partition).',
     },
     {
       id: 'recap',
@@ -247,8 +247,8 @@ export const jdbcRestIngestionLesson: Lesson = {
       points: [
         'JDBC: `url`, `dbtable` (table or `(subquery) alias`) or `query`, credentials from `dbutils.secrets.get`.',
         'Default read = one connection, one task. Parallel = `partitionColumn` + bounds + `numPartitions`; bounds don’t filter.',
-        '`fetchsize` = rows per round trip; driver defaults are tiny (Oracle 10).',
-        '`USING JDBC` is a live pointer; CTAS to land a copy; Federation if supported.',
+        '`fetchsize` = rows per round trip; driver defaults are tiny (Oracle: 10 rows).',
+        '`USING JDBC` is a live pointer to the database; use CTAS to land a copy, or Lakehouse Federation if the database is supported.',
         'REST: `requests` on the driver, pagination, back-off; land raw JSON in a volume or write to Delta.',
         'High-watermark + MERGE for incremental, idempotent pulls; schedule with Lakeflow Jobs.',
       ],

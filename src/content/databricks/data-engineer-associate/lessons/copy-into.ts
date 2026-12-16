@@ -30,7 +30,7 @@ export const copyIntoLesson: Lesson = {
       id: 'concept-copyinto',
       type: 'concept',
       title: 'What COPY INTO does',
-      body: '`COPY INTO` is a SQL command that loads files into a Delta table and records **every file it has loaded**. The source is cloud object storage (S3, ADLS, GCS) or a Unity Catalog volume.\n\nRun it again tomorrow and it loads only the *new* files. Run it twice by accident and the second run loads **nothing**. That property is **idempotency**, and it makes the command safe to schedule and retry.',
+      body: '`COPY INTO` is a SQL command that loads files into a Delta table and records **every file it has loaded**. The source is cloud object storage (S3, ADLS, GCS) or a Unity Catalog volume.\n\nRun `COPY INTO` again tomorrow and it loads only the *new* files. Run the command twice by accident and the second run loads **nothing**. That property is **idempotency**, and it makes the command safe to schedule and retry.',
       takeaways: [
         'SQL-native incremental file loading into Delta.',
         '**Idempotent**: already-loaded files are skipped.',
@@ -54,7 +54,7 @@ export const copyIntoLesson: Lesson = {
       id: 'concept-options',
       type: 'concept',
       title: 'FORMAT_OPTIONS vs COPY_OPTIONS',
-      body: 'The two option lists are easy to mix up, and the exam tests exactly that.\n\n**`FORMAT_OPTIONS`** tells the **file reader** how to parse: `header`, `inferSchema`, `delimiter`, `multiLine`, and `mergeSchema` across the source files. They are the options `spark.read` accepts for that format.\n\n**`COPY_OPTIONS`** tells the **command** how to behave. `mergeSchema` = true lets new columns in the files **evolve the target table’s schema** instead of failing the load. `force` = true disables idempotency.',
+      body: 'The two option lists are easy to mix up, and the exam tests exactly that difference.\n\n**`FORMAT_OPTIONS`** tells the **file reader** how to parse: `header`, `inferSchema`, `delimiter`, `multiLine`, and `mergeSchema` across the source files. The available options are the ones `spark.read` accepts for that file format.\n\n**`COPY_OPTIONS`** tells the **command** how to behave. `mergeSchema` = true lets new columns in the files **evolve the target table’s schema** instead of failing the load. `force` = true disables idempotency.',
       takeaways: [
         'Parsing → `FORMAT_OPTIONS`.',
         'Target schema evolution and reload behavior → `COPY_OPTIONS`.',
@@ -65,17 +65,17 @@ export const copyIntoLesson: Lesson = {
       id: 'concept-files-pattern',
       type: 'concept',
       title: 'Choosing files: FILES and PATTERN',
-      body: 'By default `COPY INTO` considers every file under the `FROM` path. Two optional clauses narrow it:\n\n• **`FILES = (\'f1.csv\', \'f2.csv\')`**: an explicit list of file names, up to **1,000**.\n• **`PATTERN = \'2026-12-*/*.csv\'`**: a glob matched under the source path.\n\nYou can use one or the other, **not both**. Either way, files already loaded are still skipped.',
+      body: 'By default `COPY INTO` considers every file under the `FROM` path. Two optional clauses narrow the selection:\n\n• **`FILES = (\'f1.csv\', \'f2.csv\')`**: an explicit list of file names, up to **1,000**.\n• **`PATTERN = \'2026-12-*/*.csv\'`**: a glob matched under the source path.\n\nYou can use `FILES` or `PATTERN`, **not both**. Either way, files already loaded are still skipped.',
       takeaways: [
         '`FILES` = explicit list (≤ 1,000). `PATTERN` = glob.',
-        'Never combine them.',
+        'Never combine `FILES` and `PATTERN`.',
       ],
     },
     {
       id: 'concept-force',
       type: 'concept',
       title: 'force: turning idempotency off on purpose',
-      body: '**`COPY_OPTIONS (\'force\' = \'true\')`** loads every matching file **whether or not it was loaded before**. The default is false.\n\nUse it deliberately, for example after truncating the target to reload a corrected history. Leave it in a scheduled job and every run re-appends every file: the double-load disaster, by configuration.',
+      body: '**`COPY_OPTIONS (\'force\' = \'true\')`** loads every matching file **whether or not it was loaded before**. The default is false.\n\nUse `force` deliberately, for example after truncating the target to reload a corrected history. Leave `force` in a scheduled job and every run re-appends every file: the double-load disaster, by configuration.',
       takeaways: [
         '`force` default = false (skip loaded files).',
         '`force` = true → reload everything → duplicates unless the target was emptied.',
@@ -85,7 +85,7 @@ export const copyIntoLesson: Lesson = {
       id: 'concept-validate',
       type: 'concept',
       title: 'VALIDATE: a dry run',
-      body: '**`VALIDATE`** (or `VALIDATE ALL`, or `VALIDATE 100 ROWS`), placed after `FILEFORMAT`, checks the files **without writing anything**. It parses them, checks the schema against the target, and reports problems.\n\nRun it before the first load of a new feed, or after a partner announces a format change, to learn whether the real load will fail.',
+      body: '**`VALIDATE`** (or `VALIDATE ALL`, or `VALIDATE 100 ROWS`), placed after `FILEFORMAT`, checks the files **without writing anything**. `VALIDATE` parses the files, checks the schema against the target, and reports problems.\n\nRun `VALIDATE` before the first load of a new feed, or after a partner announces a format change, to learn whether the real load will fail.',
       takeaways: ['`VALIDATE` parses and checks, writes nothing.'],
     },
     {
@@ -95,7 +95,7 @@ export const copyIntoLesson: Lesson = {
       body: 'You need not write out the column list before the first load. Create an **empty placeholder table** with no columns, and let the first `COPY INTO` infer and set the schema:\n\n`CREATE TABLE IF NOT EXISTS main.bronze.orders;`\n\nfollowed by `COPY INTO` with `FORMAT_OPTIONS (\'inferSchema\' = \'true\')` and `COPY_OPTIONS (\'mergeSchema\' = \'true\')`. Until that first load runs, the empty table works only as a `COPY INTO` target; `INSERT` or `MERGE` into it is not supported.',
       takeaways: [
         'Schemaless `CREATE TABLE IF NOT EXISTS t;` + `mergeSchema` = schema from the files.',
-        '`mergeSchema` must be in `COPY_OPTIONS` for this to work.',
+        '`mergeSchema` must be in `COPY_OPTIONS` for the first load to set the schema.',
       ],
     },
     {
@@ -115,7 +115,7 @@ export const copyIntoLesson: Lesson = {
       id: 'concept-access',
       type: 'concept',
       title: 'What COPY INTO needs to reach the files',
-      body: 'The source must be reachable through Unity Catalog, in one of two ways:\n• a **volume** path (`/Volumes/…`), where you hold `READ VOLUME`;\n• a cloud URI (`s3://…`, `abfss://…`, `gs://…`) under an **external location**, where you hold `READ FILES`.\nYou also need `MODIFY` on the target table, plus `USE CATALOG` / `USE SCHEMA` on the way down.\n\nThe record of loaded files is kept **with the target table**. Point the same command at a *different* table and every file is new to it.',
+      body: 'The source must be reachable through Unity Catalog, in one of two ways:\n• a **volume** path (`/Volumes/…`), where you hold `READ VOLUME`;\n• a cloud URI (`s3://…`, `abfss://…`, `gs://…`) under an **external location**, where you hold `READ FILES`.\nYou also need `MODIFY` on the target table, plus `USE CATALOG` / `USE SCHEMA` on the way down.\n\nThe record of loaded files is kept **with the target table**. Point the same command at a *different* table and every file is new to that table.',
       takeaways: [
         'Source: volume (`READ VOLUME`) or external location (`READ FILES`).',
         'Target: `MODIFY` on the table.',
@@ -188,7 +188,7 @@ export const copyIntoLesson: Lesson = {
       optionFeedback: {
         a: '`mergeSchema` in `FORMAT_OPTIONS` only merges schemas *across the source files* while reading; it does not change the target table.',
         b: 'Correct: `mergeSchema` in `COPY_OPTIONS` lets new source columns evolve the target table’s schema.',
-        c: '`force` reloads already-loaded files; it does nothing about schema and would create duplicates.',
+        c: '`force` reloads already-loaded files; it does nothing about the schema and would create duplicates.',
         d: '`VALIDATE` only checks the files without writing; the load would still not happen.',
       },
       explanation:
@@ -200,7 +200,7 @@ export const copyIntoLesson: Lesson = {
       id: 'flash-copyinto',
       type: 'flashcard',
       front: 'Why is it safe to run the same COPY INTO command twice, and which option removes that safety?',
-      back: 'It records which files were already loaded into that target table and **skips them** (idempotent). `COPY_OPTIONS (\'force\' = \'true\')` disables this and reloads everything.',
+      back: '`COPY INTO` records which files were already loaded into that target table and **skips those files** (idempotent). `COPY_OPTIONS (\'force\' = \'true\')` disables the skipping and reloads every file.',
     },
     {
       id: 'recap',
@@ -208,7 +208,7 @@ export const copyIntoLesson: Lesson = {
       title: 'You now own the simplest incremental loader',
       points: [
         'COPY INTO = SQL incremental loading from cloud storage or a volume into Delta.',
-        'It remembers loaded files per target table → re-runs are harmless.',
+        '`COPY INTO` remembers loaded files per target table → re-runs are harmless.',
         '`FORMAT_OPTIONS` parse the files; `COPY_OPTIONS` (`mergeSchema`, `force`) control the command.',
         '`FILES` (≤ 1,000) or `PATTERN` (glob), never both; `VALIDATE` writes nothing.',
         'Schemaless placeholder table + `mergeSchema` = schema from the first load.',

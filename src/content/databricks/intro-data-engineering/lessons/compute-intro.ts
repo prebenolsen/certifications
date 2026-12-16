@@ -37,7 +37,7 @@ export const computeIntroLesson: Lesson = {
       id: 'concept-cluster',
       type: 'concept',
       title: 'Clusters: machines rented for the afternoon',
-      body: 'A **cluster** is a group of machines started on demand to run your work — this is where Apache Spark spreads the job out. You describe roughly what you want, the platform starts the machines, and they run until stopped.\n\nTwo kinds, and the difference is mostly about money:\n\n**All-purpose** — created by a person, often shared by a team, and it keeps running (and billing) until it is stopped or times out. Right for interactive work.\n\n**Job** — created automatically for one scheduled run and **deleted when the run ends**. Cheaper per unit of work, and it cannot be left on by accident.',
+      body: 'A **cluster** is a group of machines started on demand to run your work — this is where Apache Spark spreads the job out. You describe roughly what you want, the platform starts the machines, and they run until stopped.\n\nTwo kinds, and the difference is mostly about money:\n\n**All-purpose cluster** — created by a person, often shared by a team, and it keeps running (and billing) until it is stopped or times out. Right for interactive work.\n\n**Job cluster** — created automatically for one scheduled run and **deleted when the run ends**. Cheaper per unit of work, and it cannot be left on by accident.',
       takeaways: [
         'Use an all-purpose cluster while developing; let scheduled work create job clusters.',
         '**Auto-termination** shuts an idle cluster down. Leaving it off is the classic first big bill.',

@@ -81,7 +81,7 @@ export const managedTablesOverheadLesson: Lesson = {
       title: '"Managed means my data is trapped"',
       myth: '“If Databricks owns the files, I can’t get my data out or it’s a proprietary format.”',
       reality:
-        'Managed tables are still open **Delta** (Parquet + log). You keep full SQL access, can read them anywhere Delta is supported, and can share them via Delta Sharing. You give up manual file micromanagement, not ownership of your data.',
+        'Managed tables are still open **Delta** (Parquet + log). You keep full SQL access, can read them anywhere Delta is supported, and can share them via **Delta Sharing**, an open protocol for giving another organization live access without copying the data (Module 7). You give up manual file micromanagement, not ownership of your data.',
     },
     {
       id: 'tf-external-auto',

@@ -1,4 +1,4 @@
-import type { Card, Certification, DiagramSpec, Lesson } from '@/types/content'
+import type { Card, Certification, DiagramSpec, Lesson, Module } from '@/types/content'
 
 /**
  * How long a lesson or a course takes, calculated from the text on its cards.
@@ -84,11 +84,14 @@ export function lessonMinutes(lesson: Lesson): number {
   return Math.round(lesson.cards.reduce((total, card) => total + cardMinutes(card), 0))
 }
 
-/** Whole minutes for every written lesson: the sum of the times shown per lesson. */
+/** Whole minutes for a module: the sum of the times shown per lesson. */
+export function moduleMinutes(module: Pick<Module, 'lessons'>): number {
+  return module.lessons.reduce((total, lesson) => total + lessonMinutes(lesson), 0)
+}
+
+/** Whole minutes for a course: the sum of the times shown per module. */
 export function courseMinutes(cert: Certification): number {
-  return cert.modules
-    .flatMap((module) => module.lessons)
-    .reduce((total, lesson) => total + lessonMinutes(lesson), 0)
+  return cert.modules.reduce((total, module) => total + moduleMinutes(module), 0)
 }
 
 /** `45 min`, `7 h`, `7 h 20 min`. */

@@ -36,7 +36,7 @@ export const mosaicAiStackLesson: Lesson = {
         ],
       },
       caption:
-        'Unity Catalog is the outer layer for a reason — tables, indexes, models and functions are **all** governed by it.',
+        '**Data governance** means controlling who can access which data, and recording where the data came from and who used it. Unity Catalog is the outer layer for a reason — tables, indexes, models and functions are **all** governed by it.',
     },
     {
       id: 'concept-vector-search',

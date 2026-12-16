@@ -23,7 +23,7 @@ export const assetBundlesLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The hand-built production job',
-      body: 'Deploy day: an engineer opens the prod workspace and *re-creates by hand* what worked in dev: a new job, 14 settings, the cluster config, the schedule, the permissions. She misspells one table name. Prod breaks in a way dev never did, and nobody can diff "what dev has" against "what prod got".\n\nGit folders versioned the notebook, not the **job**. Bundles put the job, the pipeline and their settings in the repo, so deployment is a command instead of a transcription.',
+      body: 'Deploy day: an engineer opens the prod workspace and *re-creates by hand* what worked in dev: a new job, 14 settings, the cluster config, the schedule, the permissions. The engineer misspells one table name. Prod breaks in a way dev never did, and nobody can diff "what dev has" against "what prod got".\n\nGit folders versioned the notebook, not the **job**. Bundles put the job, the pipeline and their settings in the repo, so deployment is a command instead of a transcription.',
       atWork:
         'If promoting to prod involves a checklist of UI clicks, every deploy is a fresh chance to introduce an error nobody can inspect.',
     },
@@ -42,18 +42,18 @@ export const assetBundlesLesson: Lesson = {
       id: 'concept-dab',
       type: 'concept',
       title: 'What a bundle is, and its two names',
-      body: 'A **Declarative Automation Bundle**, formerly **Databricks Asset Bundle** (DAB), is a project folder in Git that contains:\n\n• **`databricks.yml`**: the manifest. It names the bundle and declares its **resources** (Lakeflow Jobs, Lakeflow Spark Declarative Pipelines, dashboards…) and its **targets** (environments).\n• **The code**: notebooks, Python files, SQL files.\n\nThe docs shorten the name to "bundles". The exam guide uses both names, and the CLI command is still `databricks bundle`.\n\nDeploying a bundle makes a workspace match the declaration. Workspace state becomes the *output* of a deployment, never something edited by hand. Databricks recommends bundles for packaging and deploying CI/CD workflows.',
+      body: 'A **Declarative Automation Bundle**, formerly **Databricks Asset Bundle** (DAB), is a project folder in Git that contains:\n\n• **`databricks.yml`**: the manifest. `databricks.yml` names the bundle and declares its **resources** (Lakeflow Jobs, Lakeflow Spark Declarative Pipelines, dashboards…) and its **targets** (environments).\n• **The code**: notebooks, Python files, SQL files.\n\nThe docs shorten the name to "bundles". The exam guide uses both names, and the CLI command is still `databricks bundle`.\n\nDeploying a bundle makes a workspace match the declaration. Workspace state becomes the *output* of a deployment, never something edited by hand. Databricks recommends bundles for packaging and deploying CI/CD workflows.',
       takeaways: [
         'Bundle = code + YAML-declared resources, versioned together.',
         '"Declarative Automation Bundles" and "Databricks Asset Bundles" are the same thing.',
-        'Infrastructure as code for the Databricks workspace.',
+        'A bundle is infrastructure as code for the Databricks workspace.',
       ],
     },
     {
       id: 'concept-anatomy',
       type: 'concept',
       title: 'The top-level keys of databricks.yml',
-      body: 'Only one key is required: **`bundle`**, with a **`name`**. The rest are added as needed:\n\n• **`resources`**: the jobs, pipelines and other objects to deploy.\n• **`targets`**: the environments (`dev`, `test`, `prod`) and how each differs.\n• **`variables`**: named values that differ per environment.\n• **`workspace`**: which workspace (`host`) and where in it files are uploaded.\n• **`include`**: other YAML files to merge in, so a large bundle can keep each job in its own file under `resources/`.\n• **`permissions`** and **`run_as`**: who can see or manage deployed resources, and which identity jobs run as.\n• **`artifacts`** and **`sync`**: what to build (e.g. a Python wheel) and which files to upload.',
+      body: 'Only one key is required: **`bundle`**, with a **`name`**. The other keys are added as needed:\n\n• **`resources`**: the jobs, pipelines and other objects to deploy.\n• **`targets`**: the environments (`dev`, `test`, `prod`) and how each differs.\n• **`variables`**: named values that differ per environment.\n• **`workspace`**: which workspace (`host`) and where in that workspace files are uploaded.\n• **`include`**: other YAML files to merge in, so a large bundle can keep each job in its own file under `resources/`.\n• **`permissions`** and **`run_as`**: who can see or manage deployed resources, and which identity jobs run as.\n• **`artifacts`** and **`sync`**: what to build (e.g. a Python wheel) and which files to upload.',
       takeaways: [
         '`bundle.name` is the only required setting.',
         '`resources`, `targets` and `variables` do most of the work.',
@@ -90,7 +90,7 @@ export const assetBundlesLesson: Lesson = {
       body: 'Environments differ in details: workspace URL, catalog, cluster size, whether the schedule runs. A **target** names one environment and holds only its differences.\n\nEach command picks a target with **`-t`** (`databricks bundle deploy -t prod`). Exactly **one** target may be marked **`default: true`**; it is used when `-t` is omitted. Each target usually sets its own **`workspace.host`**, so dev and prod can be different workspaces.\n\nBy default each deployment goes to `/Workspace/Users/<you>/.bundle/<bundle name>/<target>`, so one person’s dev deployment never overwrites another’s.',
       takeaways: [
         'Same bundle, different targets; never a copy of the code per environment.',
-        '`-t <target>` chooses; exactly one target can be `default: true`.',
+        '`-t <target>` chooses the target; exactly one target can be `default: true`.',
         'A target can point at a different workspace via `workspace.host`.',
       ],
     },
@@ -98,10 +98,10 @@ export const assetBundlesLesson: Lesson = {
       id: 'concept-variables',
       type: 'concept',
       title: 'Variables: declare once, reference everywhere',
-      body: 'A **bundle variable** is declared under the top-level `variables` key with an optional `description` and `default`. Reference it anywhere as **`${var.<name>}`**.\n\n• A variable with **no default** needs a value at each deployment, so a forgotten value fails loudly instead of silently using dev settings.\n• A target overrides it under `targets.<name>.variables`, as `prod` does with `catalog: main`.\n• A **lookup** variable resolves a workspace object’s name to its ID at deploy time. `lookup: { cluster_policy: "Jobs policy" }` gives the policy’s ID, and fails if zero or several objects match.\n• `type: complex` allows a structured value, such as a whole cluster definition.',
+      body: 'A **bundle variable** is declared under the top-level `variables` key with an optional `description` and `default`. Reference the variable anywhere as **`${var.<name>}`**.\n\n• A variable with **no default** needs a value at each deployment, so a forgotten value fails loudly instead of silently using dev settings.\n• A target overrides a variable’s value under `targets.<name>.variables`, as `prod` does with `catalog: main`.\n• A **lookup** variable resolves a workspace object’s name to its ID at deploy time. `lookup: { cluster_policy: "Jobs policy" }` gives the policy’s ID, and the lookup fails if zero or several objects match.\n• `type: complex` allows a structured value, such as a whole cluster definition.',
       takeaways: [
-        'Declare under `variables`, reference as `${var.name}`.',
-        'Override per environment under the target.',
+        'Declare variables under `variables`, reference them as `${var.name}`.',
+        'Override a variable’s value per environment under the target.',
         'Lookups turn names into IDs that differ between workspaces.',
       ],
     },
@@ -109,7 +109,7 @@ export const assetBundlesLesson: Lesson = {
       id: 'concept-substitutions',
       type: 'concept',
       title: 'Built-in substitutions',
-      body: 'A bundle can also reference values Databricks fills in at deploy time:\n\n• **`${bundle.target}`**: the target being deployed (`dev`, `prod`). It replaces the older `${bundle.environment}`.\n• **`${bundle.name}`**: the bundle’s name.\n• **`${workspace.current_user.userName}`** and **`${workspace.current_user.short_name}`**: who is deploying.\n• **`${workspace.host}`**, **`${workspace.root_path}`**, **`${workspace.file_path}`**: where it is going.\n• **`${resources.jobs.<name>.id}`**: the ID of another resource in the bundle, known only after deployment. One job can trigger another this way without a hard-coded ID.',
+      body: 'A bundle can also reference values Databricks fills in at deploy time:\n\n• **`${bundle.target}`**: the target being deployed (`dev`, `prod`). `${bundle.target}` replaces the older `${bundle.environment}`.\n• **`${bundle.name}`**: the bundle’s name.\n• **`${workspace.current_user.userName}`** and **`${workspace.current_user.short_name}`**: who is deploying.\n• **`${workspace.host}`**, **`${workspace.root_path}`**, **`${workspace.file_path}`**: where the bundle is going.\n• **`${resources.jobs.<name>.id}`**: the ID of another resource in the bundle, known only after deployment. With this reference, one job can trigger another job without a hard-coded ID.',
       takeaways: [
         '`${bundle.target}` is the standard way to keep names unique per environment.',
         '`${resources.…id}` links resources inside one bundle.',
@@ -153,16 +153,16 @@ export const assetBundlesLesson: Lesson = {
       title: '“Bundle variables are job parameters”',
       myth: '“A bundle variable can carry a different value into each run, like today’s date.”',
       reality:
-        'Bundle variables are **resolved at deployment time**, not at run time. After `deploy`, the job contains the literal value (`main`), and every run uses it until the next deployment. For values that change per run, use **job parameters** and dynamic value references such as `{{job.start_time.iso_date}}`. Variables answer "which environment is this?"; parameters answer "what is this run processing?".',
+        'Bundle variables are **resolved at deployment time**, not at run time. After `deploy`, the job contains the literal value (`main`), and every run uses it until the next deployment. For values that change per run, use **job parameters** and dynamic value references such as `{{job.start_time.iso_date}}`. Bundle variables answer "which environment is this?"; job parameters answer "what is this run processing?".',
     },
     {
       id: 'concept-cli',
       type: 'concept',
       title: 'Deployment is a command',
-      body: 'A bundle is deployed with the **Databricks CLI** (the `databricks` command-line tool):\n\n• **`databricks bundle validate`** checks the YAML and resolves variables without changing anything.\n• **`databricks bundle deploy -t prod`** uploads the code and creates or updates every declared resource in the prod workspace to match the bundle.\n• **`databricks bundle run nightly_etl -t prod`** triggers a deployed job or pipeline by its logical name.\n\nBecause these are commands, a CI/CD system can run them on every merge. Authentication, deployment modes and the CI pipeline are the next lesson.',
+      body: 'A bundle is deployed with the **Databricks CLI** (the `databricks` command-line tool):\n\n• **`databricks bundle validate`** checks the YAML and resolves variables without changing anything.\n• **`databricks bundle deploy -t prod`** uploads the code and creates or updates every declared resource in the prod workspace to match the bundle.\n• **`databricks bundle run nightly_etl -t prod`** triggers a deployed job or pipeline by its logical name.\n\nBecause validate, deploy and run are commands, a CI/CD system can run them on every merge. Authentication, deployment modes and the CI pipeline are the next lesson.',
       takeaways: [
         'validate → deploy -t <target> → run.',
-        'Deploy is repeatable: run it twice and the second one changes nothing.',
+        'Deploy is repeatable: run the same deploy twice and the second deploy changes nothing.',
       ],
     },
     {
@@ -188,7 +188,7 @@ export const assetBundlesLesson: Lesson = {
       title: '“Git already covers this”',
       myth: '“Our notebooks are in Git folders, so our deployment is versioned.”',
       reality:
-        'Git folders version the **code**. A pipeline is also its **job definition**: schedule, cluster, task graph, parameters, permissions. Built by hand in the UI, those live outside version control and drift between environments. Bundles put the *whole* pipeline, code **and** resources, in Git and deploy it the same way everywhere.',
+        'Git folders version the **code**. A pipeline is also its **job definition**: schedule, cluster, task graph, parameters, permissions. Built by hand in the UI, those settings live outside version control and drift between environments. Bundles put the *whole* pipeline, code **and** resources, in Git and deploy it the same way everywhere.',
     },
     {
       id: 'mcq-target',
@@ -226,7 +226,7 @@ export const assetBundlesLesson: Lesson = {
       ],
       correct: ['d'],
       optionFeedback: {
-        a: 'Unity Catalog models version *ML models*, not pipeline definitions; this misuses the model registry.',
+        a: 'Unity Catalog models version *ML models*, not pipeline definitions; storing ETL jobs as models misuses the model registry.',
         b: 'A wheel versions a code library, but says nothing about jobs, schedules or environments.',
         c: 'Notebook revision history is not Git and not a deployment mechanism: no environments, no review, no rollback.',
         d: 'Bundles are built for exactly this: declared resources plus code, in Git, promoted by the CLI in CI/CD.',
@@ -255,12 +255,12 @@ export const assetBundlesLesson: Lesson = {
       points: [
         '**Declarative Automation Bundle** = formerly Databricks Asset Bundle: code + `databricks.yml`, versioned together.',
         '`bundle.name` is required; `resources`, `targets`, `variables` do the work; `include` splits files.',
-        '**Targets** hold only environment differences; `-t` selects one, `default: true` marks one.',
+        '**Targets** hold only environment differences; `-t` selects a target, `default: true` marks the default target.',
         '`${var.x}` for your values, `${bundle.target}` and friends for built-ins; variables resolve at deploy time.',
         'Target-level `resources` are **merged** into the top level, so overrides list only what changes.',
         'Git folders version code; bundles version the *whole pipeline*.',
       ],
-      closing: 'The bundle is the package. Next: the **Databricks CLI** that deploys it, and the CI/CD pipeline that runs the CLI for you. ⚙️',
+      closing: 'The bundle is the package. Next: the **Databricks CLI** that deploys the bundle, and the CI/CD pipeline that runs the CLI for you. ⚙️',
     },
   ],
 }

@@ -75,7 +75,7 @@ export const whatIsDatabricksIntroLesson: Lesson = {
           },
           {
             label: 'The Databricks platform',
-            sublabel: 'Spark compute · governance · pipelines · AI',
+            sublabel: 'Spark compute · access control · pipelines · AI',
             tone: 'brand',
           },
           {

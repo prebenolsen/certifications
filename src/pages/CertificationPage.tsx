@@ -8,6 +8,7 @@ import {
 } from '@/content/registry'
 import { useCertStats, useModuleStats } from '@/hooks/useStats'
 import { useProgress } from '@/context/ProgressContext'
+import { formatMinutes, moduleMinutes } from '@/lib/courseTime'
 import { ProgressBar } from '@/components/layout/ProgressBar'
 import { StatusBadge } from '@/components/layout/StatusBadge'
 import { ExplainerCard } from '@/components/layout/ExplainerCard'
@@ -131,11 +132,13 @@ function ModuleCard({ certId, module }: { certId: string; module: Module }) {
       <p className="mt-1.5 flex-1 text-sm text-ink-soft">{module.summary}</p>
       <div className="mt-4">
         <div className="mb-1 flex justify-between text-[11px] text-ink-faint">
-          <span>{module.examSections.join(' · ')}</span>
           {hasContent && (
-            <span>
-              {stats.completedLessons}/{stats.totalPlayable}
-            </span>
+            <>
+              <span>Estimated time {formatMinutes(moduleMinutes(module))}</span>
+              <span>
+                {stats.completedLessons}/{stats.totalPlayable} lessons
+              </span>
+            </>
           )}
         </div>
         {hasContent ? (

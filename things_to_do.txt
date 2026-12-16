@@ -1,6 +1,8 @@
 THINGS TO DO
 
-[ ] Apply the "Name the thing; don't write 'it'" rule (see CLAUDE.md, "How it
+[ ] open   [x] done 2026-12-16
+
+[x] Apply the "Name the thing; don't write 'it'" rule (see CLAUDE.md, "How it
     should read") to the existing Data Engineer Associate lessons.
     - Start with the card "Tables: managed, external, foreign" in
       src/content/databricks/data-engineer-associate/lessons/unity-catalog-objects.ts
@@ -9,7 +11,7 @@ THINGS TO DO
     - Then check the rest of the Data Engineer Associate lessons for the same problem.
     - Keep card ids unchanged. Run "npm run check" and update CHANGELOG.md when done.
 
-[ ] Apply the "Introduce early, return later" rule (see CLAUDE.md, "Defining
+[x] Apply the "Introduce early, return later" rule (see CLAUDE.md, "Defining
     terms") to the courses where terms are used before they are introduced.
     - Run "npm run glossary" for the current list (written to docs/GLOSSARY.md).
       Every warning or "never introduced" line is one term to fix.
@@ -25,3 +27,90 @@ THINGS TO DO
       for broad concepts that are missing from the glossary.
     - Keep card ids unchanged. Run "npm run check" and "npm run glossary", and
       update CHANGELOG.md when done.
+
+[x] Fix the confusing "Module 6 · Section 3 · Section 6" label on module pages.
+    - Cause: "Section" means a section of the official exam guide, but the label
+      never says so. The learner reads "Section" as a part of our own course.
+    - In most Data Engineer Associate modules the two numbers are the same
+      ("Module 4 · Section 4"), so the section looks like a pointless repeat.
+      Module 6 covers parts of two exam sections, so that label looks broken.
+    - The label appears in two places:
+        src/pages/ModulePage.tsx         (top of the module page)
+        src/pages/CertificationPage.tsx  (bottom of each module card)
+    - Suggested fix: show only "Module 6" to the learner, and keep examSections in
+      the data for authors. Same idea as the course cards: describe our own
+      course, not the official exam.
+    - Check every course: some use exam topic names ("Governance") or our own
+      labels ("Orientation") instead of section numbers.
+    - Run "npm run check" and update CHANGELOG.md when done.
+
+[x] Show the estimated time to finish each module.
+    - Lessons and whole courses already show an estimated time; modules do not.
+    - Show the module's time on each module card (src/pages/CertificationPage.tsx)
+      and at the top of the module page (src/pages/ModulePage.tsx).
+    - Add moduleMinutes() to src/lib/courseTime.ts: the sum of the module's lesson
+      times, so that lessons, modules, and the course always add up.
+
+[x] Add a module timer that compares the learner's time with the estimated time.
+    - Starts when the learner starts a module, e.g. "The Data Intelligence
+      Platform · 0/9 lessons complete".
+    - Shown at the top of the lesson player (src/components/player/CardPlayer.tsx).
+      The learner can hide the timer, and the app remembers that choice.
+    - Updates lesson by lesson: time spent so far next to the estimated time for
+      the same lessons, e.g. "3 of 9 lessons: 35 min spent, 42 min estimated".
+    - When the last lesson in the module is complete, show a card with the result:
+      total time spent, total estimated time, and the difference per lesson.
+    - Keep the tone neutral. Slower than the estimate is not a failure: the goal
+      is understanding, not speed.
+    - Save the time spent per lesson with the rest of the progress
+      (src/context/ProgressContext.tsx), for guests and for signed-in users. The
+      signed-in version probably needs a new database column (see supabase/).
+    - Build the "estimated time per module" item above first.
+    - Decide before building:
+        * Does the timer pause when the browser tab is hidden or the learner is
+          inactive? Suggestion: yes, otherwise a lunch break counts as reading.
+        * If the timer is hidden, does it still measure, and does the result card
+          still appear? Suggestion: yes to both.
+        * Does repeating a completed lesson add time? Suggestion: no, only the
+          first time through counts.
+        * Do module quizzes count? Suggestion: no, the estimate covers lessons only.
+    - For both items: run "npm run check" and update CHANGELOG.md when done.
+
+[ ] Run supabase/04_lesson_time.sql in the Supabase SQL Editor, so that the module
+    timer syncs between devices for signed-in users. Until then, times are saved
+    only in the browser. Safe to run more than once.
+
+[ ] Fix the content problems found during the wording pass (Data Engineer
+    Associate). Check the Databricks docs before changing a fact.
+    Possible errors:
+    - control-flow / example-foreach: code reads r.table_name from SHOW TABLES;
+      the column is probably called tableName, so the code would fail.
+    - cluster-configuration / concept-photon: takeaway says Photon "costs more per
+      DBU"; the card body says Photon uses more DBUs.
+    - caching / concept-cache-table: lists MEMORY_AND_DISK as a difference from
+      df.cache(), but df.cache() has the same default.
+    - liquid-clustering / diagram-layouts: says changing ZORDER columns means
+      rewriting the table; probably true only for partition columns.
+    - dedup-aggregation: approx_count_distinct "max relative error" of 5% is
+      probably a relative standard deviation, not a maximum.
+    - lakeflow-connect / concept-db-architecture: describes CDC as the change log,
+      not as the technique of capturing changes.
+    Contradictions inside a lesson:
+    - control-flow / example-ifelse: says three conditions, the code shows four.
+    - git-folders / concept-credentials: takeaway says personal access tokens, the
+      body says Bitbucket Cloud uses an API token.
+    - lakeflow-overview / mistake-names: says four names, the myth lists three.
+    - lineage-audit-sharing / example-layout: title says three environments, the
+      SQL creates two.
+    - jdbc-rest-ingestion / hook: says thousands of round trips, a later card
+      calculates two million.
+    - ingestion-patterns lists SFTP as a standard connector, lakeflow-connect does
+      not.
+    Terms to define or spell out at first use:
+    - CDC, SCD, MV, ST, init script, Predictive I/O, Intelligent Workload
+      Management, Spark Connect, micro-batch, watermark, sink, offset, tumbling
+      window, foreachBatch, file events, instance pool, SIEM, OIDC federation.
+      Some may already be defined in an earlier lesson.
+    Small fixes:
+    - American spelling: "flavours" (jobs-tasks-dag), "go on holiday" (cli-and-cicd).
+    - asset-bundles / flash-cli: bold markers inside code may show as asterisks.

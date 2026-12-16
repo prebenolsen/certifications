@@ -264,7 +264,10 @@ export interface Module {
   order: number
   title: string
   summary: string
-  /** Which official exam section(s) this module maps to. */
+  /**
+   * Which official exam section(s) this module maps to. For authors only: shown
+   * to a learner, "Section 3" reads as a part of our own course.
+   */
   examSections: string[]
   /** Emoji or short glyph used as the module's visual anchor. */
   icon: string

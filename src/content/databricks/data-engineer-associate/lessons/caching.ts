@@ -21,7 +21,7 @@ export const cachingLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'Faster, then wrong',
-      body: 'An engineer runs `CACHE TABLE silver.orders` so a notebook’s many queries stop rereading cloud storage. It works: queries drop from 40 s to 3 s. That afternoon another process rewrites the table’s files, and the notebook now returns yesterday’s numbers.\n\nMeanwhile a teammate never cached anything, yet her second query on the same table was also faster than her first.\n\nTwo different caches are at work. One is automatic and always correct. The other is explicit, and keeping it correct is the user’s job.',
+      body: 'An engineer runs `CACHE TABLE silver.orders` so a notebook’s many queries stop rereading cloud storage. The cache works: queries drop from 40 s to 3 s. That afternoon another process rewrites the table’s files, and the notebook now returns yesterday’s numbers.\n\nMeanwhile a teammate never cached anything, yet her second query on the same table was also faster than her first.\n\nTwo different caches are at work. One is automatic and always correct. The other is explicit, and keeping it correct is the user’s job.',
       atWork:
         'Knowing which cache is in play decides whether “cache it” is a speed-up, a waste of memory, or a source of stale answers.',
     },
@@ -29,7 +29,7 @@ export const cachingLesson: Lesson = {
       id: 'analogy-notes',
       type: 'analogy',
       title: 'A photocopy vs your own notes',
-      body: 'Studying from library books, there are two ways to avoid walking back to the shelves.\n\nThe library can keep a **photocopy** of every page you have read at your desk, and swap it automatically when the book is revised. You never ask for it and it is never out of date.\n\nOr you write **your own summary notes**. They are even faster to reread, since the thinking is done. But they cost effort, take up your desk, and say nothing when the book changes.',
+      body: 'Studying from library books, there are two ways to avoid walking back to the shelves.\n\nThe library can keep a **photocopy** of every page you have read at your desk, and swap it automatically when the book is revised. You never ask for the photocopy, and it is never out of date.\n\nOr you write **your own summary notes**. Your notes are even faster to reread, since the thinking is done. But notes cost effort, take up your desk, and say nothing when the book changes.',
       mapping: [
         { from: 'Automatic photocopy at your desk', to: '**Disk cache**: copies of raw data files on the worker’s local SSD' },
         { from: 'Swapped when the book is revised', to: 'Disk cache detects changed files; never stale' },
@@ -41,7 +41,7 @@ export const cachingLesson: Lesson = {
       id: 'concept-two-caches',
       type: 'concept',
       title: 'Two caches, two levels',
-      body: 'The **disk cache** works at the **file** level. When a worker reads a remote Parquet file (Delta tables are Parquet files), Databricks keeps a copy on that worker’s **local SSD**. The next read of that file comes from local disk instead of cloud storage. It is automatic.\n\nThe **Spark cache** works at the **result** level. You mark a DataFrame or table to be kept, and once computed, Spark holds its rows in **executor memory** (and/or local disk). The next action reuses the rows, so the filtering, joining and computing that produced them is not repeated. It is explicit.',
+      body: 'The **disk cache** works at the **file** level. When a worker reads a remote Parquet file (Delta tables are Parquet files), Databricks keeps a copy on that worker’s **local SSD**. The next read of that file comes from local disk instead of cloud storage. The disk cache is automatic.\n\nThe **Spark cache** works at the **result** level. You mark a DataFrame or table to be kept, and once computed, Spark holds its rows in **executor memory** (and/or local disk). The next action reuses the rows, so the filtering, joining and computing that produced them is not repeated. The Spark cache is explicit.',
       takeaways: [
         'Disk cache: raw file bytes, automatic, local SSD.',
         'Spark cache: computed DataFrame rows, explicit, executor memory/disk.',
@@ -84,11 +84,11 @@ export const cachingLesson: Lesson = {
       id: 'concept-disk-cache',
       type: 'concept',
       title: 'The disk cache in detail',
-      body: 'The **disk cache** stores copies of remote Parquet files on the workers’ local SSDs, on first read. Older docs call it the **Delta cache** or **DBIO cache**; it was renamed because it is not part of the Delta protocol.\n\nIt is **on by default** for instance types with suitable local SSDs, uses at most half of the SSD, and is toggled with `spark.databricks.io.cache.enabled`.\n\nIt notices when a file has changed or been replaced and drops the old copy, so reads are **never stale**. That makes it safe to leave on everywhere. It is why repeated reads of the same Delta table get faster with no effort.',
+      body: 'The **disk cache** stores copies of remote Parquet files on the workers’ local SSDs, on first read. Older docs call the disk cache the **Delta cache** or **DBIO cache**; it was renamed because it is not part of the Delta protocol.\n\nThe disk cache is **on by default** for instance types with suitable local SSDs, uses at most half of the SSD, and is toggled with `spark.databricks.io.cache.enabled`.\n\nThe disk cache notices when a file has changed or been replaced and drops the old copy, so reads are **never stale**. That makes the disk cache safe to leave on everywhere. Local file copies are why repeated reads of the same Delta table get faster with no effort.',
       takeaways: [
         'Automatic, file-level, local SSD, on first read.',
-        'Invalidates changed files itself: always consistent.',
-        'Helps repeated *reads*; does not save recomputation.',
+        'The disk cache invalidates changed files itself: always consistent.',
+        'The disk cache helps repeated *reads*; it does not save recomputation.',
       ],
     },
     {
@@ -98,17 +98,17 @@ export const cachingLesson: Lesson = {
         '`CACHE SELECT * FROM sales WHERE region = \'EU\'` loads the matching rows into the Spark cache in executor memory, and it is the recommended way to speed up repeated queries on current Databricks runtimes.',
       answer: false,
       explanation:
-        '`CACHE SELECT` targets the **disk cache**, not the Spark cache: it pre-loads the files a query would read onto workers’ local SSDs. On SQL warehouses and on Databricks Runtime 14.2 and above it is **ignored**, because the disk cache fills itself on first read. Recognize it as legacy.',
+        '`CACHE SELECT` targets the **disk cache**, not the Spark cache: it pre-loads the files a query would read onto workers’ local SSDs. On SQL warehouses and on Databricks Runtime 14.2 and above the statement is **ignored**, because the disk cache fills itself on first read. Recognize `CACHE SELECT` as legacy.',
     },
     {
       id: 'concept-spark-cache',
       type: 'concept',
       title: 'The Spark cache: `cache()` and `persist()`',
-      body: '`df.cache()` marks a DataFrame to be kept once computed. Like any transformation it is **lazy**: nothing is stored until an **action** runs, and only the partitions that action computes get cached. `count()` touches every partition, so it fills the cache completely. `show()` or `display()` may compute only a few.\n\n`df.persist(level)` does the same with an explicit **storage level**: `MEMORY_ONLY`, `MEMORY_AND_DISK`, `DISK_ONLY`, and variants. `cache()` is `persist()` with the default level, which keeps what fits in memory and puts the rest on disk.\n\nCached data stays until `df.unpersist()`, until memory pressure evicts it (least recently used first), or until the compute restarts. The Spark UI’s **Storage** tab shows what is cached and how much.',
+      body: '`df.cache()` marks a DataFrame to be kept once computed. Like any transformation, `cache()` is **lazy**: nothing is stored until an **action** runs, and only the partitions that action computes get cached. `count()` touches every partition, so it fills the cache completely. `show()` or `display()` may compute only a few partitions.\n\n`df.persist(level)` does the same with an explicit **storage level**: `MEMORY_ONLY`, `MEMORY_AND_DISK`, `DISK_ONLY`, and variants. `cache()` is `persist()` with the default level, which keeps what fits in memory and puts the rest on disk.\n\nCached data stays until `df.unpersist()`, until memory pressure evicts it (least recently used first), or until the compute restarts. The Spark UI’s **Storage** tab shows what is cached and how much.',
       takeaways: [
-        '`cache()` is lazy; an action fills it.',
+        '`cache()` is lazy; an action fills the cache.',
         '`persist()` = `cache()` with a chosen storage level.',
-        'Freed by `unpersist()`, LRU eviction, or a restart.',
+        'Cached data is freed by `unpersist()`, LRU eviction, or a restart.',
       ],
     },
     {
@@ -122,7 +122,7 @@ export const cachingLesson: Lesson = {
           'enriched = (orders.join(customers, "customer_id")\n                  .filter("status = \'shipped\'"))\n\nenriched.cache()      # marks it; nothing stored yet\nenriched.count()      # action: computes the join once, fills the cache\n\nenriched.groupBy("region").sum("amount").write.saveAsTable("gold.rev_by_region")\nenriched.groupBy("segment").count().write.saveAsTable("gold.orders_by_segment")\nenriched.filter("amount > 1000").write.saveAsTable("gold.large_orders")\n\nenriched.unpersist()  # release executor memory',
       },
       explanation:
-        'Without the cache, each of the three writes is an action that re-runs the join from the source tables. With it, the join runs once. Caching pays off exactly here: an **expensive** result, **reused** by several actions, **small enough** to fit.',
+        'Without the cache, each of the three writes is an action that re-runs the join from the source tables. With the cache, the join runs once. Caching pays off exactly here: an **expensive** result, **reused** by several actions, **small enough** to fit.',
     },
     {
       id: 'tf-lazy-cache',
@@ -136,18 +136,18 @@ export const cachingLesson: Lesson = {
       id: 'concept-cache-table',
       type: 'concept',
       title: '`CACHE TABLE` in SQL',
-      body: 'SQL has its own way into the Spark cache:\n\n`CACHE [LAZY] TABLE name [OPTIONS (\'storageLevel\' \'DISK_ONLY\')] [AS query]`\n\nIt caches a table, a view, or a query’s result. `AS SELECT …` also creates a temporary view with that name. Two differences from `df.cache()`:\n\n• It is **eager** by default: the data is cached immediately. Add `LAZY` to cache on first use instead.\n• Default storage level is `MEMORY_AND_DISK`.\n\nThese statements apply to **Databricks Runtime** (classic compute). Databricks recommends against `CACHE TABLE` on serverless compute, where it is not supported.',
+      body: 'SQL has its own way into the Spark cache:\n\n`CACHE [LAZY] TABLE name [OPTIONS (\'storageLevel\' \'DISK_ONLY\')] [AS query]`\n\n`CACHE TABLE` caches a table, a view, or a query’s result. `AS SELECT …` also creates a temporary view with that name. Two differences from `df.cache()`:\n\n• `CACHE TABLE` is **eager** by default: the data is cached immediately. Add `LAZY` to cache on first use instead.\n• The default storage level is `MEMORY_AND_DISK`.\n\nThe SQL cache statements apply to **Databricks Runtime** (classic compute). Databricks recommends against `CACHE TABLE` on serverless compute, where it is not supported.',
       takeaways: [
         '`CACHE TABLE` = Spark cache from SQL; eager unless `LAZY`.',
         '`AS query` caches a result under a temp view name.',
-        'Databricks Runtime only; not on serverless.',
+        '`CACHE TABLE` is for Databricks Runtime only; not on serverless.',
       ],
     },
     {
       id: 'concept-invalidate',
       type: 'concept',
       title: 'Removing and refreshing cached data',
-      body: '• **`UNCACHE TABLE name`**: drops the cache for **one** table or view. Future queries read the source again, uncached.\n• **`CLEAR CACHE`**: drops **every** cached table and view.\n• **`REFRESH TABLE name`**: **invalidates** the cached data *and metadata* of one table or view. The entry stays registered and is **repopulated lazily** when the table or its cached query next runs. This is the fix for stale cached results.\n• **`REFRESH \'path\'`**: invalidates every cached dataset whose source is under that storage path (matched by prefix).\n• **`REFRESH FUNCTION name`**: invalidates the cached definition of a **permanent** function, after its code or library changed.',
+      body: '• **`UNCACHE TABLE name`**: drops the cache for **one** table or view. Future queries read the source again, uncached.\n• **`CLEAR CACHE`**: drops **every** cached table and view.\n• **`REFRESH TABLE name`**: **invalidates** the cached data *and metadata* of one table or view. The cache entry stays registered and is **repopulated lazily** when the table or its cached query next runs. `REFRESH TABLE` is the fix for stale cached results.\n• **`REFRESH \'path\'`**: invalidates every cached dataset whose source is under that storage path (matched by prefix).\n• **`REFRESH FUNCTION name`**: invalidates the cached definition of a **permanent** function, after its code or library changed.',
       takeaways: [
         'UNCACHE = stop caching one table. CLEAR CACHE = everything.',
         'REFRESH TABLE = throw away stale contents, re-cache on next use.',
@@ -164,7 +164,7 @@ export const cachingLesson: Lesson = {
           'CACHE TABLE silver.orders;                -- eager: cached now (MEMORY_AND_DISK)\nCACHE LAZY TABLE silver.customers;        -- cached on first use\nCACHE TABLE eu_orders AS\n  SELECT * FROM silver.orders WHERE region = \'EU\';  -- caches a result as a temp view\n\n-- another process rewrote silver.orders:\nREFRESH TABLE silver.orders;              -- invalidate; re-cached lazily on next query\n\nUNCACHE TABLE silver.customers;           -- stop caching this one\nCLEAR CACHE;                              -- drop all cached tables and views',
       },
       explanation:
-        'After `REFRESH TABLE` the table is still cached; its contents are rebuilt from current data on the next query. After `UNCACHE TABLE` it is not cached at all.',
+        'After `REFRESH TABLE` the table is still cached; its contents are rebuilt from current data on the next query. After `UNCACHE TABLE` the table is not cached at all.',
     },
     {
       id: 'mcq-refresh',
@@ -193,7 +193,7 @@ export const cachingLesson: Lesson = {
       id: 'concept-when-hurts',
       type: 'concept',
       title: 'When caching hurts',
-      body: 'The Spark cache is not free. It is worth it when a result is **expensive** to compute, **reused** by several actions, and **fits** comfortably. It hurts when:\n\n• **Used once.** Writing the cache costs more than it saves.\n• **Too big.** Cached data takes executor memory that joins and shuffles need, causing spill. Or it gets evicted before reuse.\n• **Raw tables.** Caching a plain Delta table mostly duplicates what the disk cache already does for free.\n• **The source changes.** Results go stale silently until refreshed.\n\nTreat a cache like any tuning change: measure before and after.',
+      body: 'The Spark cache is not free. Caching is worth it when a result is **expensive** to compute, **reused** by several actions, and **fits** comfortably. Caching hurts when:\n\n• **Used once.** Writing the cache costs more than it saves.\n• **Too big.** Cached data takes executor memory that joins and shuffles need, causing spill. Or the cached data gets evicted before reuse.\n• **Raw tables.** Caching a plain Delta table mostly duplicates what the disk cache already does for free.\n• **The source changes.** Cached results go stale silently until refreshed.\n\nTreat a cache like any tuning change: measure before and after.',
       takeaways: [
         'Cache expensive, reused, reasonably sized results.',
         'Don’t cache raw reads, one-off results, or huge DataFrames.',
@@ -211,7 +211,7 @@ export const cachingLesson: Lesson = {
       id: 'concept-serverless-cache',
       type: 'concept',
       title: 'Caching on serverless and SQL warehouses',
-      body: 'Explicit caching is a classic-compute habit. On **serverless compute**, `CACHE TABLE` and `df.checkpoint()` are **not supported**. `df.cache()` / `persist()` work only on environment version 5 and above, with a preview feature enabled. The SQL cache statements (`CACHE TABLE`, `REFRESH TABLE`, …) are documented for Databricks Runtime only. On **SQL warehouses**, `CACHE SELECT` is ignored.\n\nOn both, caching is the platform’s job: data files are cached automatically, and repeated identical queries can be answered from a result cache. The engineer’s levers there are table layout and query design.',
+      body: 'Explicit caching is a classic-compute habit. On **serverless compute**, `CACHE TABLE` and `df.checkpoint()` are **not supported**. `df.cache()` / `persist()` work only on environment version 5 and above, with a preview feature enabled. The SQL cache statements (`CACHE TABLE`, `REFRESH TABLE`, …) are documented for Databricks Runtime only. On **SQL warehouses**, `CACHE SELECT` is ignored.\n\nOn serverless compute and SQL warehouses, caching is the platform’s job: data files are cached automatically, and repeated identical queries can be answered from a result cache. The engineer’s levers are table layout and query design.',
       takeaways: [
         'Serverless: no `CACHE TABLE`, no `checkpoint()`; `cache()` limited.',
         'SQL warehouses and serverless cache automatically.',
@@ -236,7 +236,7 @@ export const cachingLesson: Lesson = {
         d: '`CACHE SELECT` is an explicit statement for pre-warming the disk cache, and it is ignored on recent runtimes.',
       },
       explanation:
-        'Databricks’ **disk cache** (formerly the Delta cache) automatically copies remote Parquet files, including Delta tables, onto workers’ local SSDs on first read, so later reads are faster. It detects changed files and invalidates them, so it never serves stale data. The **Spark cache**, by contrast, must be requested explicitly and goes stale when the source changes.',
+        'Databricks’ **disk cache** (formerly the Delta cache) automatically copies remote Parquet files, including Delta tables, onto workers’ local SSDs on first read, so later reads are faster. The disk cache detects changed files and invalidates them, so it never serves stale data. The **Spark cache**, by contrast, must be requested explicitly and goes stale when the source changes.',
       examObjective:
         'Understand the basic tuning parameters (spark.sql.shuffle.partitions:, spark.default.parallelism, spark.executor/driver.memory, spark.sql.autoBroadcastJoinThreshold) and re-measure the performance.',
     },
@@ -255,7 +255,7 @@ export const cachingLesson: Lesson = {
         '`CACHE SELECT` warms the disk cache; ignored on SQL warehouses and DBR 14.2+.',
         '**Spark cache**: explicit `cache()`/`persist()`, lazy, filled by an action, not change-aware.',
         '`CACHE TABLE` is eager unless `LAZY`; default `MEMORY_AND_DISK`.',
-        '`UNCACHE TABLE` one · `CLEAR CACHE` all · `REFRESH TABLE` invalidate + lazy re-cache.',
+        '`UNCACHE TABLE` drops one table · `CLEAR CACHE` drops all · `REFRESH TABLE` invalidates + lazily re-caches one table.',
         'Cache only expensive, reused, reasonably sized results.',
         'Serverless: no `CACHE TABLE`; caching is the platform’s job.',
       ],

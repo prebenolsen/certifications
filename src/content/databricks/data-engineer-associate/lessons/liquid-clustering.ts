@@ -32,7 +32,7 @@ export const liquidClusteringLesson: Lesson = {
       id: 'concept-data-skipping',
       type: 'concept',
       title: 'Data skipping: how Delta avoids reading files',
-      body: 'For every data file it writes, Delta records **statistics** in the transaction log: per column, the **minimum and maximum** value and the **null count**, plus the file’s row count. By default it covers the **first 32 columns** of the schema. The `delta.dataSkippingNumIndexedCols` or `delta.dataSkippingStatsColumns` table properties change that.\n\nA query with `WHERE event_date = \'2026-03-14\'` first checks those ranges and **skips every file** whose min–max range cannot contain that date, without opening any file.\n\nOn Unity Catalog managed tables, predictive optimization can also collect statistics on frequently filtered columns beyond the first 32.',
+      body: 'For every data file it writes, Delta records **statistics** in the transaction log: per column, the **minimum and maximum** value and the **null count**, plus the file’s row count. By default Delta records statistics for the **first 32 columns** of the schema. The `delta.dataSkippingNumIndexedCols` or `delta.dataSkippingStatsColumns` table properties change that.\n\nA query with `WHERE event_date = \'2026-03-14\'` first checks those min–max ranges and **skips every file** whose range cannot contain that date, without opening any file.\n\nOn Unity Catalog managed tables, predictive optimization can also collect statistics on frequently filtered columns beyond the first 32.',
       takeaways: [
         'Per-file min/max/null-count stats, first 32 columns by default.',
         'Files whose range excludes the filter value are never read.',
@@ -67,7 +67,7 @@ export const liquidClusteringLesson: Lesson = {
         },
       },
       caption:
-        'Statistics only help when similar values sit in the same files. Partitioning, ZORDER and Liquid Clustering are three ways of arranging that.',
+        'Statistics only help when similar values sit in the same files. Partitioning, ZORDER and Liquid Clustering are three ways of putting similar values in the same files.',
     },
     {
       id: 'analogy-shelves',
@@ -84,22 +84,22 @@ export const liquidClusteringLesson: Lesson = {
       id: 'concept-partitioning',
       type: 'concept',
       title: 'Partitioning: folders per value',
-      body: '`PARTITIONED BY (country)` stores each value’s rows in its own folder (`country=NO/`, `country=SE/`). A filter on the partition column reads only the matching folders.\n\nIt works only in a narrow case. Databricks’ guidance:\n\n• **don’t partition tables under 1 TB**;\n• make sure **each partition holds at least 1 GB**;\n• use only **low- or known-cardinality** columns (few distinct values).\n\nPartitioning on a high-cardinality column such as `customer_id` or a timestamp creates thousands of folders of tiny files: the small-file problem. Changing the partition column means rewriting the table.',
+      body: '`PARTITIONED BY (country)` stores each value’s rows in its own folder (`country=NO/`, `country=SE/`). A filter on the partition column reads only the matching folders.\n\nPartitioning works only in a narrow case. Databricks’ guidance:\n\n• **don’t partition tables under 1 TB**;\n• make sure **each partition holds at least 1 GB**;\n• use only **low- or known-cardinality** columns (few distinct values).\n\nPartitioning on a high-cardinality column such as `customer_id` or a timestamp creates thousands of folders of tiny files: the small-file problem. Changing the partition column means rewriting the table.',
       takeaways: [
         'Partition column = low cardinality; ≥ 1 GB per partition.',
         'Tables under 1 TB: don’t partition.',
-        'Changing it = full rewrite.',
+        'Changing the partition column = full rewrite.',
       ],
     },
     {
       id: 'concept-zorder',
       type: 'concept',
       title: 'ZORDER: co-locating values inside files',
-      body: '`OPTIMIZE events ZORDER BY (customer_id)` rewrites a table’s files so rows with similar values of the chosen columns land in the same files. Their min–max ranges become narrow, and skipping works.\n\nIt suits **high-cardinality** filter columns, with **many distinct values**, such as `customer_id`: exactly the ones that are wrong for partitioning. It loses effect beyond about **four** columns, and a column without statistics gains nothing.\n\nIts weaknesses: new data is not Z-ordered until `OPTIMIZE … ZORDER BY` runs again, each run rewrites a lot of data, and it **cannot be combined with Liquid Clustering**.',
+      body: '`OPTIMIZE events ZORDER BY (customer_id)` rewrites a table’s files so rows with similar values of the chosen columns land in the same files. The files’ min–max ranges become narrow, and skipping works.\n\nZORDER suits **high-cardinality** filter columns, with **many distinct values**, such as `customer_id`: exactly the columns that are wrong for partitioning. ZORDER loses effect beyond about **four** columns, and a column without statistics gains nothing.\n\nZORDER’s weaknesses: new data is not Z-ordered until `OPTIMIZE … ZORDER BY` runs again, each run rewrites a lot of data, and ZORDER **cannot be combined with Liquid Clustering**.',
       takeaways: [
-        'ZORDER = high-cardinality filter columns, ≤ ~4.',
-        'Runs as part of OPTIMIZE; new data stays unordered until rerun.',
-        'Legacy approach; not compatible with Liquid Clustering.',
+        'ZORDER = high-cardinality filter columns, at most about 4 columns.',
+        'ZORDER runs as part of OPTIMIZE; new data stays unordered until rerun.',
+        'ZORDER is a legacy approach; not compatible with Liquid Clustering.',
       ],
     },
     {
@@ -108,17 +108,17 @@ export const liquidClusteringLesson: Lesson = {
       title: 'Getting cardinality backwards',
       myth: '“High cardinality means a value repeats a lot, so partition by `customer_id` and Z-order by `country`.”',
       reality:
-        '**Cardinality** is the number of **distinct** values. `country` (a few hundred values) is **low** cardinality and is the kind of column partitioning can use. `customer_id` (millions of values) is **high** cardinality. Partitioning by it would create millions of tiny folders, so it belongs in ZORDER or, today, in Liquid Clustering keys, which handle both kinds.',
+        '**Cardinality** is the number of **distinct** values. `country` (a few hundred values) is **low** cardinality and is the kind of column partitioning can use. `customer_id` (millions of values) is **high** cardinality. Partitioning by `customer_id` would create millions of tiny folders, so that column belongs in ZORDER or, today, in Liquid Clustering keys, which handle both kinds.',
     },
     {
       id: 'concept-liquid',
       type: 'concept',
       title: 'What Liquid Clustering does',
-      body: '**Liquid Clustering** is Delta’s current layout technique. Declare up to **four** clustering keys with `CLUSTER BY`, and Databricks arranges data files so rows with similar key values sit together. File statistics become narrow and skipping works on those columns.\n\nWhy it beats the older two:\n\n• **No folders**, so it works for **low and high cardinality** keys alike, with no small-file explosion.\n• **Keys can change** with `ALTER TABLE … CLUSTER BY (…)` without rewriting existing data.\n• **Incremental**: new data is clustered as it is optimized; already-clustered files are left alone.\n\nDatabricks recommends it **for all new tables**, including streaming tables and materialized views. It cannot be combined with partitioning or ZORDER.',
+      body: '**Liquid Clustering** is Delta’s current layout technique. Declare up to **four** clustering keys with `CLUSTER BY`, and Databricks arranges data files so rows with similar key values sit together. File statistics become narrow and skipping works on those columns.\n\nWhy Liquid Clustering beats partitioning and ZORDER:\n\n• **No folders**, so Liquid Clustering works for **low and high cardinality** keys alike, with no small-file explosion.\n• **Keys can change** with `ALTER TABLE … CLUSTER BY (…)` without rewriting existing data.\n• **Incremental**: new data is clustered as it is optimized; already-clustered files are left alone.\n\nDatabricks recommends Liquid Clustering **for all new tables**, including streaming tables and materialized views. Liquid Clustering cannot be combined with partitioning or ZORDER.',
       takeaways: [
         '`CLUSTER BY` up to 4 keys, any cardinality.',
         'Keys change without a rewrite.',
-        'Replaces partitioning and ZORDER for new tables.',
+        'Liquid Clustering replaces partitioning and ZORDER for new tables.',
       ],
     },
     {
@@ -132,9 +132,9 @@ export const liquidClusteringLesson: Lesson = {
           sublabel: 'legacy layout',
           tone: 'neutral',
           items: [
-            'Partition: low-cardinality column, ≥ 1 GB each, tables ≥ 1 TB',
+            'Partition: low-cardinality column, ≥ 1 GB per partition, tables ≥ 1 TB',
             'ZORDER: high-cardinality columns, rerun to cover new data',
-            'Changing either = rewriting the table',
+            'Changing partition or ZORDER columns = rewriting the table',
           ],
         },
         right: {
@@ -143,7 +143,7 @@ export const liquidClusteringLesson: Lesson = {
           tone: 'good',
           items: [
             'One mechanism, up to 4 keys, any cardinality',
-            'Incremental: OPTIMIZE only rewrites what needs it',
+            'Incremental: OPTIMIZE only rewrites files that need it',
             'Keys change via ALTER TABLE, no rewrite',
             '`CLUSTER BY AUTO` lets Databricks choose keys',
           ],
@@ -155,7 +155,7 @@ export const liquidClusteringLesson: Lesson = {
       id: 'concept-optimize-clustering',
       type: 'concept',
       title: 'How clustering actually gets applied',
-      body: 'Declaring keys reorganizes nothing by itself. Clustering is applied by:\n\n• **`OPTIMIZE table`**: on a clustered table this *is* clustering. It is **incremental**, rewriting only files not yet well clustered, so running it often is cheap.\n• **`OPTIMIZE table FULL`**: reclusters **all** existing data. Use it after first enabling clustering on an existing table, or after changing keys.\n• **Clustering on write**: inserts, CTAS and appends cluster data as they write, but only above a per-transaction size threshold. Small writes still need OPTIMIZE.\n\nOPTIMIZE also compacts small files. Its target file size is autotuned with table size, from 256 MB up to 1 GB; older material quotes a flat “about 1 GB”.',
+      body: 'Declaring keys reorganizes nothing by itself. Clustering is applied by:\n\n• **`OPTIMIZE table`**: on a clustered table, `OPTIMIZE` *is* clustering. The work is **incremental**, rewriting only files not yet well clustered, so running `OPTIMIZE` often is cheap.\n• **`OPTIMIZE table FULL`**: reclusters **all** existing data. Use `FULL` after first enabling clustering on an existing table, or after changing keys.\n• **Clustering on write**: inserts, CTAS and appends cluster data as they write, but only above a per-transaction size threshold. Small writes still need OPTIMIZE.\n\nOPTIMIZE also compacts small files. The target file size is autotuned with table size, from 256 MB up to 1 GB; older material quotes a flat “about 1 GB”.',
       takeaways: [
         '`OPTIMIZE` = incremental clustering + compaction.',
         '`OPTIMIZE … FULL` = recluster everything (after key changes).',
@@ -187,22 +187,22 @@ export const liquidClusteringLesson: Lesson = {
       id: 'concept-auto',
       type: 'concept',
       title: '`CLUSTER BY AUTO`: keys chosen from real queries',
-      body: 'With **automatic liquid clustering** (`CLUSTER BY AUTO`), Databricks picks the clustering keys from the table’s **historical query workload**: which columns queries actually filter on. It changes keys only when the expected query savings outweigh the cost of reclustering.\n\nRequirements: a **Unity Catalog managed table** with **predictive optimization** enabled. It works for regular tables, materialized views and streaming tables. It is **opt-in**: a table without a `CLUSTER BY` clause is not automatically clustered.',
+      body: 'With **automatic liquid clustering** (`CLUSTER BY AUTO`), Databricks picks the clustering keys from the table’s **historical query workload**: which columns queries actually filter on. Databricks changes keys only when the expected query savings outweigh the cost of reclustering.\n\nRequirements: a **Unity Catalog managed table** with **predictive optimization** enabled. Automatic clustering works for regular tables, materialized views and streaming tables. Automatic clustering is **opt-in**: a table without a `CLUSTER BY` clause is not automatically clustered.',
       takeaways: [
         '`CLUSTER BY AUTO` = keys chosen from query history.',
-        'Needs UC managed table + predictive optimization.',
-        'Opt-in, not the default.',
+        '`CLUSTER BY AUTO` needs a UC managed table + predictive optimization.',
+        '`CLUSTER BY AUTO` is opt-in, not the default.',
       ],
     },
     {
       id: 'concept-po',
       type: 'concept',
       title: 'Predictive optimization: maintenance on autopilot',
-      body: 'Delta tables need housekeeping:\n\n• **`OPTIMIZE`**: compaction and clustering.\n• **`VACUUM`**: deletes data files no longer referenced and older than the retention period.\n• **`ANALYZE`**: refreshes statistics.\n\nTeams used to schedule these by hand, too often (wasted compute) or too rarely (slow tables, growing storage).\n\n**Predictive optimization** has Databricks run them automatically, deciding per table from its usage when each operation pays off. It runs on serverless jobs compute, billed to the account, with a history in `system.storage.predictive_optimization_operations_history`.\n\nIt supports **Unity Catalog managed tables only**, not external tables. It is **enabled by default**, and can be enabled, disabled or inherited per catalog, schema or table (`ALTER CATALOG … ENABLE PREDICTIVE OPTIMIZATION`).',
+      body: 'Delta tables need housekeeping:\n\n• **`OPTIMIZE`**: compaction and clustering.\n• **`VACUUM`**: deletes data files no longer referenced and older than the retention period.\n• **`ANALYZE`**: refreshes statistics.\n\nTeams used to schedule these operations by hand, too often (wasted compute) or too rarely (slow tables, growing storage).\n\n**Predictive optimization** has Databricks run these operations automatically, deciding per table from its usage when each operation pays off. Predictive optimization runs on serverless jobs compute, billed to the account, with a history in `system.storage.predictive_optimization_operations_history`.\n\nPredictive optimization supports **Unity Catalog managed tables only**, not external tables. The feature is **enabled by default**, and can be enabled, disabled or inherited per catalog, schema or table (`ALTER CATALOG … ENABLE PREDICTIVE OPTIMIZATION`).',
       takeaways: [
-        'Runs OPTIMIZE, VACUUM, ANALYZE automatically, per table.',
+        'Predictive optimization runs OPTIMIZE, VACUUM, ANALYZE automatically, per table.',
         'UC managed tables only; on by default.',
-        'Also what drives `CLUSTER BY AUTO`.',
+        'Predictive optimization also drives `CLUSTER BY AUTO`.',
       ],
     },
     {
@@ -235,7 +235,7 @@ export const liquidClusteringLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: '20 million distinct values would create millions of tiny folders: the small-file problem, and a rewrite to change later.',
+        a: '20 million distinct values would create millions of tiny folders: the small-file problem, and a full rewrite to change the partition column later.',
         b: 'Liquid Clustering handles high- and low-cardinality keys together, and keys can change later without rewriting the table.',
         c: 'Liquid Clustering cannot be combined with partitioning or ZORDER, and partition-plus-ZORDER is the rigid legacy approach.',
         d: 'Statistics exist, but on an unclustered table every file spans most values, so little can be skipped.',
@@ -257,13 +257,13 @@ export const liquidClusteringLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'Works, but spends compute optimizing tables nobody queries, which per-table usage awareness avoids.',
+        a: 'A nightly loop works, but spends compute optimizing tables nobody queries, which per-table usage awareness avoids.',
         b: 'Predictive optimization runs the right maintenance per table, automatically, on UC managed tables, and is on by default.',
         c: 'Manual maintenance across hundreds of tables is a full-time job.',
         d: 'Without VACUUM, unreferenced files accumulate and storage grows without bound.',
       },
       explanation:
-        '**Predictive optimization** automatically runs `OPTIMIZE`, `VACUUM` and `ANALYZE` on Unity Catalog managed tables, choosing per table from actual usage when maintenance is worthwhile. It replaces hand-built maintenance schedules and is enabled by default.',
+        '**Predictive optimization** automatically runs `OPTIMIZE`, `VACUUM` and `ANALYZE` on Unity Catalog managed tables, choosing per table from actual usage when maintenance is worthwhile. Predictive optimization replaces hand-built maintenance schedules and is enabled by default.',
       examObjective: 'Understand the features of Liquid Clustering and predictive optimization.',
     },
     {
@@ -275,7 +275,7 @@ export const liquidClusteringLesson: Lesson = {
     {
       id: 'flash-cardinality',
       type: 'flashcard',
-      front: 'Which layout fits a low-cardinality column, and which a high-cardinality one, in the legacy approach? And today?',
+      front: 'Which layout fits a low-cardinality column, and which a high-cardinality column, in the legacy approach? And today?',
       back: 'Legacy: **partition** by low cardinality (e.g. `country`, ≥ 1 GB per partition, tables > 1 TB); **ZORDER** by high cardinality (e.g. `customer_id`). Today: **Liquid Clustering** for both.',
     },
     {
@@ -284,9 +284,9 @@ export const liquidClusteringLesson: Lesson = {
       title: 'Your tables now lay themselves out',
       points: [
         'Data skipping uses per-file min/max stats (first 32 columns) to avoid reading files.',
-        'Layout decides how narrow those ranges are, so how much gets skipped.',
-        'Partitioning: low cardinality, ≥ 1 GB partitions, not under 1 TB; changing = rewrite.',
-        'ZORDER: high-cardinality columns, ≤ ~4, rerun for new data; legacy.',
+        'Layout decides how narrow the files’ min/max ranges are, so how much gets skipped.',
+        'Partitioning: low cardinality, ≥ 1 GB partitions, no tables under 1 TB; changing the column = rewrite.',
+        'ZORDER: high-cardinality columns, at most about 4 columns, rerun for new data; legacy.',
         'Liquid Clustering: `CLUSTER BY` up to 4 keys, any cardinality, keys change without rewrite.',
         '`OPTIMIZE` clusters incrementally; `OPTIMIZE FULL` reclusters everything.',
         '`CLUSTER BY AUTO` and predictive optimization (OPTIMIZE, VACUUM, ANALYZE): UC managed tables only.',

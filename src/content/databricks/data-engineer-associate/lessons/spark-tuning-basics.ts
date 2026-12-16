@@ -23,7 +23,7 @@ export const sparkTuningBasicsLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'Tuned for somebody else’s job',
-      body: 'Spark’s defaults are compromises for an imaginary average workload. On classic compute, `spark.sql.shuffle.partitions` is **200** whether a shuffle moves 10 MB or 10 TB. Tiny jobs fragment into confetti; huge jobs choke on oversized partitions.\n\nFour parameters cover what the exam calls basic tuning. What matters is what each **controls**, which symptom points at it, and how much Databricks now adjusts automatically. Memorized values matter less.',
+      body: 'Spark’s defaults are compromises for an imaginary average workload. On classic compute, `spark.sql.shuffle.partitions` is **200** whether a shuffle moves 10 MB or 10 TB. Tiny jobs fragment into confetti; huge jobs choke on oversized partitions.\n\nFour parameters cover what the exam calls basic tuning. What matters is what each parameter **controls**, which symptom points at it, and how much Databricks now adjusts automatically. Memorized values matter less.',
       atWork:
         'Before touching any knob, capture the current runtime and stage metrics. Untracked tuning is just superstition.',
     },
@@ -31,7 +31,7 @@ export const sparkTuningBasicsLesson: Lesson = {
       id: 'concept-where-set',
       type: 'concept',
       title: 'Where a Spark config is set',
-      body: 'A **Spark config** is a named setting such as `spark.sql.shuffle.partitions`. It can be set at two levels:\n\n• **Session level**, from code: `spark.conf.set("key", "value")` in Python or `SET key = value` in SQL. It applies to the current Spark session only (this notebook, this job task) and takes effect immediately. It works for SQL settings that can change at runtime, such as shuffle partitions and the broadcast threshold.\n• **Compute level**, in the compute’s **Advanced → Spark config** box. It applies to everything on that compute, from startup. Settings fixed at process launch, such as executor and driver memory, can only be set this way.',
+      body: 'A **Spark config** is a named setting such as `spark.sql.shuffle.partitions`. A config can be set at two levels:\n\n• **Session level**, from code: `spark.conf.set("key", "value")` in Python or `SET key = value` in SQL. A session-level setting applies to the current Spark session only (this notebook, this job task) and takes effect immediately. Session level works for SQL settings that can change at runtime, such as shuffle partitions and the broadcast threshold.\n• **Compute level**, in the compute’s **Advanced → Spark config** box. A compute-level setting applies to everything on that compute, from startup. Settings fixed at process launch, such as executor and driver memory, can only be set at compute level.',
       takeaways: [
         '`spark.conf.set` / `SET`: this session, immediately.',
         'Compute Spark config: everyone on the compute, at start.',
@@ -55,18 +55,18 @@ export const sparkTuningBasicsLesson: Lesson = {
       id: 'concept-shuffle-partitions',
       type: 'concept',
       title: 'spark.sql.shuffle.partitions',
-      body: 'How many partitions the data is split into **after a shuffle**, which is how many tasks the next stage runs. Default **200** on classic compute; **`auto`** on serverless.\n\nToo **few** → each partition is huge → spill, slow stragglers, executor OOM. Too **many** → thousands of tiny tasks whose scheduling overhead outweighs the work. Aim for partitions of a few hundred MB at most, and at least as many partitions as cores.\n\nOn classic compute, **`auto`** turns on Databricks’ auto-optimized shuffle, which picks the count from the data.',
+      body: '`spark.sql.shuffle.partitions` sets how many partitions the data is split into **after a shuffle**, which is how many tasks the next stage runs. The default is **200** on classic compute; **`auto`** on serverless.\n\nToo **few** → each partition is huge → spill, slow stragglers, executor OOM. Too **many** → thousands of tiny tasks whose scheduling overhead outweighs the work. Aim for partitions of a few hundred MB at most, and at least as many partitions as cores.\n\nOn classic compute, **`auto`** turns on Databricks’ auto-optimized shuffle, which picks the count from the data.',
       takeaways: [
         'Post-shuffle partition count = tasks in the next stage.',
-        'Default 200 (classic), `auto` (serverless).',
-        'Too few = spill; too many = overhead.',
+        'Default 200 partitions (classic), `auto` (serverless).',
+        'Too few partitions = spill; too many = overhead.',
       ],
     },
     {
       id: 'concept-default-parallelism',
       type: 'concept',
       title: 'spark.default.parallelism',
-      body: 'The exam lists this next to shuffle partitions, and they are easy to confuse. **`spark.default.parallelism`** is the default number of partitions for **RDD** operations (`parallelize`, `reduceByKey` on an RDD). By default it equals the total number of executor cores.\n\nIt does **not** affect DataFrame or SQL shuffles; those use `spark.sql.shuffle.partitions`. RDDs are the legacy low-level API, unavailable on serverless and standard access mode, so this knob rarely matters in modern Databricks code.',
+      body: 'The exam lists this parameter next to `spark.sql.shuffle.partitions`, and the two are easy to confuse. **`spark.default.parallelism`** is the default number of partitions for **RDD** operations (`parallelize`, `reduceByKey` on an RDD). That number defaults to the total number of executor cores.\n\n`spark.default.parallelism` does **not** affect DataFrame or SQL shuffles; those use `spark.sql.shuffle.partitions`. RDDs are the legacy low-level API, unavailable on serverless and standard access mode, so this knob rarely matters in modern Databricks code.',
       takeaways: [
         '`default.parallelism` → RDD operations; default = total cores.',
         '`sql.shuffle.partitions` → DataFrame/SQL shuffles.',
@@ -76,7 +76,7 @@ export const sparkTuningBasicsLesson: Lesson = {
       id: 'concept-memory',
       type: 'concept',
       title: 'spark.executor.memory & spark.driver.memory',
-      body: '**Executor memory** is where tasks hold their working data: shuffles, joins, aggregations, cached data. Undersized or overloaded, it shows up as spill and executor out-of-memory (OOM) errors.\n\n**Driver memory** is the coordinator’s budget. It becomes the bottleneck only when data is pulled *to* the driver: `collect()`, a big `toPandas()`, or broadcasting a table that is too large.\n\nOn Databricks both come from the **instance type** you choose. To change memory, pick a different node type (for example memory-optimized) at compute level, never from a running notebook.',
+      body: '**Executor memory** is where tasks hold their working data: shuffles, joins, aggregations, cached data. Undersized or overloaded executor memory shows up as spill and executor out-of-memory (OOM) errors.\n\n**Driver memory** is the coordinator’s budget. Driver memory becomes the bottleneck only when data is pulled *to* the driver: `collect()`, a big `toPandas()`, or broadcasting a table that is too large.\n\nOn Databricks, executor and driver memory both come from the **instance type** you choose. To change memory, pick a different node type (for example memory-optimized) at compute level, never from a running notebook.',
       takeaways: [
         'Executor memory serves the distributed work.',
         'Driver memory serves coordination, and `collect()` misuse.',
@@ -87,22 +87,22 @@ export const sparkTuningBasicsLesson: Lesson = {
       id: 'concept-broadcast',
       type: 'concept',
       title: 'spark.sql.autoBroadcastJoinThreshold',
-      body: 'When the planner estimates that one side of a join is **smaller than this threshold** (default **10 MB**), it **broadcasts** that side. A full copy goes to every executor, so the large side is joined where it sits and never shuffles.\n\nRaising it lets bigger dimension tables skip the shuffle. Raising it too far broadcasts something huge and blows up executor or driver memory. `-1` disables automatic broadcasting. To force one join regardless of the threshold, use a hint: `broadcast(dim_df)` in PySpark or `/*+ BROADCAST(d) */` in SQL.',
+      body: 'When the planner estimates that one side of a join is **smaller than `spark.sql.autoBroadcastJoinThreshold`** (default **10 MB**), it **broadcasts** that side. A full copy goes to every executor, so the large side is joined where it sits and never shuffles.\n\nRaising the threshold lets bigger dimension tables skip the shuffle. Raising the threshold too far broadcasts something huge and blows up executor or driver memory. A value of `-1` disables automatic broadcasting. To force one join regardless of the threshold, use a hint: `broadcast(dim_df)` in PySpark or `/*+ BROADCAST(d) */` in SQL.',
       takeaways: [
-        'Below the threshold → broadcast join, no shuffle of the big side.',
-        'Default 10 MB; `-1` disables; hints force it per join.',
-        'Too high → broadcasting a big table → OOM.',
+        'Table below the threshold → broadcast join, no shuffle of the big side.',
+        'Default 10 MB; `-1` disables automatic broadcasting; hints force a broadcast per join.',
+        'Threshold too high → broadcasting a big table → OOM.',
       ],
     },
     {
       id: 'concept-aqe',
       type: 'concept',
       title: 'Adaptive Query Execution: tuning at runtime',
-      body: 'Catalyst plans a query *before* it runs, from estimates. **Adaptive Query Execution (AQE)** re-plans it *while* it runs. At every shuffle boundary, once the previous stage finishes, it reads the **actual** shuffle output sizes and adjusts the rest of the plan.\n\nAQE is **on by default** on Databricks. So the knobs above are starting points that AQE refines, not final answers. Much former hand-tuning (partition counts, join strategy, skew) it now does by itself.',
+      body: 'Catalyst plans a query *before* it runs, from estimates. **Adaptive Query Execution (AQE)** re-plans it *while* it runs. At every shuffle boundary, once the previous stage finishes, AQE reads the **actual** shuffle output sizes and adjusts the rest of the plan.\n\nAQE is **on by default** on Databricks. So the knobs above are starting points that AQE refines, not final answers. AQE now does much former hand-tuning (partition counts, join strategy, skew) by itself.',
       takeaways: [
         'Catalyst = plan from estimates; AQE = re-plan from real sizes.',
-        'Re-optimizes at each shuffle (stage) boundary.',
-        'On by default on Databricks.',
+        'AQE re-optimizes at each shuffle (stage) boundary.',
+        'AQE is on by default on Databricks.',
       ],
     },
     {
@@ -138,7 +138,7 @@ export const sparkTuningBasicsLesson: Lesson = {
       id: 'concept-aqe-features',
       type: 'concept',
       title: 'AQE’s features, with Databricks’ numbers',
-      body: '• **Coalesce partitions.** After a shuffle, AQE merges small partitions toward an advisory size (**64 MB**), so an over-high partition count costs little.\n• **Switch to broadcast at runtime.** If a join side’s *actual* size is under **30 MB** (`spark.databricks.adaptive.autoBroadcastJoinThreshold`), a planned sort-merge join becomes a broadcast hash join. This catches tables the plan-time estimate (10 MB threshold) misjudged.\n• **Skew join handling.** A partition larger than **5×** the median and over **256 MB** is split into smaller tasks, in sort-merge and shuffle-hash joins.\n• **Empty relations.** A side that turns out empty short-circuits the work above it.',
+      body: '• **Coalesce partitions.** After a shuffle, AQE merges small partitions toward an advisory size (**64 MB**), so an over-high partition count costs little.\n• **Switch to broadcast at runtime.** If a join side’s *actual* size is under **30 MB** (`spark.databricks.adaptive.autoBroadcastJoinThreshold`), a planned sort-merge join becomes a broadcast hash join. The runtime switch catches tables the plan-time estimate (10 MB threshold) misjudged.\n• **Skew join handling.** A partition larger than **5×** the median partition size and over **256 MB** is split into smaller tasks, in sort-merge and shuffle-hash joins.\n• **Empty relations.** A join side that turns out empty short-circuits the work above it.',
       takeaways: [
         'Coalesce · runtime broadcast · skew split · empty-relation pruning.',
         'Skew handling covers **joins**; a skewed `groupBy` still needs care.',
@@ -151,26 +151,26 @@ export const sparkTuningBasicsLesson: Lesson = {
         'On Databricks, a join against a dimension table whose actual size at runtime is 20 MB can be executed as a broadcast join even though `spark.sql.autoBroadcastJoinThreshold` is left at its 10 MB default.',
       answer: true,
       explanation:
-        '`spark.sql.autoBroadcastJoinThreshold` (10 MB) is applied at planning time, using size estimates. **Adaptive Query Execution**, on by default, re-checks at runtime with actual sizes. If a side is under AQE’s own threshold, **30 MB** on Databricks, it switches the sort-merge join to a broadcast hash join.',
+        '`spark.sql.autoBroadcastJoinThreshold` (10 MB) is applied at planning time, using size estimates. **Adaptive Query Execution**, on by default, re-checks at runtime with actual sizes. If a side is under AQE’s own threshold, **30 MB** on Databricks, AQE switches the sort-merge join to a broadcast hash join.',
     },
     {
       id: 'concept-serverless-configs',
       type: 'concept',
       title: 'Serverless: most knobs are not yours',
-      body: 'On **serverless compute** Databricks manages the cluster, so most Spark configs are not settable. The allowed list is short:\n\n• `spark.sql.shuffle.partitions` (default **`auto`**)\n• `spark.sql.session.timeZone`\n• `spark.sql.ansi.enabled` (default true)\n• `spark.sql.legacy.timeParserPolicy`\n• `spark.sql.files.maxPartitionBytes` (128 MB)\n• `spark.databricks.execution.timeout` (notebooks)\n\nMemory, the broadcast threshold and parallelism cannot be set. Tuning on serverless means better code and better data layout: filter early, broadcast hints, clustered tables.',
+      body: 'On **serverless compute** Databricks manages the cluster, so most Spark configs are not settable. The allowed list is short:\n\n• `spark.sql.shuffle.partitions` (default **`auto`**)\n• `spark.sql.session.timeZone`\n• `spark.sql.ansi.enabled` (default true)\n• `spark.sql.legacy.timeParserPolicy`\n• `spark.sql.files.maxPartitionBytes` (default 128 MB)\n• `spark.databricks.execution.timeout` (notebooks)\n\nMemory, the broadcast threshold and parallelism cannot be set. Tuning on serverless means better code and better data layout: filter early, broadcast hints, clustered tables.',
       takeaways: [
         'Serverless: only an allow-list of configs; memory is not one of them.',
-        'Shuffle partitions default to `auto` there.',
+        'On serverless, shuffle partitions default to `auto`.',
       ],
     },
     {
       id: 'concept-photon',
       type: 'concept',
       title: 'Photon: the knob that is a checkbox',
-      body: '**Photon** is Databricks’ native vectorized query engine, written in C++. It runs supported SQL and DataFrame operators instead of the JVM-based Spark engine. Unsupported operators fall back to Spark automatically, with correct results.\n\nIt speeds up scans, joins, aggregations, shuffles and Delta/Parquet writes on large data. It does **not** speed up Python UDFs, RDD code, or queries that already finish in a couple of seconds. It is on by default on serverless and SQL warehouses. On classic compute it is a checkbox that bills DBUs at a higher rate, worth it when the job is SQL/DataFrame-heavy.',
+      body: '**Photon** is Databricks’ native vectorized query engine, written in C++. Photon runs supported SQL and DataFrame operators instead of the JVM-based Spark engine. Unsupported operators fall back to Spark automatically, with correct results.\n\nPhoton speeds up scans, joins, aggregations, shuffles and Delta/Parquet writes on large data. Photon does **not** speed up Python UDFs, RDD code, or queries that already finish in a couple of seconds. Photon is on by default on serverless and SQL warehouses. On classic compute Photon is a checkbox that bills DBUs at a higher rate, worth it when the job is SQL/DataFrame-heavy.',
       takeaways: [
         'Photon = vectorized C++ engine for SQL/DataFrame operators.',
-        'No help for UDFs or RDDs; higher DBU rate on classic.',
+        'Photon does not help UDFs or RDDs, and has a higher DBU rate on classic.',
       ],
     },
     {
@@ -208,7 +208,7 @@ export const sparkTuningBasicsLesson: Lesson = {
       id: 'concept-remeasure',
       type: 'concept',
       title: 'The golden rule: re-measure',
-      body: 'Tuning is an experiment: **baseline → change one parameter → re-run on comparable data → compare**. Change two knobs at once and the result can’t be attributed; skip the re-measure and there’s no evidence it helped.\n\nCompare the same two things before and after. First, total runtime, from the job’s run history. Second, the stage metrics that pointed at the knob: shuffle size, spill or task-time spread in the Spark UI, or operator times in the query profile. A change without a measured win gets reverted.',
+      body: 'Tuning is an experiment: **baseline → change one parameter → re-run on comparable data → compare**. Change two knobs at once and the result can’t be attributed; skip the re-measure and there’s no evidence the change helped.\n\nCompare the same two things before and after. First, total runtime, from the job’s run history. Second, the stage metrics that pointed at the knob: shuffle size, spill or task-time spread in the Spark UI, or operator times in the query profile. A change without a measured win gets reverted.',
       takeaways: [
         'One change at a time, on comparable data.',
         'Compare runtime and the stage metric you targeted.',
@@ -221,7 +221,7 @@ export const sparkTuningBasicsLesson: Lesson = {
       title: 'Cargo-cult configs',
       myth: '“Our last project set shuffle.partitions to 2000 and it flew. Put that in every job’s config.”',
       reality:
-        'That value fit *that* job’s data volume. On a small job, 2000 partitions is pure scheduling overhead; on a bigger one it may still be too few. With AQE coalescing and `auto` available, a hard-coded value often does worse than the default. Tune per workload, keep the evidence.',
+        'That value fit *that* job’s data volume. On a small job, 2000 partitions is pure scheduling overhead; on a bigger job, 2000 may still be too few. With AQE coalescing and `auto` available, a hard-coded value often does worse than the default. Tune per workload, keep the evidence.',
     },
     {
       id: 'mcq-tuning',
@@ -238,7 +238,7 @@ export const sparkTuningBasicsLesson: Lesson = {
       optionFeedback: {
         a: '40 MB exceeds both the 10 MB plan-time threshold and AQE’s 30 MB runtime threshold. Raise the threshold or force it with a hint and the fact side no longer shuffles.',
         b: 'Driver memory does not affect how executors shuffle data.',
-        c: 'That reshapes the shuffle; the goal was to eliminate it.',
+        c: 'More partitions reshape the shuffle; the goal was to eliminate the shuffle.',
         d: 'Deliberately causing spill only slows the job.',
       },
       explanation:
@@ -260,9 +260,9 @@ export const sparkTuningBasicsLesson: Lesson = {
       correct: ['c'],
       optionFeedback: {
         a: 'Serverless manages executors itself. Memory is not settable, and on classic compute it can’t be changed from a running session either.',
-        b: 'Not on the serverless allow-list. Use a broadcast hint on the join instead.',
+        b: 'The broadcast threshold is not on the serverless allow-list. Use a broadcast hint on the join instead.',
         c: 'Shuffle partitions is on the serverless allow-list, with a default of `auto`.',
-        d: 'An RDD-era setting. RDDs are not supported on serverless, and the config is not settable.',
+        d: 'Default parallelism is an RDD-era setting. RDDs are not supported on serverless, and the config is not settable.',
       },
       explanation:
         'Serverless compute supports only a short allow-list of Spark configs: `spark.sql.shuffle.partitions` (default `auto`), the session time zone, ANSI mode, the legacy time-parser policy, `spark.sql.files.maxPartitionBytes`, and the notebook execution timeout. Memory, broadcast threshold and default parallelism are managed by Databricks.',
@@ -273,7 +273,7 @@ export const sparkTuningBasicsLesson: Lesson = {
       id: 'flash-knobs',
       type: 'flashcard',
       front: 'Name the four associate-level tuning parameters and what each controls.',
-      back: '`sql.shuffle.partitions`: partitions after a DataFrame/SQL shuffle (200; `auto` on serverless) · `default.parallelism`: partitions for RDD operations (= cores) · `executor/driver.memory`: memory per process · `autoBroadcastJoinThreshold`: max size to auto-broadcast in a join (10 MB).',
+      back: '`sql.shuffle.partitions`: partitions after a DataFrame/SQL shuffle (default 200; `auto` on serverless) · `default.parallelism`: partitions for RDD operations (default = total cores) · `executor/driver.memory`: memory per process · `autoBroadcastJoinThreshold`: max size to auto-broadcast in a join (10 MB).',
     },
     {
       id: 'recap',
@@ -284,7 +284,7 @@ export const sparkTuningBasicsLesson: Lesson = {
         '`shuffle.partitions` sets post-shuffle granularity; `default.parallelism` is its RDD counterpart.',
         'Executor memory serves tasks; driver OOM usually means data pulled to the driver.',
         'The broadcast threshold (10 MB) decides whether a small-table join shuffles.',
-        'AQE (on by default) coalesces partitions, switches to broadcast under 30 MB, splits skewed joins.',
+        'AQE (on by default) coalesces partitions, switches to broadcast for a join side under 30 MB, splits skewed joins.',
         'Serverless allows only a few configs; shuffle partitions defaults to `auto`.',
         'Golden rule: baseline, one change, re-measure, keep or revert.',
       ],

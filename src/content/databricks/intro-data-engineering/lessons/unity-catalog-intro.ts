@@ -27,7 +27,7 @@ export const unityCatalogIntroLesson: Lesson = {
       id: 'concept-uc',
       type: 'concept',
       title: 'One layer, three questions',
-      body: '**Unity Catalog** is the governance layer for the whole platform. It is the single place that answers three questions about every table, file, dashboard and model on it:\n\n**What is this called?** — one name, meaning one thing, across every team and every environment.\n\n**Who may use it?** — permissions granted centrally, enforced whenever anyone queries.\n\n**Where did it come from?** — an automatic record of what was used to build it, and what has been built on it.\n\nIf Delta Lake makes a single table trustworthy, Unity Catalog makes the *collection* of them manageable.',
+      body: '**Unity Catalog** is the data governance layer for the whole platform. It is the single place that answers three questions about every table, file, dashboard and model on it:\n\n**What is this called?** — one name, meaning one thing, across every team and every environment.\n\n**Who may use it?** — permissions granted centrally, enforced whenever anyone queries.\n\n**Where did it come from?** — an automatic record of what was used to build it, and what has been built on it.\n\nIf Delta Lake makes a single table trustworthy, Unity Catalog makes the *collection* of them manageable.',
       takeaways: [
         'It governs more than tables: files, machine-learning models and dashboards too.',
         'One set of rules covering every environment, rather than per-team arrangements.',

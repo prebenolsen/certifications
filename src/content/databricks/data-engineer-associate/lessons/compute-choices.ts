@@ -22,7 +22,7 @@ export const computeChoicesLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The bill nobody can explain',
-      body: 'Finance flags your team’s Databricks spend: it has tripled. The cause is a large **all-purpose cluster** someone created for a demo months ago. It now runs the nightly ETL at interactive prices, with auto-termination switched off.\n\nEach compute type exists for a specific shape of work. The wrong one still works; it just wastes money or time. Section 1 of the exam is largely "pick the right compute for this workload".',
+      body: 'Finance flags your team’s Databricks spend: it has tripled. The cause is a large **all-purpose cluster** someone created for a demo months ago. That cluster now runs the nightly ETL at interactive prices, with auto-termination switched off.\n\nEach compute type exists for a specific shape of work. The wrong compute type still works; it just wastes money or time. Section 1 of the exam is largely "pick the right compute for this workload".',
       atWork:
         'The most common real-world compute mistake is running production jobs on all-purpose clusters that never terminate.',
     },
@@ -41,13 +41,13 @@ export const computeChoicesLesson: Lesson = {
         ],
       },
       caption:
-        'Two questions sort almost every scenario: **who is running it** (a person exploring, or a schedule) and **what language** (SQL only, or Python/Scala too).',
+        'Two questions sort almost every scenario: **who is running the work** (a person exploring, or a schedule) and **what language** (SQL only, or Python/Scala too).',
     },
     {
       id: 'concept-allpurpose-job',
       type: 'concept',
       title: 'All-purpose vs job compute',
-      body: '**All-purpose compute** (formerly *interactive cluster*) is for people. You create it, attach notebooks, iterate, and share it with teammates. It keeps running between commands so each cell answers quickly, until someone stops it or it auto-terminates when idle.\n\n**Job compute** (formerly *automated cluster*) is for schedules. Lakeflow Jobs creates it when a run starts and **terminates it when the run ends**. Nobody can attach a notebook to it, and its DBU rate is **much lower**. A job *can* run on an all-purpose cluster, but then it pays the interactive rate.',
+      body: '**All-purpose compute** (formerly *interactive cluster*) is for people. You create the cluster, attach notebooks, iterate, and share it with teammates. The cluster keeps running between commands so each cell answers quickly, until someone stops it or it auto-terminates when idle.\n\n**Job compute** (formerly *automated cluster*) is for schedules. Lakeflow Jobs creates job compute when a run starts and **terminates it when the run ends**. Nobody can attach a notebook to job compute, and its DBU rate is **much lower** than the all-purpose rate. A job *can* run on an all-purpose cluster, but then it pays the interactive rate.',
       takeaways: [
         'People iterating → all-purpose.',
         'Scheduled production runs → job compute (created per run, then terminated, cheaper).',
@@ -90,11 +90,11 @@ export const computeChoicesLesson: Lesson = {
       id: 'concept-serverless',
       type: 'concept',
       title: 'Serverless compute for notebooks, jobs and pipelines',
-      body: 'With **serverless compute**, you pick nothing: no VM types, no worker count, no runtime version. Databricks keeps a warm fleet in its own account. It attaches capacity to your notebook, job or Lakeflow pipeline in seconds, scales it, and releases it. It is on by default in Unity Catalog workspaces.\n\nThe runtime is **versionless**: Databricks upgrades it automatically. Instead you choose an **environment version** (the Python library set) in the notebook’s Environment panel, where you also add `pip` dependencies.\n\nScheduled jobs and pipelines have two **performance modes**:\n• *Performance optimized* — the default; starts fast.\n• *Standard* — starts several minutes slower and uses fewer DBUs; for batch that is not time-critical.',
+      body: 'With **serverless compute**, you pick nothing: no VM types, no worker count, no runtime version. Databricks keeps a warm fleet in its own account. Databricks attaches capacity to your notebook, job or Lakeflow pipeline in seconds, scales it, and releases it. Serverless compute is on by default in Unity Catalog workspaces.\n\nThe runtime is **versionless**: Databricks upgrades it automatically. Instead you choose an **environment version** (the Python library set) in the notebook’s Environment panel, where you also add `pip` dependencies.\n\nScheduled jobs and pipelines have two **performance modes**:\n• *Performance optimized* — the default; starts fast.\n• *Standard* — starts several minutes slower and uses fewer DBUs; for batch that is not time-critical.',
       takeaways: [
         'Serverless = no cluster configuration, fast start, autoscaling, billed per second with no idle charge.',
         'Versionless runtime; you choose an environment version.',
-        'Recommended default wherever its limits are acceptable.',
+        'Serverless is the recommended default wherever its limits are acceptable.',
       ],
     },
     {
@@ -110,11 +110,11 @@ export const computeChoicesLesson: Lesson = {
       id: 'concept-warehouse',
       type: 'concept',
       title: 'SQL warehouses: compute for SQL',
-      body: 'A **SQL warehouse** (formerly *SQL endpoint*) is compute that runs **only SQL**: the SQL editor, dashboards, alerts, and external BI tools such as Power BI over JDBC/ODBC. Photon is always on. It is built for **many simultaneous users**. It queues queries and **scales out by adding clusters** as concurrency rises, then removes them when demand drops.\n\nThe SQL editor and dashboards **cannot** use an all-purpose cluster; they always run on a warehouse. Notebooks can attach to a warehouse too, but only for SQL cells.',
+      body: 'A **SQL warehouse** (formerly *SQL endpoint*) is compute that runs **only SQL**: the SQL editor, dashboards, alerts, and external BI tools such as Power BI over JDBC/ODBC. Photon is always on. A SQL warehouse is built for **many simultaneous users**. The warehouse queues queries and **scales out by adding clusters** as concurrency rises, then removes them when demand drops.\n\nThe SQL editor and dashboards **cannot** use an all-purpose cluster; they always run on a warehouse. Notebooks can attach to a warehouse too, but only for SQL cells.',
       takeaways: [
         'BI / SQL editor / dashboards → SQL warehouse.',
-        'Scales by adding clusters for **concurrency**, not by making one cluster huge.',
-        'Sizes are T-shirt sizes (2X-Small … 4X-Large), not VM types.',
+        'A warehouse scales by adding clusters for **concurrency**, not by making one cluster huge.',
+        'Warehouse sizes are T-shirt sizes (2X-Small … 4X-Large), not VM types.',
       ],
     },
     {
@@ -150,7 +150,7 @@ export const computeChoicesLesson: Lesson = {
       title: '“Just make the cluster bigger”',
       myth: '“Queries are slow and analysts are queuing, so we need a much larger cluster.”',
       reality:
-        'For **many concurrent SQL users**, one giant cluster does not help: the bottleneck is concurrency, not raw size. A SQL warehouse **scales out**, adding clusters when users pile in and removing them when they leave, so cost follows demand. Size (T-shirt size) is for single-query speed; cluster count is for concurrency.',
+        'For **many concurrent SQL users**, one giant cluster does not help: the bottleneck is concurrency, not raw size. A SQL warehouse **scales out**, adding clusters when users pile in and removing clusters when users leave, so cost follows demand. Size (T-shirt size) is for single-query speed; cluster count is for concurrency.',
     },
     {
       id: 'tf-jobcluster',
@@ -158,7 +158,7 @@ export const computeChoicesLesson: Lesson = {
       statement: 'A job cluster keeps running after its job finishes so the next scheduled run starts faster.',
       answer: false,
       explanation:
-        'Job compute is **ephemeral**: created when the run starts, terminated when it ends. That is why it is cheap. Fast startup without a running cluster is what **serverless** compute provides.',
+        'Job compute is **ephemeral**: created when the run starts, terminated when it ends. Stopping with the run is why job compute is cheap. Fast startup without a running cluster is what **serverless** compute provides.',
     },
     {
       id: 'mcq-compute',
@@ -179,7 +179,7 @@ export const computeChoicesLesson: Lesson = {
         d: 'A single node cannot serve a whole team of analysts.',
       },
       explanation:
-        'Match the workload’s shape: **many users + SQL + all day** → a SQL warehouse. It scales out by adding clusters as concurrency rises (serverless for fast startup). The other options are built for other shapes of work.',
+        'Match the workload’s shape: **many users + SQL + all day** → a SQL warehouse. A warehouse scales out by adding clusters as concurrency rises (serverless for fast startup). The other options are built for other shapes of work.',
       examObjective:
         'Understand Databricks Data Intelligence Platform’s compute services, including their characteristics, limitations, and cost models, and select the most suitable option for each workload use case.',
     },
@@ -187,22 +187,22 @@ export const computeChoicesLesson: Lesson = {
       id: 'mcq-serverless-limit',
       type: 'mcq',
       question:
-        'A nightly job runs a notebook that mixes Python cells with a `%scala` cell calling an in-house Scala library, and uses the RDD API in one step. The team wants to move it to serverless job compute to avoid managing clusters. What happens?',
+        'A nightly job runs a notebook that mixes Python cells with a `%scala` cell calling an in-house Scala library, and uses the RDD API in one step. The team wants to move the job to serverless job compute to avoid managing clusters. What happens?',
       options: [
-        { id: 'a', text: 'It runs unchanged; serverless supports every language that classic compute supports.' },
-        { id: 'b', text: 'It fails: serverless notebooks support Python and SQL only, and the RDD API is not available. It needs classic job compute or a rewrite.' },
-        { id: 'c', text: 'It runs, but the Scala cell is silently skipped.' },
-        { id: 'd', text: 'It runs once an instance pool is attached to the serverless job.' },
+        { id: 'a', text: 'The job runs unchanged; serverless supports every language that classic compute supports.' },
+        { id: 'b', text: 'The job fails: serverless notebooks support Python and SQL only, and the RDD API is not available. The job needs classic job compute or a rewrite.' },
+        { id: 'c', text: 'The job runs, but the Scala cell is silently skipped.' },
+        { id: 'd', text: 'The job runs once an instance pool is attached to the serverless job.' },
       ],
       correct: ['b'],
       optionFeedback: {
         a: 'Serverless notebooks do not support Scala or R, and only Spark Connect APIs are available.',
-        b: 'Both the Scala cell and the RDD call are serverless limitations. Classic job compute (dedicated access mode for RDDs) runs it as is.',
+        b: 'Both the Scala cell and the RDD call are serverless limitations. Classic job compute (dedicated access mode for RDDs) runs the job as is.',
         c: 'Unsupported cells fail with an error; nothing is skipped silently.',
         d: 'Instance pools are a classic-compute feature and cannot be used with serverless.',
       },
       explanation:
-        'Serverless compute runs **Python and SQL** notebooks through **Spark Connect**. No Scala or R cells, no RDD API, most Spark configs locked, no pools, policies or init scripts. Workloads needing those stay on **classic** compute; scheduled ones belong on classic **job** compute for the lower rate.',
+        'Serverless compute runs **Python and SQL** notebooks through **Spark Connect**. No Scala or R cells, no RDD API, most Spark configs locked, no pools, policies or init scripts. Workloads needing those features stay on **classic** compute; scheduled ones belong on classic **job** compute for the lower rate.',
       examObjective:
         'Understand Databricks Data Intelligence Platform’s compute services, including their characteristics, limitations, and cost models, and select the most suitable option for each workload use case.',
     },
@@ -220,7 +220,7 @@ export const computeChoicesLesson: Lesson = {
         'All-purpose: people iterating; highest DBU rate; keep auto-termination on.',
         'Job compute: created and terminated per scheduled run; lowest rate.',
         'Serverless (notebooks, jobs, pipelines): no configuration, fast start, versionless, Python/SQL only, no RDDs.',
-        'SQL warehouses: SQL only, scale out for concurrency; serverless / pro / classic. The SQL editor needs one.',
+        'SQL warehouses: SQL only, scale out for concurrency; serverless / pro / classic. The SQL editor needs a warehouse.',
         'Classic = DBUs + cloud VM bill; serverless = DBUs only.',
       ],
       closing:

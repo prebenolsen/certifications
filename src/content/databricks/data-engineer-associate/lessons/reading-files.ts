@@ -23,7 +23,7 @@ export const readingFilesLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'A folder of files and a question',
-      body: 'A partner has dropped 300 JSON files into `/Volumes/main/raw/landing/orders/`. Before any pipeline exists, someone asks: “What’s in there, and can we get it into a table today?”\n\nAnswering takes three skills: **read** files with Spark or SQL, **look** at them without creating anything, and **turn** them into a governed Delta table. Every later ingestion tool (COPY INTO, Auto Loader, streaming tables) automates these steps further.',
+      body: 'A partner has dropped 300 JSON files into `/Volumes/main/raw/landing/orders/`. Before any pipeline exists, someone asks: “What’s in there, and can we get it into a table today?”\n\nAnswering takes three skills: **read** files with Spark or SQL, **look** at them without creating anything, and **turn** them into a governed Delta table. Every later ingestion tool (COPY INTO, Auto Loader, streaming tables) automates these three steps further.',
       atWork:
         'Exam questions show this code constantly: a path, a format, an option, and ask what comes back.',
     },
@@ -42,9 +42,9 @@ export const readingFilesLesson: Lesson = {
       id: 'concept-file-vs-dir',
       type: 'concept',
       title: 'One file or a whole directory',
-      body: 'The path decides the scope. A **file path** reads that one file. A **directory path** reads **every file in the directory** as one DataFrame, with no wildcard needed. A **glob** narrows it: `/landing/orders/*.json` or `/landing/orders/2026-12-*/`.\n\nDirectory reads are the normal case: daily drops, partitioned folders, event logs. Every file in the directory should have the same format, so keep one feed per folder.',
+      body: 'The path decides the scope. A **file path** reads that one file. A **directory path** reads **every file in the directory** as one DataFrame, with no wildcard needed. A **glob** narrows the selection: `/landing/orders/*.json` or `/landing/orders/2026-12-*/`.\n\nDirectory reads are the normal case: daily drops, partitioned folders, event logs. Every file in the directory should have the same format, so keep one feed per folder.',
       takeaways: [
-        'File path → one file. Directory path → all files in it.',
+        'File path → one file. Directory path → all files in that directory.',
         'Globs (`*`, `?`, `[ab]`) select a subset.',
         'One format per folder.',
       ],
@@ -59,17 +59,17 @@ export const readingFilesLesson: Lesson = {
           '# One CSV file, header row, types inferred (extra pass over the data)\none = (spark.read.format("csv")\n        .option("header", "true")\n        .option("inferSchema", "true")\n        .load("/Volumes/main/raw/landing/orders/2026-12-01.csv"))\n\n# Every JSON file in the directory, with an explicit schema (no inference)\nall_orders = (spark.read\n        .schema("order_id BIGINT, customer STRING, amount DOUBLE, ts TIMESTAMP")\n        .json("/Volumes/main/raw/landing/orders/"))\n\n# Only December files, plus the source file name for traceability\ndec = (spark.read.json("/Volumes/main/raw/landing/orders/*-12-*.json")\n        .select("*", "_metadata.file_name"))',
       },
       explanation:
-        'All three are lazy: nothing is read until an action such as `display()` or a write. `_metadata` is a hidden column every file read offers; a card below covers it.',
+        'All three reads are lazy: nothing is read until an action such as `display()` or a write. `_metadata` is a hidden column every file read offers; a card below covers it.',
     },
     {
       id: 'concept-query-direct',
       type: 'concept',
       title: 'Querying files directly in SQL',
-      body: 'SQL can query a file or directory **without creating a table**: write the format as a prefix, then the path in **backticks** (not quotes). The prefixes are `csv`, `json`, `parquet`, `delta`, `avro`, `orc`, `text` and `binaryFile`.\n\nTwo are special. **`text`** returns one row per line in a single `value` column, useful for inspecting raw or malformed files. **`binaryFile`** returns one row per file with `path`, `modificationTime`, `length`, and the raw bytes in `content`. It is how you load **unstructured** files such as images and PDFs.\n\nThe catch: this syntax takes **no options**. Self-describing formats (Parquet, Delta, JSON) read fine. A CSV comes back with columns named `_c0`, `_c1`… and the header row as a data row.',
+      body: 'SQL can query a file or directory **without creating a table**: write the format as a prefix, then the path in **backticks** (not quotes). The prefixes are `csv`, `json`, `parquet`, `delta`, `avro`, `orc`, `text` and `binaryFile`.\n\nTwo prefixes are special. **`text`** returns one row per line in a single `value` column, useful for inspecting raw or malformed files. **`binaryFile`** returns one row per file with `path`, `modificationTime`, `length`, and the raw bytes in `content`. `binaryFile` is how you load **unstructured** files such as images and PDFs.\n\nThe catch: the prefix syntax takes **no options**. Self-describing formats (Parquet, Delta, JSON) read fine. A CSV comes back with columns named `_c0`, `_c1`… and the header row as a data row.',
       takeaways: [
         'Prefix + backticked path = query files with no table.',
         '`text` → one `value` column per line; `binaryFile` → bytes + metadata.',
-        'No options, so CSV is read badly; use `read_files` for CSV.',
+        'The prefix syntax takes no options, so CSV is read badly; use `read_files` for CSV.',
       ],
     },
     {
@@ -88,21 +88,21 @@ export const readingFilesLesson: Lesson = {
       id: 'concept-read-files',
       type: 'concept',
       title: 'read_files(): the SQL reader with options',
-      body: '**`read_files`** is a table-valued function: it reads files under a path and returns a table you can `SELECT` from. Unlike the prefix syntax, it takes options as **named arguments**: `format => \'csv\'`, `header => true`, `schema => \'…\'`, `schemaHints => \'id INT\'`, `multiLine => true`.\n\nIt can **detect the format** and **infer one unified schema across all files**. It infers real column types by default (`inferColumnTypes` is true). It also adds a **`_rescued_data`** column that keeps values that don’t fit the inferred schema, instead of silently losing them.\n\nFormats: JSON, CSV, XML, Parquet, Avro, ORC, text, binary. It accepts Auto Loader’s options too. Inside a streaming table, `STREAM read_files(...)` runs Auto Loader, so the same call becomes an incremental ingest.',
+      body: '**`read_files`** is a table-valued function: it reads files under a path and returns a table you can `SELECT` from. Unlike the prefix syntax, it takes options as **named arguments**: `format => \'csv\'`, `header => true`, `schema => \'…\'`, `schemaHints => \'id INT\'`, `multiLine => true`.\n\n`read_files` can **detect the format** and **infer one unified schema across all files**. It infers real column types by default (`inferColumnTypes` is true). `read_files` also adds a **`_rescued_data`** column that keeps values that don’t fit the inferred schema, instead of silently losing them.\n\nFormats: JSON, CSV, XML, Parquet, Avro, ORC, text, binary. `read_files` accepts Auto Loader’s options too. Inside a streaming table, `STREAM read_files(...)` runs Auto Loader, so the same call becomes an incremental ingest.',
       takeaways: [
         '`read_files` = SQL file reading with options.',
-        'Infers typed columns by default; adds `_rescued_data`.',
-        'Works on SQL warehouses and Databricks Runtime 13.3 LTS and above.',
+        '`read_files` infers typed columns by default and adds `_rescued_data`.',
+        '`read_files` works on SQL warehouses and Databricks Runtime 13.3 LTS and above.',
       ],
     },
     {
       id: 'concept-metadata',
       type: 'concept',
       title: 'The _metadata column: where did this row come from?',
-      body: 'Every file-based read offers a hidden column, **`_metadata`**: a struct with `file_path`, `file_name`, `file_size`, `file_modification_time`, `file_block_start` and `file_block_length`. Hidden means `SELECT *` leaves it out; select it explicitly: `SELECT *, _metadata.file_path AS source_file …`.\n\nThis is how a bronze table records ingest metadata: the source file and its timestamp next to every row, plus `current_timestamp()` as the load time. When a bad row turns up in silver, you can trace it to the exact file.',
+      body: 'Every file-based read offers a hidden column, **`_metadata`**: a struct with `file_path`, `file_name`, `file_size`, `file_modification_time`, `file_block_start` and `file_block_length`. Hidden means `SELECT *` leaves `_metadata` out; select it explicitly: `SELECT *, _metadata.file_path AS source_file …`.\n\nSelecting `_metadata` is how a bronze table records ingest metadata: the source file and its timestamp next to every row, plus `current_timestamp()` as the load time. When a bad row turns up in silver, you can trace the row to the exact file.',
       takeaways: [
         '`_metadata` = hidden struct of file path, name, size, modification time.',
-        'Select it explicitly; store it in bronze for traceability.',
+        'Select `_metadata` explicitly; store it in bronze for traceability.',
       ],
     },
     {
@@ -116,16 +116,16 @@ export const readingFilesLesson: Lesson = {
           "CREATE OR REPLACE TABLE main.bronze.orders AS\nSELECT\n  *,\n  _metadata.file_path  AS source_file,\n  current_timestamp()  AS ingested_at\nFROM read_files(\n  '/Volumes/main/raw/landing/orders/',\n  format => 'csv',\n  header => true\n);",
       },
       explanation:
-        'CTAS is a **one-time snapshot**: the data is copied into Delta and the table no longer depends on the files. Run it again and it reads *every* file again. Fine for a one-off load, wrong for a recurring feed. The next lessons cover COPY INTO and streaming reads, which load only new files.',
+        'CTAS is a **one-time snapshot**: the data is copied into Delta and the table no longer depends on the files. Run the CTAS again and it reads *every* file again. A CTAS is fine for a one-off load, wrong for a recurring feed. The next lessons cover COPY INTO and streaming reads, which load only new files.',
     },
     {
       id: 'concept-using-csv',
       type: 'concept',
       title: 'A table over files that stay files',
-      body: 'There is a second way to make a “table” from files: **`CREATE TABLE … USING CSV OPTIONS (header \'true\') LOCATION \'s3://…\'`**. This registers an **external, non-Delta table**. Unity Catalog records the path and options, and every query reads the CSV files as they are at that moment.\n\nIt copies nothing, so it is cheap. But it gives up everything Delta adds: no ACID transactions, no time travel, no `MERGE`/`UPDATE`/`DELETE`, no data skipping, and CSV parsing on every query. Spark may also cache the file listing and miss later files until you run `REFRESH TABLE`. The path must sit under an external location, with `CREATE EXTERNAL TABLE` granted on it.',
+      body: 'There is a second way to make a “table” from files: **`CREATE TABLE … USING CSV OPTIONS (header \'true\') LOCATION \'s3://…\'`**. This statement registers an **external, non-Delta table**. Unity Catalog records the path and options, and every query reads the CSV files as they are at that moment.\n\nA `USING CSV` table copies nothing, so it is cheap. But the table gives up everything Delta adds: no ACID transactions, no time travel, no `MERGE`/`UPDATE`/`DELETE`, no data skipping, and CSV parsing on every query. Spark may also cache the file listing and miss later files until you run `REFRESH TABLE`. The path must sit under an external location, with `CREATE EXTERNAL TABLE` granted on that location.',
       takeaways: [
         '`USING CSV|JSON|PARQUET … LOCATION` = non-Delta external table over files.',
-        'No Delta guarantees; reads the files on every query.',
+        'A non-Delta table has no Delta guarantees and reads the files on every query.',
         'For anything production-grade, load the files into Delta instead.',
       ],
     },
@@ -196,7 +196,7 @@ export const readingFilesLesson: Lesson = {
       id: 'concept-json-lines',
       type: 'concept',
       title: 'JSON Lines vs multi-line JSON',
-      body: 'Spark’s JSON reader expects **JSON Lines** (also called NDJSON) by default: **one complete JSON object per line**. Every line break is a record boundary, so Spark can split a large file across many tasks. That makes it the common format for event exports and warehouse loads.\n\nOne big pretty-printed document, or a top-level JSON array, is **multi-line JSON**. Read it with the default and you get a single `_corrupt_record` column. Set `multiLine`: `.option("multiLine", "true")`, or `multiLine => true` in `read_files`. The cost: one task parses each whole file.',
+      body: 'Spark’s JSON reader expects **JSON Lines** (also called NDJSON) by default: **one complete JSON object per line**. Every line break is a record boundary, so Spark can split a large file across many tasks. That makes it the common format for event exports and warehouse loads.\n\nOne big pretty-printed document, or a top-level JSON array, is **multi-line JSON**. Read multi-line JSON with the default and you get a single `_corrupt_record` column. Set `multiLine`: `.option("multiLine", "true")`, or `multiLine => true` in `read_files`. The cost: one task parses each whole file.',
       takeaways: [
         'Default JSON = one object per line.',
         'Pretty-printed or array-wrapped JSON → `multiLine` = true.',
@@ -226,9 +226,9 @@ export const readingFilesLesson: Lesson = {
       correct: ['a'],
       optionFeedback: {
         a: 'Correct: `read_files` accepts format options as named arguments, including `header`.',
-        b: 'There is no such clause; the prefix syntax accepts no options at all.',
+        b: 'There is no `WITH HEADER` clause; the prefix syntax accepts no options at all.',
         c: 'The file is CSV; reading it as JSON would produce corrupt records, not named columns.',
-        d: '`REFRESH TABLE` invalidates cached data and metadata. It does not change how a file is parsed.',
+        d: '`REFRESH TABLE` invalidates cached data and metadata; it does not change how a file is parsed.',
       },
       explanation:
         'Querying a file with a format prefix (`csv.`, `json.`, `parquet.` + backticked path) takes **no options**, and the CSV reader’s `header` option defaults to false. So the header line becomes data and columns are named `_c0`, `_c1`…. **`read_files`** takes options as named arguments (`format => \'csv\', header => true`). In Python, `spark.read.option("header", "true")` does the same.',
@@ -248,13 +248,13 @@ export const readingFilesLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'This registers a non-Delta external table over the files: no MERGE, no time travel, and it breaks when the files are deleted. (Volumes also hold files, not tables, so it is the wrong location anyway.)',
+        a: '`USING CSV` registers a non-Delta external table over the files: no MERGE, no time travel, and the table breaks when the files are deleted. (Volumes also hold files, not tables, so a volume is the wrong location anyway.)',
         b: 'Correct: CTAS copies the data into a Delta table, which supports MERGE and time travel and no longer depends on the source files.',
         c: 'A temporary view stores no data and disappears with the session.',
         d: 'A saved query re-reads the raw files each time and offers none of Delta’s features.',
       },
       explanation:
-        '**CTAS** (`CREATE TABLE … AS SELECT`) over `read_files` **copies** the rows into a **Delta** table, by default a Unity Catalog managed table. That gives ACID writes, `MERGE` and time travel, independent of the source files. `CREATE TABLE … USING CSV … LOCATION` only registers the files as a **non-Delta** external table, with none of those guarantees.',
+        '**CTAS** (`CREATE TABLE … AS SELECT`) over `read_files` **copies** the rows into a **Delta** table, by default a Unity Catalog managed table. The Delta copy gives ACID writes, `MERGE` and time travel, independent of the source files. `CREATE TABLE … USING CSV … LOCATION` only registers the files as a **non-Delta** external table, with none of those Delta guarantees.',
       examObjective:
         'Enable and detail data ingestion patterns, including batch, streaming, and incremental loading, and import data from sources such as local files, Lakeflow Connect standard connectors, and Lakeflow Connect managed connectors.',
     },
@@ -274,7 +274,7 @@ export const readingFilesLesson: Lesson = {
         'Format prefix + backticked path queries files with no table, and no options.',
         '`read_files` = SQL reader with options, typed inference, `_rescued_data`.',
         'CTAS from files → Delta snapshot; `USING CSV … LOCATION` → non-Delta external table.',
-        '`_metadata` gives the source file per row; select it explicitly.',
+        '`_metadata` gives the source file per row; select `_metadata` explicitly.',
         'Parquet: columnar, typed, compressed. CSV: text, untyped. JSON default = JSON Lines.',
       ],
       closing: 'A CTAS reloads everything each time. Next: **COPY INTO**, the SQL command that loads only the files it hasn’t seen. 📄',

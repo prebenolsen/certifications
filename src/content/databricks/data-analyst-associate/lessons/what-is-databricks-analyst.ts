@@ -58,7 +58,7 @@ export const whatIsDatabricksAnalystLesson: Lesson = {
       id: 'concept-vocabulary',
       type: 'concept',
       title: 'The local names for things you already know',
-      body: '• **Workspace** — the environment you log into. Companies usually run several (dev, test, prod).\n• **SQL editor** — where you write and run SQL. Your home screen.\n• **Notebook** — a document of runnable cells (SQL, Python). Handy for exploring; not required for the exam’s SQL work.\n• **SQL warehouse** — the compute that actually executes your queries. Pick one before you can run anything.\n• **Unity Catalog** — the governance layer that names, secures and tracks every table on the platform. The next lesson is entirely about it.\n• **Delta Lake** — the format every table is stored in: files plus a log that gives them transactions and versions.',
+      body: '• **Workspace** — the environment you log into. Companies usually run several (dev, test, prod).\n• **SQL editor** — where you write and run SQL. Your home screen.\n• **Notebook** — a document of runnable cells (SQL, Python). Handy for exploring; not required for the exam’s SQL work.\n• **SQL warehouse** — the compute that actually executes your queries. Pick one before you can run anything.\n• **Unity Catalog** — the layer for **data governance**: controlling who can access which data, and recording where data came from and who used it. The next lesson covers Unity Catalog.\n• **Delta Lake** — the format every table is stored in: files plus a log that gives them transactions and versions.',
       takeaways: [
         'You work in a **workspace**, write in the **SQL editor**, and run on a **SQL warehouse**.',
       ],
@@ -145,7 +145,7 @@ export const whatIsDatabricksAnalystLesson: Lesson = {
         d: 'Notebooks are one surface among several; SQL and Unity Catalog governance are central.',
       },
       explanation:
-        'The platform is open storage in **your** cloud account, plus the pieces you meet over the next lessons: **Delta Lake** (the table format), **Unity Catalog** (governance), **Databricks SQL** (querying), and **Mosaic AI** (AI).',
+        'The platform is open storage in **your** cloud account, plus the pieces you meet over the next lessons: **Delta Lake** (the table format), **Unity Catalog** (governance), **Databricks SQL** (the SQL editor, SQL warehouses and dashboards), and **Mosaic AI** (AI).',
       examObjective:
         'Describe the core components of the Databricks Intelligence Platform, including Mosaic AI, DeltaLive tables, Lakeflow Jobs, Data Intelligence Engine, Delta Lake, Unity Catalog, and Databricks SQL.',
     },

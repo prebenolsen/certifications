@@ -92,13 +92,13 @@ export const embeddingsVectorsLesson: Lesson = {
       myth:
         'Cosine similarity is the standard for text embeddings, so I will select cosine in the index configuration and move on.',
       reality:
-        '**Mosaic AI Vector Search** (renamed **Databricks AI Search** in the current docs) uses **HNSW with L2 distance**.\n\nTo get cosine behavior you **normalize the embeddings first** — once vectors are unit length, L2 ranking and cosine ranking produce the same order. The metric is not a dropdown you flip; it is a property of how you prepared the vectors.\n\nThe deeper point: cosine ignores magnitude and compares direction only. If your vectors are not normalized, L2 and cosine can genuinely disagree.',
+        '**Mosaic AI Vector Search** (renamed **Databricks AI Search** in the current docs) is the managed vector database on Databricks. It uses **HNSW with L2 distance**.\n\nTo get cosine behavior you **normalize the embeddings first** — once vectors are unit length, L2 ranking and cosine ranking produce the same order. The metric is not a dropdown you flip; it is a property of how you prepared the vectors.\n\nThe deeper point: cosine ignores magnitude and compares direction only. If your vectors are not normalized, L2 and cosine can genuinely disagree.',
     },
     {
       id: 'concept-model-choice',
       type: 'concept',
       title: 'Choosing an embedding model',
-      body: 'Embedding models differ in ways that matter operationally:\n\n• **Dimensions** — more can capture more nuance, but costs more storage and slower search.\n• **Max input length** — feed it more text than it accepts and the rest is silently truncated. This is what ties embeddings to your chunking strategy.\n• **Domain fit** — a general model may not separate specialized jargon well.\n\nOn Databricks you either let the platform compute embeddings via **Foundation Model APIs**, or supply your own from a serving endpoint.',
+      body: 'Embedding models differ in ways that matter operationally:\n\n• **Dimensions** — more can capture more nuance, but costs more storage and slower search.\n• **Max input length** — feed it more text than it accepts and the rest is silently truncated. This is what ties embeddings to your chunking strategy.\n• **Domain fit** — a general model may not separate specialized jargon well.\n\nOn Databricks you either let the platform compute embeddings via **Foundation Model APIs** (ready-to-use models hosted by Databricks), or supply your own from a serving endpoint. The last lesson in this module covers both.',
       takeaways: [
         'Dimensions trade nuance against cost and speed.',
         'The model’s **max input length** constrains your chunk size.',
@@ -167,7 +167,7 @@ export const embeddingsVectorsLesson: Lesson = {
         'The model’s max input length is what links embeddings to your chunking strategy.',
       ],
       closing:
-        'You can now find the right text. Next: **when** putting that text in front of the model is the right move at all — RAG, fine-tuning, or just a better prompt.',
+        'You can now find the right text. Next: **when** putting that text in front of the model is the right move at all — RAG, **fine-tuning** (training the model further on your own examples), or just a better prompt.',
     },
   ],
 }

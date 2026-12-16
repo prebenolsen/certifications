@@ -31,7 +31,7 @@ export const sparkUiBottlenecksLesson: Lesson = {
       id: 'concept-where-ui',
       type: 'concept',
       title: 'Where the Spark UI lives',
-      body: 'The **Spark UI** is the web interface Spark serves for every running application. It records every job, stage and task from *how Spark runs your code*, with timings and data volumes.\n\nOn Databricks classic compute you reach it three ways:\n\n• the **Spark UI** tab on the compute’s page;\n• the **Spark Jobs** link under a notebook cell that triggered work;\n• the **Spark UI** link on a job task run that used classic compute.\n\n**Serverless compute has no Spark UI.** Serverless notebooks, jobs and pipelines, and SQL warehouses, expose the **query profile** instead (later in this lesson).',
+      body: 'The **Spark UI** is the web interface Spark serves for every running application. The Spark UI records every job, stage and task from *how Spark runs your code*, with timings and data volumes.\n\nOn Databricks classic compute you reach the Spark UI three ways:\n\n• the **Spark UI** tab on the compute’s page;\n• the **Spark Jobs** link under a notebook cell that triggered work;\n• the **Spark UI** link on a job task run that used classic compute.\n\n**Serverless compute has no Spark UI.** Serverless notebooks, jobs and pipelines, and SQL warehouses, expose the **query profile** instead (later in this lesson).',
       takeaways: [
         'Classic compute: Spark UI tab, cell “Spark Jobs” link, or job task run.',
         'Serverless and SQL warehouses: no Spark UI → **query profile**.',
@@ -69,7 +69,7 @@ export const sparkUiBottlenecksLesson: Lesson = {
       id: 'concept-stage-page',
       type: 'concept',
       title: 'The Summary Metrics table',
-      body: 'A stage’s detail page summarizes all its tasks as **Min / 25th percentile / Median / 75th percentile / Max** for each metric. The metrics are **duration**, **GC time**, **shuffle read** and **shuffle write** (size and records), **spill (memory)**, **spill (disk)** and **peak execution memory**.\n\nRead it across a row. In a healthy stage, values grow gently from min to max. **Max far above the 75th percentile** means a few tasks do much more than the rest. Databricks’ own rule of thumb: if Max duration exceeds the 75th percentile by **50% or more**, the stage might have skew.',
+      body: 'A stage’s detail page summarizes all its tasks as **Min / 25th percentile / Median / 75th percentile / Max** for each metric. The metrics are **duration**, **GC time**, **shuffle read** and **shuffle write** (size and records), **spill (memory)**, **spill (disk)** and **peak execution memory**.\n\nRead the table across a row. In a healthy stage, values grow gently from min to max. **Max far above the 75th percentile** means a few tasks do much more than the rest. Databricks’ own rule of thumb: if Max duration exceeds the 75th percentile by **50% or more**, the stage might have skew.',
       takeaways: [
         'Every task metric shown as min / 25th / median / 75th / max.',
         'Even spread = uniform work. Max ≫ 75th percentile = **skew**.',
@@ -92,7 +92,7 @@ export const sparkUiBottlenecksLesson: Lesson = {
       id: 'concept-shuffle',
       type: 'concept',
       title: 'Shuffle: seeing the expensive step',
-      body: 'A **shuffle** is the data movement every wide transformation (join, groupBy, distinct, orderBy) needs. Each task writes its rows grouped by key, and the next stage’s tasks fetch them over the network. A stage boundary falls there.\n\nIn the UI, a stage’s **Shuffle Write** is what it handed on; the next stage’s **Shuffle Read** is what it pulled in. Gigabytes there on a job with small output mean too much data is traveling. The fixes shrink or avoid the shuffle: filter and select columns *before* the join or aggregation, and **broadcast** a small table so the big side never moves.',
+      body: 'A **shuffle** is the data movement every wide transformation (join, groupBy, distinct, orderBy) needs. Each task writes its rows grouped by key, and the next stage’s tasks fetch them over the network. Every shuffle creates a stage boundary.\n\nIn the UI, a stage’s **Shuffle Write** is what it handed on; the next stage’s **Shuffle Read** is what it pulled in. Gigabytes of shuffle on a job with small output mean too much data is traveling. The fixes shrink or avoid the shuffle: filter and select columns *before* the join or aggregation, and **broadcast** a small table so the big side never moves.',
       takeaways: [
         'Shuffle Write (sending stage) → Shuffle Read (receiving stage).',
         'Cost = disk + network + serialization of the moved rows.',
@@ -103,7 +103,7 @@ export const sparkUiBottlenecksLesson: Lesson = {
       id: 'concept-skew',
       type: 'concept',
       title: 'Skew: when one key is a whale',
-      body: 'After a shuffle, all rows with the same key go to the same task. If one key holds vastly more rows (one huge customer, `country = \'US\'`, or a pile of `NULL` keys), its task gets vastly more data. That is **data skew**.\n\nThe signature: **min, 25th and median look normal; max is enormous**, in both duration and shuffle read. The fixes split the whale. **Adaptive Query Execution (AQE)** is Spark’s runtime re-optimizer, on by default on Databricks. It detects oversized join partitions and splits them automatically. **Salting** is the manual fallback: add a random suffix to the hot key so it spreads over several tasks.',
+      body: 'After a shuffle, all rows with the same key go to the same task. If one key holds vastly more rows (one huge customer, `country = \'US\'`, or a pile of `NULL` keys), its task gets vastly more data. This imbalance is **data skew**.\n\nThe signature: **min, 25th and median look normal; max is enormous**, in both duration and shuffle read. The fixes split the whale. **Adaptive Query Execution (AQE)** is Spark’s runtime re-optimizer, on by default on Databricks. AQE detects oversized join partitions and splits them automatically. **Salting** is the manual fallback: add a random suffix to the hot key so it spreads over several tasks.',
       takeaways: [
         'Skew = a few tasks get most of the data.',
         'Signature: max ≫ median in duration and shuffle read.',
@@ -123,7 +123,7 @@ export const sparkUiBottlenecksLesson: Lesson = {
       id: 'concept-spill',
       type: 'concept',
       title: 'Spill: when execution memory runs out',
-      body: 'Each executor reserves **execution memory** for shuffles, joins, sorts and aggregations. When a task’s working set doesn’t fit, Spark **spills**: it writes part of it to local disk and reads it back later, sometimes repeatedly. The task still succeeds, slowly.\n\nSpill is a symptom. The causes, most likely first: partitions too large (too few of them), skew concentrating data in one task, then truly undersized executor memory.',
+      body: 'Each executor reserves **execution memory** for shuffles, joins, sorts and aggregations. When a task’s working set doesn’t fit, Spark **spills**: it writes part of the working set to local disk and reads that part back later, sometimes repeatedly. The task still succeeds, slowly.\n\nSpill is a symptom. The causes, most likely first: partitions too large (too few of them), skew concentrating data in one task, then truly undersized executor memory.',
       takeaways: [
         'Spill = disk I/O standing in for missing execution memory.',
         'Usually too-large partitions or skew, not “not enough RAM”.',
@@ -146,13 +146,13 @@ export const sparkUiBottlenecksLesson: Lesson = {
       title: '“Spill (memory) means it stayed in memory”',
       myth: '“Spill (memory) is 8 GB but Spill (disk) is only 1 GB, so most of the data was kept in RAM and the stage is mostly fine.”',
       reality:
-        'Both figures measure the **same** spilled data: 8 GB as it looked in memory, 1 GB once serialized and compressed on disk. All of it went to disk and came back. The stage needs smaller partitions or a skew fix. The ratio between the two numbers only measures compression.',
+        'Both figures measure the **same** spilled data: 8 GB as it looked in memory, 1 GB once serialized and compressed on disk. All of the spilled data went to disk and came back. The stage needs smaller partitions or a skew fix. The ratio between the two numbers only measures compression.',
     },
     {
       id: 'concept-query-profile',
       type: 'concept',
       title: 'No Spark UI? The query profile',
-      body: 'On **serverless compute** and **SQL warehouses** the diagnostic tool is the **query profile**: a graph of the query’s operators (scan, filter, join, aggregate, exchange). Each operator shows **time spent, rows in and out, and peak memory**. Scans also show **bytes read and the share of files pruned**.\n\nOpen it from **Query History** (“See query profile”), from a serverless notebook cell (“See performance”), or from a pipeline or job run. The questions match the Spark UI: which operator dominates, did the scan prune files, did a join explode rows. A query answered from the result cache has no profile, because nothing ran.',
+      body: 'On **serverless compute** and **SQL warehouses** the diagnostic tool is the **query profile**: a graph of the query’s operators (scan, filter, join, aggregate, exchange). Each operator shows **time spent, rows in and out, and peak memory**. Scans also show **bytes read and the share of files pruned**.\n\nOpen the query profile from **Query History** (“See query profile”), from a serverless notebook cell (“See performance”), or from a pipeline or job run. The questions match the Spark UI: which operator dominates, did the scan prune files, did a join explode rows. A query answered from the result cache has no profile, because nothing ran.',
       takeaways: [
         'Serverless and SQL warehouses → query profile, not Spark UI.',
         'Look for the dominant operator, poor file pruning, row explosions.',
@@ -165,7 +165,7 @@ export const sparkUiBottlenecksLesson: Lesson = {
         'A data engineer running a slow query in a serverless notebook should open the Spark UI’s Stages tab to check for skew.',
       answer: false,
       explanation:
-        'Serverless compute does not expose the Spark UI; it exists only on classic compute. For serverless notebooks, jobs and pipelines, and for SQL warehouses, use the **query profile**, which shows each operator’s time, rows, memory and file pruning.',
+        'Serverless compute does not expose the Spark UI; the Spark UI exists only on classic compute. For serverless notebooks, jobs and pipelines, and for SQL warehouses, use the **query profile**, which shows each operator’s time, rows, memory and file pruning.',
     },
     {
       id: 'diagram-triage',
@@ -207,11 +207,11 @@ export const sparkUiBottlenecksLesson: Lesson = {
       optionFeedback: {
         a: 'The slow work is one task on one core. Extra executors sit idle while it runs.',
         b: 'Max ≫ median is skew. AQE’s skew-join handling splits the oversized partition at runtime, and it is the built-in fix to confirm first.',
-        c: 'Fewer partitions make each one *bigger*, so the whale task gets worse.',
+        c: 'Fewer partitions make each partition *bigger*, so the whale task gets worse.',
         d: 'Salting works, but it is the manual fallback when AQE’s automatic handling isn’t enough, not the first move.',
       },
       explanation:
-        'Normal min/median with a huge max in duration and shuffle read is the signature of **data skew**: one key’s rows all landed in one task. Spark’s **Adaptive Query Execution** detects oversized join partitions at runtime and splits them. It is on by default on Databricks, so confirm it is active before hand-writing salt keys. More executors cannot speed up a single task, and fewer shuffle partitions make it bigger.',
+        'Normal min/median with a huge max in duration and shuffle read is the signature of **data skew**: one key’s rows all landed in one task. Spark’s **Adaptive Query Execution** detects oversized join partitions at runtime and splits them. AQE is on by default on Databricks, so confirm it is active before hand-writing salt keys. More executors cannot speed up a single task, and fewer shuffle partitions make the oversized partition even bigger.',
       examObjective:
         'Identify common performance bottlenecks such as data skew, shuffling, and disk spilling by interpreting stage-level metrics in the Spark UI.',
     },
@@ -234,7 +234,7 @@ export const sparkUiBottlenecksLesson: Lesson = {
         d: 'Caching the input does not change how much data each post-shuffle task must aggregate.',
       },
       explanation:
-        'Uniform metrics with spill in **every** task mean partitions are too big, not skewed. `spark.sql.shuffle.partitions` sets how many partitions a shuffle produces. At 20, each holds ~3 GB and overflows execution memory to disk. Raising it, or using `auto` so Databricks sizes partitions, gives each task a working set that fits in memory.',
+        'Uniform metrics with spill in **every** task mean partitions are too big, not skewed. `spark.sql.shuffle.partitions` sets how many partitions a shuffle produces. At 20 partitions, each holds ~3 GB and overflows execution memory to disk. Raising the setting, or using `auto` so Databricks sizes partitions, gives each task a working set that fits in memory.',
       examObjective:
         'Identify common performance bottlenecks such as data skew, shuffling, and disk spilling by interpreting stage-level metrics in the Spark UI.',
     },

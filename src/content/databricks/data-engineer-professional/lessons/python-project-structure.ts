@@ -47,7 +47,7 @@ export const pythonProjectStructureLesson: Lesson = {
       id: 'example-layout',
       type: 'example',
       title: 'A bundle-ready layout',
-      intro: 'One repo, clean separation of package / notebooks / bundle config:',
+      intro: 'One repo, clean separation of package, notebooks and bundle config. A **Databricks Asset Bundle** describes a project’s code, jobs and pipelines in YAML files, so one command deploys them all together. Module 9 covers bundles in detail.',
       code: {
         language: 'text',
         content:

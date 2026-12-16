@@ -58,7 +58,7 @@ export const unityNamespaceLesson: Lesson = {
         'To fully qualify a table you only need `schema.table` in Unity Catalog.',
       answer: false,
       explanation:
-        'Unity Catalog uses **three** levels: `catalog.schema.table`. The two-part `schema.table` form was the norm in the older Hive metastore. If you omit the catalog, Databricks fills in your *current* catalog for you — which can point you at the wrong table.',
+        'Unity Catalog uses **three** levels: `catalog.schema.table`. The two-part `schema.table` form was the norm in the older **Hive metastore**, the separate table catalog each workspace had before Unity Catalog. If you omit the catalog, Databricks fills in your *current* catalog for you — which can point you at the wrong table.',
     },
     {
       id: 'concept-managed-external',

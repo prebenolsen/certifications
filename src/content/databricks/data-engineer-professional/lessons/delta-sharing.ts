@@ -140,7 +140,7 @@ export const deltaSharingLesson: Lesson = {
         'D2O: recipient anywhere; a credential file + open-protocol client.',
         'Revoke instantly by dropping the grant; one source of truth stays intact.',
       ],
-      closing: 'Next: querying data you don’t even own — Lakehouse Federation. 🌐',
+      closing: 'Next: **Lakehouse Federation**, which queries an external database in place, without copying its data into Databricks. 🌐',
     },
   ],
 }

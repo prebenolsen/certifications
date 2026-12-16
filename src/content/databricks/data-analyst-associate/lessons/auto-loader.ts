@@ -49,7 +49,7 @@ export const autoLoaderLesson: Lesson = {
       id: 'concept-streaming-table',
       type: 'concept',
       title: 'The analyst’s way to use it: a streaming table',
-      body: 'You do not have to write Spark code. A **streaming table** is a Unity Catalog table you declare in SQL that keeps loading new data on a schedule:\n\n`CREATE OR REFRESH STREAMING TABLE … AS SELECT * FROM STREAM read_files(…)`\n\nEach refresh processes only rows that arrived since the last one and appends them. The refresh runs on **serverless compute**, not on your SQL warehouse — so warehouse size does not limit it.',
+      body: 'You do not have to write Spark code. A **streaming table** is a Unity Catalog table you declare in SQL that keeps loading new data on a schedule:\n\n`CREATE OR REFRESH STREAMING TABLE … AS SELECT * FROM STREAM read_files(…)`\n\nEach refresh processes only rows that arrived since the last one and appends them. The refresh runs on **serverless compute** (machines that Databricks starts and manages for you), not on your SQL warehouse — so warehouse size does not limit it.',
       takeaways: [
         'A streaming table wraps Auto Loader in one SQL statement.',
         'Each refresh appends only new data.',

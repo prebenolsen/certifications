@@ -36,7 +36,7 @@ export const declarativePipelinesLesson: Lesson = {
       id: 'concept-what',
       type: 'concept',
       title: 'Define tables, not steps',
-      body: 'In a declarative pipeline you write **streaming tables** and **materialized views** as SQL or Python queries. The runtime reads the queries, builds the dependency graph automatically, and manages execution order, checkpoints, incremental reads, and retries.\n\nYou don’t call one notebook after another — you declare the target tables and their sources.',
+      body: 'In a declarative pipeline you write **streaming tables** and **materialized views** as SQL or Python queries. A streaming table processes only new rows on each run; a materialized view stores a query’s result and keeps that result up to date. The next lesson compares the two.\n\nThe runtime reads the queries, builds the dependency graph automatically, and manages execution order, checkpoints, incremental reads, and retries.\n\nYou don’t call one notebook after another — you declare the target tables and their sources.',
       takeaways: [
         'Each dataset is defined as a query over its sources.',
         'The engine derives the DAG and execution order.',

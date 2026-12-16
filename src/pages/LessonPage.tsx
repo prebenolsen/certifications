@@ -38,7 +38,7 @@ export function LessonPage() {
       key={`${certId}/${lessonId}`}
       certId={certId}
       lesson={found.lesson}
-      moduleTitle={found.module.title}
+      module={found.module}
       moduleStats={{ completed: moduleStats.completedLessons, total: moduleStats.totalPlayable }}
       onExit={() => navigate(`/cert/${certId}/module/${moduleId}`)}
       next={next}

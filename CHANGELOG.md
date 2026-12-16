@@ -17,8 +17,33 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
 
 ## [Unreleased]
 
+### Added
+
+- **Module timer.** The lesson player shows the time spent next to the estimated
+  time, for the lesson and for the completed lessons in the module. The timer
+  pauses when the tab is hidden or after two minutes without input, and counts
+  only the first time through a lesson. The learner can hide the timer; the time
+  is still measured.
+- **Result card at the end of a module:** total time spent, total estimated time,
+  and both times per lesson. Also shown on the module page. Lessons completed
+  before the timer existed are left out of the comparison.
+- **Estimated time per module**, on the module cards and the module page.
+- `supabase/04_lesson_time.sql`: an optional table that syncs lesson times for
+  signed-in users. Until the file is run, times stay in the browser.
+
 ### Changed
 
+- **Module labels no longer show exam sections.** "Module 6 · Section 3 ·
+  Section 6" read as parts of our own course. `examSections` stays in the data
+  for authors.
+- **"Name the thing" applied to all 44 Data Engineer Associate lessons.** Vague
+  "it", "this" and "they" are replaced with the noun, and bare numbers have
+  units. No card id, answer or code sample changed.
+- **Every glossary term is now introduced before use, in every course.** The
+  report went from 16 ⚠️ and 6 ❌ to none. Terms are briefly defined at first
+  mention, with a pointer to the lesson that covers them. *Data governance* is
+  also defined in the Intro, Data Analyst and Generative AI courses, and the
+  Generative AI course now says what Databricks is (48 → 49 cards).
 - **Course cards show our content, not the official exam.** The home page showed
   the exam's 45 questions and 90 minutes as if they described the course. Each
   card now shows its modules, the number of questions written, and an estimated
@@ -65,8 +90,7 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
   `CLAUDE.md` and `docs/AUTHORING.md`.
 - **New writing rule: name the thing instead of writing "it".** Lessons repeat the
   noun ("Dropping a managed table deletes the data") rather than rely on a
-  pronoun. In `CLAUDE.md` and `docs/AUTHORING.md`; existing lessons have not been
-  revised for it yet.
+  pronoun. In `CLAUDE.md` and `docs/AUTHORING.md`.
 - **American spelling across all content** (185 words), matching Databricks' docs
   and the exams. Card ids keep their original spelling so saved links still work.
 - Module 3 of the Data Engineer Associate is now *Transforming with PySpark &

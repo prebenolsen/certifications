@@ -26,7 +26,7 @@ export const deltaWritesMergeLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'Same data, four different intentions',
-      body: 'Every write to a table answers one question: **what should happen to the rows already there?**\n\n• Keep them and add more → **append**.\n• Throw them all away and replace → **overwrite**.\n• Replace only one slice (yesterday) → **selective overwrite**.\n• Update the ones that changed, insert the new ones → **upsert**.\n\nPick the wrong one and the job still succeeds, with doubled rows or vanished history. The exam tests these distinctions, usually by showing SQL and asking what the table contains afterwards.',
+      body: 'Every write to a table answers one question: **what should happen to the rows already there?**\n\n• Keep the existing rows and add more → **append**.\n• Replace all the existing rows → **overwrite**.\n• Replace only one slice (yesterday) → **selective overwrite**.\n• Update the rows that changed, insert the new rows → **upsert**.\n\nPick the wrong intention and the job still succeeds, with doubled rows or vanished history. The exam tests these distinctions, usually by showing SQL and asking what the table contains afterwards.',
       atWork:
         'A re-run of a failed job is the moment the choice matters: an append run twice doubles the data; an overwrite or MERGE run twice gives the same result.',
     },
@@ -34,31 +34,31 @@ export const deltaWritesMergeLesson: Lesson = {
       id: 'concept-insert-into',
       type: 'concept',
       title: 'INSERT INTO: append',
-      body: '`INSERT INTO t SELECT …` or `INSERT INTO t VALUES (…)` **adds** rows; existing rows are untouched. Each statement commits one new table version.\n\nName the target columns when you can: `INSERT INTO t (id, name) VALUES (…)`. Without a list, values map **by position**, and a column-count mismatch fails ("target has 3 columns but inserted data has 2"). Omitted columns get their default value or null; identity and generated columns are computed.\n\nAppending is **not idempotent**: run the same `INSERT` twice and the rows are there twice.',
+      body: '`INSERT INTO t SELECT …` or `INSERT INTO t VALUES (…)` **adds** rows; existing rows are untouched. Each statement commits one new table version.\n\nName the target columns when you can: `INSERT INTO t (id, name) VALUES (…)`. Without a column list, values map **by position**, and a column-count mismatch fails ("target has 3 columns but inserted data has 2"). Omitted columns get their default value or null; identity and generated columns are computed.\n\nAppending is **not idempotent**: run the same `INSERT` twice and the rows are there twice.',
       takeaways: [
         'INSERT INTO = append; one version per statement.',
         'Prefer an explicit column list over position.',
-        'Re-running duplicates the data.',
+        'Re-running an INSERT INTO duplicates the data.',
       ],
     },
     {
       id: 'concept-insert-overwrite',
       type: 'concept',
       title: 'INSERT OVERWRITE: replace the rows, keep the table',
-      body: '`INSERT OVERWRITE t SELECT …` **replaces all existing rows** with the query result, atomically. A table with 20 rows overwritten with 9 has **9** rows, not 29.\n\nEverything except the rows survives: the **schema**, constraints, properties, comments, grants and history. The old rows stay reachable by time travel until VACUUM removes their files.\n\nBecause the schema is kept, the new data must fit it. `INSERT OVERWRITE` cannot change column types or add columns.',
+      body: '`INSERT OVERWRITE t SELECT …` **replaces all existing rows** with the query result, atomically. A table with 20 rows overwritten with 9 rows has **9** rows afterwards, not 29.\n\nEverything except the rows survives: the **schema**, constraints, properties, comments, grants and history. The old rows stay reachable by time travel until VACUUM removes their files.\n\nBecause the schema is kept, the new data must fit it. `INSERT OVERWRITE` cannot change column types or add columns.',
       takeaways: [
         'INSERT OVERWRITE = truncate + insert, in one atomic commit.',
-        'Schema and table definition unchanged.',
-        'Idempotent: running it twice gives the same table.',
+        'INSERT OVERWRITE leaves the schema and table definition unchanged.',
+        'Idempotent: running the same INSERT OVERWRITE twice gives the same table.',
       ],
     },
     {
       id: 'concept-create-replace',
       type: 'concept',
       title: 'CREATE OR REPLACE, CTAS, IF NOT EXISTS',
-      body: '• **`CREATE TABLE t AS SELECT …`** (CTAS) creates a table whose schema is inferred from the query, filled with its result. It **fails if `t` exists**.\n• **`CREATE OR REPLACE TABLE t …`** replaces the **definition and the data**: new columns, new types, new rows. On Delta it is a new version of the **same** table, so `DESCRIBE HISTORY` and time travel still show what came before. That beats `DROP TABLE` + `CREATE TABLE`, which destroys the history and briefly leaves readers with no table.\n• **`CREATE TABLE IF NOT EXISTS t …`** does **nothing** if `t` exists, even if its schema differs from your statement.',
+      body: '• **`CREATE TABLE t AS SELECT …`** (CTAS) creates a table whose schema is inferred from the query, filled with its result. CTAS **fails if `t` exists**.\n• **`CREATE OR REPLACE TABLE t …`** replaces the **definition and the data**: new columns, new types, new rows. On Delta it is a new version of the **same** table, so `DESCRIBE HISTORY` and time travel still show what came before. Replacing the table beats `DROP TABLE` + `CREATE TABLE`, which destroys the history and briefly leaves readers with no table.\n• **`CREATE TABLE IF NOT EXISTS t …`** does **nothing** if `t` exists, even if its schema differs from your statement.',
       takeaways: [
-        'CTAS: new table from a query; errors if it exists.',
+        'CTAS: new table from a query; errors if the table exists.',
         'CREATE OR REPLACE: new schema + data, history kept.',
         'IF NOT EXISTS: silent no-op when the table exists.',
       ],
@@ -105,10 +105,10 @@ export const deltaWritesMergeLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'That would be `INSERT INTO`. Overwrite replaces the existing rows.',
+        a: '29 rows would be the result of `INSERT INTO`. Overwrite replaces the existing rows.',
         b: 'INSERT OVERWRITE replaces all rows atomically, keeps the table definition, and commits a new version, so earlier versions remain queryable until VACUUM.',
         c: 'Nothing is dropped. The overwrite is one more version in the same table’s history.',
-        d: 'That describes `INSERT OVERWRITE DIRECTORY`, which exports query results as files.',
+        d: 'Writing files to a directory is what `INSERT OVERWRITE DIRECTORY` does: it exports query results.',
       },
       explanation:
         '`INSERT OVERWRITE <table>` truncates and inserts in one Delta commit. The row count becomes the query’s row count, the schema and properties stay, and the previous version remains available for time travel.',
@@ -119,7 +119,7 @@ export const deltaWritesMergeLesson: Lesson = {
       id: 'concept-dataframe-writes',
       type: 'concept',
       title: 'The same choices from a DataFrame',
-      body: '`df.write.mode(…).saveAsTable("cat.schema.t")` maps onto the SQL commands:\n\n• `mode("append")` = `INSERT INTO`.\n• `mode("overwrite")` = replace all rows (like `INSERT OVERWRITE`).\n• `mode("error")` / `"errorifexists"` is the **default**: fail if the table exists.\n• `mode("ignore")`: do nothing if it exists (like `IF NOT EXISTS`).\n\nTwo options change the schema rules. `.option("mergeSchema", "true")` lets an append or overwrite **add** new columns. `.option("overwriteSchema", "true")` lets an overwrite **replace** the schema entirely (renamed or retyped columns).',
+      body: '`df.write.mode(…).saveAsTable("cat.schema.t")` maps onto the SQL commands:\n\n• `mode("append")` = `INSERT INTO`.\n• `mode("overwrite")` = replace all rows (like `INSERT OVERWRITE`).\n• `mode("error")` / `"errorifexists"` is the **default**: fail if the table exists.\n• `mode("ignore")`: do nothing if the table exists (like `IF NOT EXISTS`).\n\nTwo options change the schema rules. `.option("mergeSchema", "true")` lets an append or overwrite **add** new columns. `.option("overwriteSchema", "true")` lets an overwrite **replace** the schema entirely (renamed or retyped columns).',
       takeaways: [
         'Default write mode errors if the table exists.',
         'append / overwrite / ignore mirror INSERT / INSERT OVERWRITE / IF NOT EXISTS.',
@@ -130,10 +130,10 @@ export const deltaWritesMergeLesson: Lesson = {
       id: 'concept-replace-where',
       type: 'concept',
       title: 'Replacing one slice: REPLACE WHERE',
-      body: 'Reprocessing yesterday shouldn’t rewrite three years of data. A **selective overwrite** replaces only the rows matching a predicate:\n\n`INSERT INTO sales REPLACE WHERE sale_date = \'2026-12-11\' SELECT * FROM staging_sales`\n\nPython: `.mode("overwrite").option("replaceWhere", "sale_date = \'2026-12-11\'")`.\n\nIt is atomic and idempotent (a re-run replaces the same slice again), and the table **doesn’t need to be partitioned** on the predicate column. As a safety check, the write **fails** if the new data contains rows outside the predicate. Newer runtimes add `REPLACE USING (cols)`, which replaces the rows whose key values appear in the new data. The older "dynamic partition overwrite" setting is now legacy.',
+      body: 'Reprocessing yesterday shouldn’t rewrite three years of data. A **selective overwrite** replaces only the rows matching a predicate:\n\n`INSERT INTO sales REPLACE WHERE sale_date = \'2026-12-11\' SELECT * FROM staging_sales`\n\nPython: `.mode("overwrite").option("replaceWhere", "sale_date = \'2026-12-11\'")`.\n\nA selective overwrite is atomic and idempotent (a re-run replaces the same slice again), and the table **doesn’t need to be partitioned** on the predicate column. As a safety check, the write **fails** if the new data contains rows outside the predicate. Newer runtimes add `REPLACE USING (cols)`, which replaces the rows whose key values appear in the new data. The older "dynamic partition overwrite" setting is now legacy.',
       takeaways: [
         'REPLACE WHERE / replaceWhere = overwrite only matching rows.',
-        'Fails if source rows fall outside the predicate.',
+        'The REPLACE WHERE write fails if source rows fall outside the predicate.',
         'Idempotent re-processing of a day, a region, a batch.',
       ],
     },
@@ -141,7 +141,7 @@ export const deltaWritesMergeLesson: Lesson = {
       id: 'concept-merge',
       type: 'concept',
       title: 'MERGE INTO: upsert by key',
-      body: '`MERGE` compares a **source** (a table, view or query) to a **target** Delta table on a join condition, then decides per row:\n\n• **`WHEN MATCHED [AND cond] THEN UPDATE SET …`** or **`DELETE`**: the key exists in both.\n• **`WHEN NOT MATCHED [AND cond] THEN INSERT …`**: the key is only in the source.\n• **`WHEN NOT MATCHED BY SOURCE [AND cond] THEN DELETE`** or **`UPDATE`**: the key is only in the target (gone from the source).\n\n`UPDATE SET *` and `INSERT *` copy every column by name. Clauses are checked in order; with several `WHEN MATCHED` clauses, all but the last need a condition. The whole MERGE is one atomic commit.',
+      body: '`MERGE` compares a **source** (a table, view or query) to a **target** Delta table on a join condition, then decides per row:\n\n• **`WHEN MATCHED [AND cond] THEN UPDATE SET …`** or **`DELETE`**: the key exists in both source and target.\n• **`WHEN NOT MATCHED [AND cond] THEN INSERT …`**: the key is only in the source.\n• **`WHEN NOT MATCHED BY SOURCE [AND cond] THEN DELETE`** or **`UPDATE`**: the key is only in the target (gone from the source).\n\n`UPDATE SET *` and `INSERT *` copy every column by name. Clauses are checked in order; with several `WHEN MATCHED` clauses, all but the last need a condition. The whole MERGE is one atomic commit.',
       takeaways: [
         'MATCHED → update/delete; NOT MATCHED → insert; NOT MATCHED BY SOURCE → delete/update.',
         '`SET *` / `INSERT *` map all columns by name.',
@@ -158,7 +158,7 @@ export const deltaWritesMergeLesson: Lesson = {
           "CREATE OR REPLACE TEMP VIEW customer_updates AS\nSELECT * FROM crm.bronze.customer_feed\nQUALIFY row_number() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) = 1;\n\nMERGE INTO crm.silver.customers AS t\nUSING customer_updates AS s\nON t.customer_id = s.customer_id\nWHEN MATCHED AND s.op = 'DELETE' THEN DELETE\nWHEN MATCHED THEN UPDATE SET *\nWHEN NOT MATCHED AND s.op <> 'DELETE' THEN INSERT *;",
       },
       explanation:
-        'The temp view deduplicates the source to one row per key first. The first `WHEN MATCHED` has a condition, so a second one can follow. This is a hand-written **CDC apply**: deletes, updates and inserts from one change feed in one commit.',
+        'The temp view deduplicates the source to one row per key first. The first `WHEN MATCHED` has a condition, so a second `WHEN MATCHED` can follow. This MERGE is a hand-written **CDC apply**: deletes, updates and inserts from one change feed in one commit.',
     },
     {
       id: 'concept-merge-patterns',
@@ -192,12 +192,12 @@ export const deltaWritesMergeLesson: Lesson = {
       correct: ['a'],
       optionFeedback: {
         a: 'Id 2 matched → updated; id 4 only in source → inserted; ids 1 and 3 only in target → deleted by `NOT MATCHED BY SOURCE`.',
-        b: 'That would be the result without the `WHEN NOT MATCHED BY SOURCE THEN DELETE` clause.',
+        b: 'All four ids would be the result without the `WHEN NOT MATCHED BY SOURCE THEN DELETE` clause.',
         c: 'Id 2 matched, so `UPDATE SET *` replaced its price.',
         d: 'Ids 1 and 3 are exactly the rows the BY SOURCE clause deletes.',
       },
       explanation:
-        '`WHEN MATCHED` acts on keys in both tables, `WHEN NOT MATCHED` (by target) on keys only in the source, and `WHEN NOT MATCHED BY SOURCE` on keys only in the target. Together they make the target an exact copy of the snapshot in one atomic commit.',
+        '`WHEN MATCHED` acts on keys in both tables, `WHEN NOT MATCHED` (by target) on keys only in the source, and `WHEN NOT MATCHED BY SOURCE` on keys only in the target. Together the three clauses make the target an exact copy of the snapshot in one atomic commit.',
       examObjective:
         'Apply data quality checks and validation rules to ensure reliable Silver and Gold datasets.',
     },
@@ -205,7 +205,7 @@ export const deltaWritesMergeLesson: Lesson = {
       id: 'concept-update-delete',
       type: 'concept',
       title: 'UPDATE and DELETE',
-      body: 'Delta tables support row-level DML that plain Parquet files cannot:\n\n• `UPDATE t SET status = \'closed\' WHERE closed_at IS NOT NULL`\n• `DELETE FROM t WHERE event_date < \'2020-01-01\'`\n\n**`DELETE FROM t` with no `WHERE` deletes every row.** The table and schema remain; it is not a `DROP`. Like every write it is a new version, so `RESTORE` can undo it until VACUUM removes the old files.\n\nThese commands, like `MERGE`, need a Delta table. Non-Delta external tables (CSV, plain Parquet) do not support them.',
+      body: 'Delta tables support row-level DML that plain Parquet files cannot:\n\n• `UPDATE t SET status = \'closed\' WHERE closed_at IS NOT NULL`\n• `DELETE FROM t WHERE event_date < \'2020-01-01\'`\n\n**`DELETE FROM t` with no `WHERE` deletes every row.** The table and schema remain; it is not a `DROP`. Like every write, a `DELETE` creates a new version, so `RESTORE` can undo the delete until VACUUM removes the old files.\n\nThese commands, like `MERGE`, need a Delta table. Non-Delta external tables (CSV, plain Parquet) do not support these commands.',
       takeaways: [
         'DELETE without WHERE = all rows gone, table kept.',
         'Every UPDATE/DELETE is a version; time travel can undo it.',
@@ -216,7 +216,7 @@ export const deltaWritesMergeLesson: Lesson = {
       id: 'concept-schema-evolution',
       type: 'concept',
       title: 'Schema enforcement vs schema evolution',
-      body: 'Delta **enforces** the table’s schema on every write: a DataFrame with an extra column or an incompatible type **fails** instead of silently writing garbage. That default is a feature.\n\nWhen a change is intended, **evolve** the schema explicitly:\n\n• Appends/overwrites: `.option("mergeSchema", "true")`; new columns are added at the end.\n• MERGE: `MERGE WITH SCHEMA EVOLUTION INTO …`.\n• Renames and type changes: overwrite with `overwriteSchema`, or `CREATE OR REPLACE`.\n\nThe session setting `spark.databricks.delta.schema.autoMerge.enabled` also turns evolution on. Databricks now calls it **legacy** and doesn’t recommend it for production; per-write options are explicit. A schema change also stops any stream reading the table.',
+      body: 'Delta **enforces** the table’s schema on every write: a DataFrame with an extra column or an incompatible type **fails** instead of silently writing garbage. That default is a feature.\n\nWhen a change is intended, **evolve** the schema explicitly:\n\n• Appends/overwrites: `.option("mergeSchema", "true")`; new columns are added at the end.\n• MERGE: `MERGE WITH SCHEMA EVOLUTION INTO …`.\n• Renames and type changes: overwrite with `overwriteSchema`, or `CREATE OR REPLACE`.\n\nThe session setting `spark.databricks.delta.schema.autoMerge.enabled` also turns evolution on. Databricks now calls this setting **legacy** and doesn’t recommend it for production; per-write options are explicit. A schema change also stops any stream reading the table.',
       takeaways: [
         'Default = enforcement: mismatched writes fail.',
         'mergeSchema (writes) and WITH SCHEMA EVOLUTION (MERGE) add columns.',
@@ -236,11 +236,11 @@ export const deltaWritesMergeLesson: Lesson = {
       id: 'concept-identity',
       type: 'concept',
       title: 'Identity columns: surrogate keys',
-      body: 'Databricks’ auto-increment is an **identity column**, declared on a `BIGINT`:\n\n• `id BIGINT GENERATED ALWAYS AS IDENTITY`: Delta always assigns the value; **inserting an explicit value fails**. Omit the column in the `INSERT`.\n• `id BIGINT GENERATED BY DEFAULT AS IDENTITY`: assigned only when you don’t supply one.\n• Optional `(START WITH 1 INCREMENT BY 1)`.\n\nValues are unique but **not guaranteed consecutive**; gaps are normal. An identity column can’t be added with `ALTER TABLE` or defined in a CTAS, and is **not** automatically a primary key. Writes that assign identity values cannot run concurrently by default.',
+      body: 'Databricks’ auto-increment is an **identity column**, declared on a `BIGINT`:\n\n• `id BIGINT GENERATED ALWAYS AS IDENTITY`: Delta always assigns the value; **inserting an explicit value fails**. Omit the column in the `INSERT`.\n• `id BIGINT GENERATED BY DEFAULT AS IDENTITY`: Delta assigns a value only when you don’t supply one.\n• Optional `(START WITH 1 INCREMENT BY 1)`.\n\nValues are unique but **not guaranteed consecutive**; gaps are normal. An identity column can’t be added with `ALTER TABLE` or defined in a CTAS, and is **not** automatically a primary key. Writes that assign identity values cannot run concurrently by default.',
       takeaways: [
         'ALWAYS = never supply a value; BY DEFAULT = may supply one.',
-        'Unique, increasing, with gaps.',
-        'Define it at CREATE TABLE; not via ALTER or CTAS.',
+        'Identity values are unique and increasing, with gaps.',
+        'Define an identity column at CREATE TABLE; not via ALTER or CTAS.',
       ],
     },
     {
@@ -257,7 +257,7 @@ export const deltaWritesMergeLesson: Lesson = {
       id: 'concept-defaults-comments',
       type: 'concept',
       title: 'Column defaults and comments',
-      body: '**Defaults** fill a column the `INSERT` leaves out: `created_at TIMESTAMP DEFAULT current_timestamp()`. On Delta this is a **table feature** you must enable first, or the write errors: `TBLPROPERTIES (\'delta.feature.allowColumnDefaults\' = \'supported\')`. On an existing table you **can’t** give a default in `ADD COLUMN`: add the column, then `ALTER TABLE t ALTER COLUMN c SET DEFAULT …`. The default applies to new rows only.\n\n**Comments** document tables and columns in Catalog Explorer. Set them with `amount DOUBLE COMMENT \'Gross, in EUR\'` in the DDL, `COMMENT ON TABLE t IS \'…\'`, or `ALTER TABLE t ALTER COLUMN c COMMENT \'…\'`.',
+      body: '**Defaults** fill a column the `INSERT` leaves out: `created_at TIMESTAMP DEFAULT current_timestamp()`. On Delta, column defaults are a **table feature** you must enable first, or the write errors: `TBLPROPERTIES (\'delta.feature.allowColumnDefaults\' = \'supported\')`. On an existing table you **can’t** give a default in `ADD COLUMN`: add the column, then `ALTER TABLE t ALTER COLUMN c SET DEFAULT …`. The default applies to new rows only.\n\n**Comments** document tables and columns in Catalog Explorer. Set comments with `amount DOUBLE COMMENT \'Gross, in EUR\'` in the DDL, `COMMENT ON TABLE t IS \'…\'`, or `ALTER TABLE t ALTER COLUMN c COMMENT \'…\'`.',
       takeaways: [
         'Defaults need the allowColumnDefaults table feature.',
         'Existing table: ADD COLUMN, then SET DEFAULT; old rows unaffected.',
@@ -282,7 +282,7 @@ export const deltaWritesMergeLesson: Lesson = {
       title: '“INSERT OVERWRITE DIRECTORY loads files into a table”',
       myth: '“`INSERT OVERWRITE DIRECTORY \'/Volumes/…/out\' USING PARQUET SELECT …` is how to load a folder of files.”',
       reality:
-        'It goes the other way: it **exports** a query result **as files** (Parquet, CSV, JSON, text) into a directory, overwriting what is there. No table is created or changed. To load files into a table, use `COPY INTO`, Auto Loader, `read_files`, or a CTAS over the files.',
+        '`INSERT OVERWRITE DIRECTORY` goes the other way: it **exports** a query result **as files** (Parquet, CSV, JSON, text) into a directory, overwriting what is there. No table is created or changed. To load files into a table, use `COPY INTO`, Auto Loader, `read_files`, or a CTAS over the files.',
     },
     {
       id: 'flash-writes',
@@ -299,7 +299,7 @@ export const deltaWritesMergeLesson: Lesson = {
         'CTAS errors if the table exists; IF NOT EXISTS silently does nothing.',
         'DataFrame modes: error (default), append, overwrite, ignore.',
         'REPLACE WHERE / replaceWhere overwrites one slice; fails on rows outside the predicate.',
-        'MERGE: MATCHED, NOT MATCHED, NOT MATCHED BY SOURCE. Deduplicate the source or it fails.',
+        'MERGE: MATCHED, NOT MATCHED, NOT MATCHED BY SOURCE. Deduplicate the source or the MERGE fails.',
         'Schema enforced by default; mergeSchema / WITH SCHEMA EVOLUTION to add columns; autoMerge conf is legacy.',
         'Identity (ALWAYS vs BY DEFAULT, gaps), generated (stored, must match), defaults (table feature), comments.',
       ],

@@ -22,7 +22,7 @@ export const managedExternalTablesLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The DROP that didn’t delete (and the one that did)',
-      body: 'Two engineers each drop a deprecated table. For the first, the data files are gone a week later. For the second, the files sit untouched in an S3 bucket — lucky, because a downstream team still reads them.\n\nSame command, opposite outcomes. The difference is one decision made at creation: **managed or external**.',
+      body: 'Two engineers each drop a deprecated table. For the first engineer, the data files are gone a week later. For the second engineer, the files sit untouched in an S3 bucket — lucky, because a downstream team still reads them.\n\nSame command, opposite outcomes. The difference is one decision made at creation: **managed or external**.',
       atWork:
         'Before dropping any table, know which kind it is (`DESCRIBE TABLE EXTENDED` says). Managed vs external is also a near-certain exam topic.',
     },
@@ -73,7 +73,7 @@ export const managedExternalTablesLesson: Lesson = {
       id: 'concept-managed-features',
       type: 'concept',
       title: 'Why managed is the default',
-      body: 'Because Unity Catalog owns a managed table’s files, it can maintain them. **Predictive optimization** is on by default for managed tables: Databricks automatically runs `OPTIMIZE`, `VACUUM` and statistics collection on tables that need it.\n\nManaged tables are **Delta** unless created `USING iceberg`. An external table can be Delta or a plain file format (CSV, JSON, Parquet…). Only Delta gives it ACID transactions and time travel.',
+      body: 'Because Unity Catalog owns a managed table’s files, it can maintain them. **Predictive optimization** is on by default for managed tables: Databricks automatically runs `OPTIMIZE`, `VACUUM` and statistics collection on tables that need it.\n\nManaged tables are **Delta** unless created `USING iceberg`. An external table can be Delta or a plain file format (CSV, JSON, Parquet…). Only Delta gives an external table ACID transactions and time travel.',
       takeaways: [
         'Managed tables get automatic maintenance (predictive optimization).',
         'Managed formats: Delta (default) or Apache Iceberg.',
@@ -102,7 +102,7 @@ export const managedExternalTablesLesson: Lesson = {
           "-- One-time setup by an admin: a governed path\nCREATE EXTERNAL LOCATION sales_landing\n  URL 's3://acme-sales/landing'\n  WITH (STORAGE CREDENTIAL acme_s3_role);\nGRANT CREATE EXTERNAL TABLE ON EXTERNAL LOCATION sales_landing TO `data_engineers`;\n\n-- Managed: no LOCATION\nCREATE TABLE sales.core.orders (id BIGINT, amount DOUBLE);\n\n-- External: a path inside that external location\nCREATE TABLE sales.core.orders_ext (id BIGINT, amount DOUBLE)\nLOCATION 's3://acme-sales/landing/orders';\n\n-- Modify either the same way\nALTER TABLE sales.core.orders ADD COLUMN currency STRING;\n\n-- Delete: same command, different consequences\nDROP TABLE sales.core.orders;      -- files deleted (recoverable 7 days)\nDROP TABLE sales.core.orders_ext;  -- files stay in the bucket",
       },
       explanation:
-        '`ALTER TABLE`, `INSERT`, `MERGE` and grants behave identically. Only `CREATE` (where the files go) and `DROP` (whether they are removed) differ.',
+        '`ALTER TABLE`, `INSERT`, `MERGE` and grants behave identically on both kinds. Only `CREATE` (where the files go) and `DROP` (whether they are removed) differ.',
     },
     {
       id: 'example-describe',
@@ -121,7 +121,7 @@ export const managedExternalTablesLesson: Lesson = {
       id: 'concept-undrop',
       type: 'concept',
       title: 'DROP on a managed table can be undone — for a while',
-      body: 'Dropping a managed table removes it from the catalog immediately, but the files are not deleted on the spot. Unity Catalog keeps them for a retention window, **7 days by default**, then an asynchronous purge deletes them. The window is configurable per catalog or schema, from 0 hours to 30 days.\n\nWithin that window, **`UNDROP TABLE`** brings the table back with its data, history and grants. `SHOW TABLES DROPPED` lists what can be recovered, with IDs in case several dropped tables share a name.\n\n`UNDROP` also restores a dropped **external** table’s catalog entry; its files were never touched.',
+      body: 'Dropping a managed table removes it from the catalog immediately, but the files are not deleted on the spot. Unity Catalog keeps the files for a retention window, **7 days by default**, then an asynchronous purge deletes them. The window is configurable per catalog or schema, from 0 hours to 30 days.\n\nWithin that window, **`UNDROP TABLE`** brings the table back with its data, history and grants. `SHOW TABLES DROPPED` lists what can be recovered, with IDs in case several dropped tables share a name.\n\n`UNDROP` also restores a dropped **external** table’s catalog entry; its files were never touched.',
       takeaways: [
         'Managed DROP: files kept 7 days by default, then purged.',
         '`UNDROP TABLE name` (or `WITH ID`) restores table, data and grants.',
@@ -147,13 +147,13 @@ export const managedExternalTablesLesson: Lesson = {
         'In Unity Catalog, dropping a managed table deletes its data files immediately and permanently.',
       answer: false,
       explanation:
-        'The table leaves the catalog immediately, but its files are kept for a recovery window: **7 days by default**, configurable from 0 hours to 30 days per catalog or schema. Within that window `UNDROP TABLE` restores it; afterwards an asynchronous purge deletes the files.',
+        'The table leaves the catalog immediately, but its files are kept for a recovery window: **7 days by default**, configurable from 0 hours to 30 days per catalog or schema. Within that window `UNDROP TABLE` restores the table; afterwards an asynchronous purge deletes the files.',
     },
     {
       id: 'concept-volumes',
       type: 'concept',
       title: 'The same split for files: managed and external volumes',
-      body: 'Tables govern tabular data. **Volumes** govern files that are not tables (CSV drops, images, PDFs, JARs), addressed as `/Volumes/<catalog>/<schema>/<volume>/<path>`.\n\nVolumes come in the same two kinds, with the same DROP rule:\n\n• A **managed volume** stores its files in Unity Catalog managed storage. Drop it and the files are deleted.\n• An **external volume** is registered on a path inside an external location (`CREATE EXTERNAL VOLUME` privilege). Drop it and the files stay.\n\nAccess is granted with `READ VOLUME` and `WRITE VOLUME`, not `SELECT`.',
+      body: 'Tables govern tabular data. **Volumes** govern files that are not tables (CSV drops, images, PDFs, JARs), addressed as `/Volumes/<catalog>/<schema>/<volume>/<path>`.\n\nVolumes come in the same two kinds, with the same DROP rule:\n\n• A **managed volume** stores its files in Unity Catalog managed storage. Drop a managed volume and the files are deleted.\n• An **external volume** is registered on a path inside an external location (`CREATE EXTERNAL VOLUME` privilege). Drop an external volume and the files stay.\n\nAccess is granted with `READ VOLUME` and `WRITE VOLUME`, not `SELECT`.',
       takeaways: [
         'Volume = governed folder of non-tabular files under `/Volumes/…`.',
         'Managed volume DROP deletes files; external volume DROP keeps them.',
@@ -164,7 +164,7 @@ export const managedExternalTablesLesson: Lesson = {
       id: 'concept-foreign',
       type: 'concept',
       title: 'A third kind: foreign tables',
-      body: 'A **foreign table** lives in another system entirely (PostgreSQL, Snowflake, a legacy Hive metastore). It is visible in Unity Catalog through **Lakehouse Federation**, which mirrors the external database as a *foreign catalog*. Foreign tables are **read-only** from Databricks and get no managed-table optimizations. Dropping one in Databricks never touches the source.\n\nThe legacy `hive_metastore` catalog, where pre-Unity-Catalog tables appear, has its own managed and external tables. It is deprecated; new work goes in Unity Catalog.',
+      body: 'A **foreign table** lives in another system entirely (PostgreSQL, Snowflake, a legacy Hive metastore). The foreign table is visible in Unity Catalog through **Lakehouse Federation**, which mirrors the external database as a *foreign catalog*. Foreign tables are **read-only** from Databricks and get no managed-table optimizations. Dropping a foreign table in Databricks never touches the source.\n\nThe legacy `hive_metastore` catalog, where pre-Unity-Catalog tables appear, has its own managed and external tables. `hive_metastore` is deprecated; new work goes in Unity Catalog.',
       takeaways: [
         'Managed, external, foreign: the three Unity Catalog table types.',
         'Foreign = read-only, queried in place via Lakehouse Federation.',
@@ -175,7 +175,7 @@ export const managedExternalTablesLesson: Lesson = {
       id: 'concept-convert',
       type: 'concept',
       title: 'Converting external to managed: SET MANAGED',
-      body: '**`ALTER TABLE … SET MANAGED`** converts an external **Delta** table into a managed one **in place**. Unity Catalog copies the files into managed storage and switches the table over, keeping its **name, grants, dependent views and history**. Writers see a brief pause at the switchover: a minute or two, or a few minutes for multi-terabyte tables.\n\nRequirements: Databricks Runtime **17.3 LTS or later** (or serverless) and **ownership or `MANAGE`** on the table.\n\nIt is reversible with `ALTER TABLE … UNSET MANAGED`. Databricks keeps the original files at the external location for **14 days** to allow it.',
+      body: '**`ALTER TABLE … SET MANAGED`** converts an external **Delta** table into a managed one **in place**. Unity Catalog copies the files into managed storage and switches the table over, keeping its **name, grants, dependent views and history**. Writers see a brief pause at the switchover: a minute or two, or a few minutes for multi-terabyte tables.\n\nRequirements: Databricks Runtime **17.3 LTS or later** (or serverless) and **ownership or `MANAGE`** on the table.\n\nThe conversion is reversible with `ALTER TABLE … UNSET MANAGED`. Databricks keeps the original files at the external location for **14 days** to allow the rollback.',
       takeaways: [
         'External → managed: `ALTER TABLE t SET MANAGED` (Delta tables only).',
         'Keeps name, permissions, views and history; brief writer pause.',
@@ -208,14 +208,14 @@ export const managedExternalTablesLesson: Lesson = {
       question:
         'Three months after a table was dropped, its data files are found intact at the exact path that was given in the table’s `LOCATION` clause. The table no longer appears in Catalog Explorer, and `UNDROP` cannot find it. What explains this?',
       options: [
-        { id: 'a', text: 'It was a managed table, and its files are still inside the UNDROP retention window.' },
-        { id: 'b', text: 'It was an external table: DROP removed only the metadata, and Unity Catalog never deletes files at an external path.' },
+        { id: 'a', text: 'The table was managed, and its files are still inside the UNDROP retention window.' },
+        { id: 'b', text: 'The table was external: DROP removed only the metadata, and Unity Catalog never deletes files at an external path.' },
         { id: 'c', text: 'Unity Catalog keeps every dropped table’s files for 90 days before purging them.' },
         { id: 'd', text: 'The DROP failed silently and the table is still registered.' },
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'The managed retention window is 7 days by default and at most 30 days, and a managed table is created without a `LOCATION`. Neither fits.',
+        a: 'The managed retention window is 7 days by default and at most 30 days, and a managed table is created without a `LOCATION`. Neither fits this table.',
         b: 'A `LOCATION` clause makes a table external, and dropping an external table never deletes its files.',
         c: 'There is no 90-day rule. Managed tables are retained 7 days by default (0 hours to 30 days, configurable); external files are not deleted at all.',
         d: 'The table is gone from the catalog, so the DROP succeeded.',
@@ -229,7 +229,7 @@ export const managedExternalTablesLesson: Lesson = {
       id: 'mcq-convert',
       type: 'mcq',
       question:
-        'A team owns an external Delta table `finance.core.ledger` with grants to six groups and three views built on it. They want it to become a managed table so predictive optimization maintains it, without breaking the grants or the views. What should they do?',
+        'A team owns an external Delta table `finance.core.ledger` with grants to six groups and three views built on it. The team wants `ledger` to become a managed table so predictive optimization maintains it, without breaking the grants or the views. What should the team do?',
       options: [
         { id: 'a', text: 'Run `CREATE TABLE finance.core.ledger_m AS SELECT * FROM finance.core.ledger`, then drop the original.' },
         { id: 'b', text: 'Run `ALTER TABLE finance.core.ledger SET MANAGED` on Databricks Runtime 17.3 LTS+ or serverless.' },
@@ -238,13 +238,13 @@ export const managedExternalTablesLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'This works as a copy, but the new table has a new name and identity: grants and views would have to be rebuilt.',
+        a: 'A CTAS works as a copy, but the new table has a new name and identity: grants and views would have to be rebuilt.',
         b: '`SET MANAGED` converts in place, keeping name, permissions, dependent views and history.',
         c: 'There is no `UNSET LOCATION` command.',
         d: '`UNDROP` restores a table as it was; it does not change its type.',
       },
       explanation:
-        '`ALTER TABLE … SET MANAGED` converts an external Delta table to a managed one **in place**, keeping its name, grants, views and history, with only a brief writer pause. It needs DBR 17.3 LTS+ or serverless, plus ownership or `MANAGE` on the table. `UNSET MANAGED` rolls it back within 14 days. A CTAS copy creates a different table.',
+        '`ALTER TABLE … SET MANAGED` converts an external Delta table to a managed one **in place**, keeping its name, grants, views and history, with only a brief writer pause. `SET MANAGED` needs DBR 17.3 LTS+ or serverless, plus ownership or `MANAGE` on the table. `UNSET MANAGED` rolls the conversion back within 14 days. A CTAS copy creates a different table.',
       examObjective:
         'Differentiate between managed and external tables in Unity Catalog and perform basic operations (create, modify, delete, and convert between managed and external tables) on them.',
     },
@@ -265,7 +265,7 @@ export const managedExternalTablesLesson: Lesson = {
         '`DESCRIBE TABLE EXTENDED` shows Type and Location; `DESCRIBE EXTERNAL LOCATION` shows a location’s URL.',
         'Volumes follow the same managed/external DROP rule for files.',
         '**Foreign** tables come through Lakehouse Federation and are read-only.',
-        '`SET MANAGED` converts external Delta → managed in place; other directions are copies.',
+        '`SET MANAGED` converts external Delta → managed in place; every other conversion is a copy.',
       ],
       closing: 'You know who owns the data. Next: who is allowed to *touch* it — privileges, principals and GRANT/REVOKE. 🔑',
     },

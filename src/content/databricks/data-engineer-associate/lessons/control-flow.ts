@@ -26,15 +26,15 @@ export const controlFlowLesson: Lesson = {
       type: 'scenario',
       eyebrow: 'Why this matters',
       title: 'The 2am page that shouldn’t exist',
-      body: 'The nightly job failed at 2:07am. Cause: one timeout from the vendor API. When someone wakes up and clicks “rerun”, it works fine. It always does.\n\nA retry policy on that task would have handled it in a minute without waking anyone. Control flow lets a job handle the real world on its own: retry what is flaky, stop what hangs, react to failures, branch on the data, loop over inputs.',
+      body: 'The nightly job failed at 2:07am. Cause: one timeout from the vendor API. When someone wakes up and clicks “rerun”, the job works fine. It always does.\n\nA retry policy on that task would have handled the timeout in a minute without waking anyone. Control flow lets a job handle the real world on its own: retry what is flaky, stop what hangs, react to failures, branch on the data, loop over inputs.',
       atWork:
-        'Count how many of the team’s failure alerts end with “reran it, worked fine.” Each one is a missing retry policy.',
+        'Count how many of the team’s failure alerts end with “reran it, worked fine.” Each such alert is a missing retry policy.',
     },
     {
       id: 'concept-retries',
       type: 'concept',
       title: 'Retries: absorbing transient failure',
-      body: '**For most configurations, a task is not retried by default**: one failure and it is failed. Serverless jobs are the exception: they auto-optimize retries by default. A task’s **Retries** setting adds a policy:\n\n• **number of retries** (`max_retries`);\n• **retry interval**: the minimum wait, in milliseconds in the API (`min_retry_interval_millis`). It runs from the **start of the failed attempt** to the start of the retry. By default a retry starts immediately;\n• **retry on timeout** (`retry_on_timeout`): off by default, so a timed-out attempt is not retried unless you enable it.\n\nOnly when the retries are spent does the task count as failed and block its downstream. While waiting, the task shows **Waiting for retry**.',
+      body: '**For most configurations, a task is not retried by default**: one failure and the task is failed. Serverless jobs are the exception: they auto-optimize retries by default. A task’s **Retries** setting adds a policy:\n\n• **number of retries** (`max_retries`);\n• **retry interval**: the minimum wait, in milliseconds in the API (`min_retry_interval_millis`). The interval runs from the **start of the failed attempt** to the start of the retry. By default a retry starts immediately;\n• **retry on timeout** (`retry_on_timeout`): off by default, so a timed-out attempt is not retried unless you enable it.\n\nOnly when the retries are spent does the task count as failed and block its downstream. While waiting, the task shows **Waiting for retry**.',
       takeaways: [
         'Default: **no retries** (except serverless, which auto-optimizes them).',
         'Retry interval: minimum wait, measured from the start of the failed attempt.',
@@ -45,7 +45,7 @@ export const controlFlowLesson: Lesson = {
       id: 'concept-timeout',
       type: 'concept',
       title: 'Timeouts: stopping a task that hangs',
-      body: 'A retry only helps a task that *fails*. A task stuck on a lock or a hung connection never fails; it just runs. A **timeout** stops it.\n\nTimeouts live under the task’s **Metric thresholds → Run duration**. **Timeout** is the maximum duration: past it, Databricks stops the task and marks it **Timed Out**. **Warning** is an expected duration: past it, the task keeps running and a duration-warning event fires for notifications.\n\nThe rule the exam checks: **if both Timeout and Retries are set, the timeout applies to each attempt**, not the task as a whole. The job details also take a job-level Timeout and Warning, meaning the same for the whole run.',
+      body: 'A retry only helps a task that *fails*. A task stuck on a lock or a hung connection never fails; it just runs. A **timeout** stops the stuck task.\n\nTimeouts live under the task’s **Metric thresholds → Run duration**. **Timeout** is the maximum duration: past it, Databricks stops the task and marks it **Timed Out**. **Warning** is an expected duration: past it, the task keeps running and a duration-warning event fires for notifications.\n\nThe rule the exam checks: **if both Timeout and Retries are set, the timeout applies to each attempt**, not the task as a whole. The job details also take a job-level Timeout and Warning, meaning the same for the whole run.',
       takeaways: [
         'Timeout = stop and mark **Timed Out**. Warning = notify, keep running.',
         'With retries, the timeout is **per attempt**.',
@@ -67,7 +67,7 @@ export const controlFlowLesson: Lesson = {
         'If a task appends data and then fails halfway, an automatic retry could write some rows twice unless the task is designed to be idempotent.',
       answer: true,
       explanation:
-        'A retry re-runs the whole task from the start. Idempotent writes make a re-run produce the same result: `MERGE` on keys, `COPY INTO` with its file tracking, overwriting one partition with `replaceWhere`. That is why retries and idempotency go together. The same applies to repair runs.',
+        'A retry re-runs the whole task from the start. Idempotent writes make a re-run produce the same result: `MERGE` on keys, `COPY INTO` with its file tracking, overwriting one partition with `replaceWhere`. That is why retries and idempotency go together. Repair runs need idempotent tasks for the same reason.',
     },
     {
       id: 'mcq-timeout',
@@ -78,12 +78,12 @@ export const controlFlowLesson: Lesson = {
         { id: 'a', text: 'About 30 minutes: the timeout covers the task including its retries.' },
         { id: 'b', text: 'About 90 minutes: each of the three attempts runs up to the 30-minute timeout.' },
         { id: 'c', text: 'About 32 minutes: two quick retries after the first timeout.' },
-        { id: 'd', text: 'Never: retries keep restarting it while it hangs.' },
+        { id: 'd', text: 'Never: retries keep restarting the task while it hangs.' },
       ],
       correct: ['b'],
       optionFeedback: {
         a: 'When both are configured, the timeout applies to **each** attempt, not to the task as a whole.',
-        b: 'One original attempt plus two retries, each stopped at 30 minutes. The 1-minute interval is measured from each attempt’s start, so it has already passed when the timeout fires.',
+        b: 'One original attempt plus two retries, each stopped at 30 minutes. The 1-minute interval is measured from each attempt’s start, so the interval has already passed when the timeout fires.',
         c: 'Each retry is a full attempt with its own 30-minute timeout.',
         d: 'Retries are bounded by the configured number; after the third attempt the task is final.',
       },
@@ -95,9 +95,9 @@ export const controlFlowLesson: Lesson = {
       id: 'concept-runif',
       type: 'concept',
       title: 'Run if: when a task fires after its upstreams',
-      body: 'By default a task runs only if **all** its upstream tasks succeeded. The **Run if** setting changes that condition. Six options:\n\n• **All succeeded** (default)\n• **At least one succeeded**\n• **None failed**: none failed *and* at least one ran\n• **All done**: runs once every upstream finished, whatever the outcome\n• **At least one failed**\n• **All failed**\n\nThis is how a job reacts to its own failures. A cleanup task that must always run uses **All done**. A task that files an incident only when something broke uses **At least one failed**.',
+      body: 'By default a task runs only if **all** its upstream tasks succeeded. The **Run if** setting changes that condition. Six options:\n\n• **All succeeded** (default)\n• **At least one succeeded**\n• **None failed**: none failed *and* at least one ran\n• **All done**: runs once every upstream finished, whatever the outcome\n• **At least one failed**\n• **All failed**\n\nRun if is how a job reacts to its own failures. A cleanup task that must always run uses **All done**. A task that files an incident only when something broke uses **At least one failed**.',
       takeaways: [
-        'Default: All succeeded.',
+        'Default Run if: All succeeded.',
         'Always run (cleanup, summary) → **All done**.',
         'Run only on failure → **At least one failed** / **All failed**.',
       ],
@@ -134,7 +134,7 @@ export const controlFlowLesson: Lesson = {
       id: 'concept-statuses',
       type: 'concept',
       title: 'How the run’s final status is decided',
-      body: 'A job run’s outcome is decided by its **leaf tasks**, the tasks nothing else depends on.\n\n• If a leaf task failed, the run is **Failed**.\n• If tasks upstream failed but every leaf succeeded (say, an *All done* cleanup task ran fine at the end), the run is **Succeeded with failures**.\n• If everything succeeded, it is **Succeeded**.\n\nExclusion cascades: when all of a task’s dependencies are excluded, it is excluded too. Other task statuses to recognize: **Waiting for retry**, **Timed Out**, **Canceled**, **Disabled**.',
+      body: 'A job run’s outcome is decided by its **leaf tasks**, the tasks nothing else depends on.\n\n• If a leaf task failed, the run is **Failed**.\n• If tasks upstream failed but every leaf succeeded (say, an *All done* cleanup task ran fine at the end), the run is **Succeeded with failures**.\n• If everything succeeded, the run is **Succeeded**.\n\nExclusion cascades: when all of a task’s dependencies are excluded, that task is excluded too. Other task statuses to recognize: **Waiting for retry**, **Timed Out**, **Canceled**, **Disabled**.',
       takeaways: [
         'Leaf tasks decide the run outcome.',
         'Upstream failure + successful leaves = **Succeeded with failures**.',
@@ -155,7 +155,7 @@ export const controlFlowLesson: Lesson = {
       correct: ['b'],
       optionFeedback: {
         a: 'All done runs after every load regardless of outcome, so it would open a ticket every night.',
-        b: 'It fires when any load fails. On a clean night its condition is not met and it is marked **Excluded**, which does not count as a failure.',
+        b: 'The ticket task fires when any load fails. On a clean night its condition is not met and the task is marked **Excluded**, which does not count as a failure.',
         c: 'None failed is the opposite: it runs when nothing failed.',
         d: 'All failed fires only if all three loads failed, missing the common case of a single failure.',
       },
@@ -167,7 +167,7 @@ export const controlFlowLesson: Lesson = {
       id: 'concept-branching',
       type: 'concept',
       title: 'If/else: branching on a value',
-      body: 'An **If/else condition** task evaluates one comparison, `left operator right`, and sends the run down a **true** or **false** branch. A downstream task picks its branch in **Depends on**: `check (true)` (default) or `check (false)`. Tasks on the branch not taken are marked excluded.\n\nOperands can be literals, job parameters (`{{job.parameters.mode}}`), task parameters, task values (`{{tasks.validate.values.bad}}`) or other dynamic value references. Task values used here must be numbers, strings or booleans. A boolean becomes the string `"true"` or `"false"`.\n\nOperators: `==`, `!=`, `>`, `>=`, `<`, `<=`. The detail the exam can test: **`==` and `!=` compare as strings; the other four compare as numbers.**',
+      body: 'An **If/else condition** task evaluates one comparison, `left operator right`, and sends the run down a **true** or **false** branch. A downstream task picks its branch in **Depends on**: `check (true)` (default) or `check (false)`. Tasks on the branch not taken are marked excluded.\n\nOperands can be literals, job parameters (`{{job.parameters.mode}}`), task parameters, task values (`{{tasks.validate.values.bad}}`) or other dynamic value references. Task values used in a condition must be numbers, strings or booleans. A boolean becomes the string `"true"` or `"false"`.\n\nOperators: `==`, `!=`, `>`, `>=`, `<`, `<=`. The detail the exam can test: **`==` and `!=` compare as strings; the other four compare as numbers.**',
       takeaways: [
         'Branch on data or parameters with an If/else condition task.',
         'Dependents pick `(true)` or `(false)`.',
@@ -200,10 +200,10 @@ export const controlFlowLesson: Lesson = {
       id: 'concept-loops',
       type: 'concept',
       title: 'For each: one task definition, many inputs',
-      body: 'A **For each** task runs one **nested task** once per item of an input list. There is exactly one nested task, of any type except another For each.\n\n**Inputs** can be a JSON array typed into the task (`["sales","orders"]` or `[{"table":"sales"},{"table":"orders"}]`), a task value reference (`{{tasks.list_tables.values.tables}}`) or a job parameter. Inside the nested task, `{{input}}` is the current item and `{{input.table}}` a field of it.\n\n**Concurrency** sets how many iterations run at once; the default is **1** (sequential). Downstream tasks depend on the For each task, not the nested task. Each iteration has its own status and output.\n\nThe alternatives are worse: cloned tasks drift apart, and a Python loop inside one notebook is one opaque task.',
+      body: 'A **For each** task runs one **nested task** once per item of an input list. There is exactly one nested task, of any type except another For each.\n\n**Inputs** can be a JSON array typed into the task (`["sales","orders"]` or `[{"table":"sales"},{"table":"orders"}]`), a task value reference (`{{tasks.list_tables.values.tables}}`) or a job parameter. Inside the nested task, `{{input}}` is the current item and `{{input.table}}` is a field of that item.\n\n**Concurrency** sets how many iterations run at once; the default is **1** (sequential). Downstream tasks depend on the For each task, not the nested task. Each iteration has its own status and output.\n\nThe alternatives to For each are worse: cloned tasks drift apart, and a Python loop inside one notebook is one opaque task.',
       takeaways: [
         'Inputs: JSON array, task value, or job parameter; item = `{{input}}`.',
-        'Concurrency default **1**; raise it to run iterations in parallel.',
+        'Concurrency default: **1** iteration at a time; raise it to run iterations in parallel.',
         'Exactly one nested task; no For each inside For each.',
       ],
     },
@@ -224,7 +224,7 @@ export const controlFlowLesson: Lesson = {
       id: 'concept-run-job',
       type: 'concept',
       title: 'Run Job: a job that calls a job',
-      body: 'A **Run Job** task triggers another job in the same workspace and waits for it. It can pass job parameters that override the child’s defaults.\n\nIt reuses a whole workflow: one “ingest CRM” job, owned by one team, started by several parent jobs instead of copied into each. Circular chains (A runs B runs A) are not supported, and nesting is limited to three levels of Run Job tasks.',
+      body: 'A **Run Job** task triggers another job in the same workspace and waits for it. The Run Job task can pass job parameters that override the child’s defaults.\n\nRun Job reuses a whole workflow: one “ingest CRM” job, owned by one team, started by several parent jobs instead of copied into each. Circular chains (A runs B runs A) are not supported, and nesting is limited to three levels of Run Job tasks.',
       takeaways: [
         'Run Job = reuse a complete job as one step of another.',
         'Pass parameters to the child; no cycles; max three levels deep.',
@@ -237,8 +237,8 @@ export const controlFlowLesson: Lesson = {
       body: 'When a run fails, a **repair run** reruns **only the unsuccessful tasks and the tasks that depend on them**: failed, canceled, timed-out and Upstream failed tasks. Succeeded tasks keep their results.\n\nRepaired tasks use the job’s **current** settings, so the usual sequence is: fix the code or cluster config, then repair. Job parameters can be overridden for the repair; the task graph cannot change.\n\nLimits: repair needs a job with **two or more tasks** (a single-task job is simply run again). A For each task reruns as a whole, not per iteration. Each repaired task starts from the beginning: one more reason for idempotent writes.',
       takeaways: [
         'Repair = failed tasks + their downstream; successes are kept.',
-        'Uses current settings: fix first, then repair.',
-        'Monitoring this from the run views is covered in the monitoring lesson.',
+        'A repair uses the job’s current settings: fix first, then repair.',
+        'Monitoring failed and repaired runs from the run views is covered in the monitoring lesson.',
       ],
     },
     {
@@ -273,7 +273,7 @@ export const controlFlowLesson: Lesson = {
       optionFeedback: {
         a: 'Cloned tasks drift apart, and the default (All succeeded) means the summary is skipped exactly when something failed.',
         b: 'For each handles the repetition, If/else gates publishing on the task value, and All done runs the summary regardless of outcome.',
-        c: 'It works, but as one opaque task: no per-country status, no orchestrator parallelism, and a failure reruns everything.',
+        c: 'One notebook works, but as one opaque task: no per-country status, no orchestrator parallelism, and a failure reruns everything.',
         d: 'None failed skips the summary whenever anything failed, which is the case the requirement cares about.',
       },
       explanation:
@@ -291,11 +291,11 @@ export const controlFlowLesson: Lesson = {
       type: 'recap',
       title: 'Your jobs can now handle the real world',
       points: [
-        'No retries by default (serverless auto-optimizes); interval measured from the failed attempt’s start; timeout applies **per attempt**.',
-        'Run if has six options; failure-conditions leave tasks **Excluded**, others **Upstream failed**.',
+        'No retries by default (serverless auto-optimizes); retry interval measured from the failed attempt’s start; timeout applies **per attempt**.',
+        'Run if has six options; unmet failure-conditions leave tasks **Excluded**, other unmet conditions **Upstream failed**.',
         'Leaf tasks decide the run outcome; upstream failure with good leaves = Succeeded with failures.',
         'If/else: `==`/`!=` compare strings, `<`/`>` compare numbers; dependents pick `(true)` or `(false)`.',
-        'For each: inputs from JSON, task values or job parameters; `{{input}}`; concurrency default 1.',
+        'For each: inputs from JSON, task values or job parameters; `{{input}}`; concurrency default 1 iteration at a time.',
         'Run Job reuses a whole job; repair run reruns only what failed, with current settings.',
       ],
       closing: 'The job can now run itself well. Next: deciding *when* it runs, with schedules and data-driven triggers. ⏰',
