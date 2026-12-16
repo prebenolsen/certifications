@@ -19,7 +19,6 @@ export const nestedDataLesson: Lesson = {
   title: 'Nested and semi-structured data',
   summary:
     'Structs, arrays and maps and how to reach inside them; parsing JSON strings or storing them as VARIANT; explode vs explode_outer vs flatten; and array functions that avoid exploding.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

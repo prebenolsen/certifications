@@ -11,7 +11,6 @@ export const parametersLesson: Lesson = {
   title: 'Parameters: one query, many answers',
   summary:
     'Define a parameter in SQL, wire it to a dashboard widget, and understand what actually happens when a viewer changes the date — plus how to test one before you publish.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

@@ -10,7 +10,6 @@ export const deltaSharingLesson: Lesson = {
   title: 'Sharing live data without copies',
   summary:
     'Delta Sharing to other Databricks deployments (D2D) and to any platform via the open protocol (D2O) — sharing live, governed data with no ETL.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

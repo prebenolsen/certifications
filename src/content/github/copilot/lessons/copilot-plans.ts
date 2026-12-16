@@ -12,7 +12,6 @@ export const copilotPlansLesson: Lesson = {
   title: 'Which Copilot: Free, Pro, Business, or Enterprise?',
   summary:
     'The plan families — individual vs organization — and the governance features (content exclusions, audit logs, policy control) that only appear once you reach Business and Enterprise.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

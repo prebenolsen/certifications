@@ -10,7 +10,6 @@ export const embeddingsVectorsLesson: Lesson = {
   title: 'Embeddings and vector similarity',
   summary:
     'Turning text into vectors so meaning becomes distance — the idea that makes semantic search, and therefore RAG, possible.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

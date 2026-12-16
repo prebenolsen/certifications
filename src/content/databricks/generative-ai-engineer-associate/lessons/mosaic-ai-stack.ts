@@ -11,7 +11,6 @@ export const mosaicAiStackLesson: Lesson = {
   title: 'The Databricks GenAI stack (Mosaic AI)',
   summary:
     'How Vector Search, Model Serving, Foundation Model APIs, MLflow and Unity Catalog fit together — and which one does which job.',
-  estimatedMinutes: 12,
   status: 'complete',
   cards: [
     {

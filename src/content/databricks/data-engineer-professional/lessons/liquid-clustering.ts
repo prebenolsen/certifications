@@ -10,7 +10,6 @@ export const liquidClusteringLesson: Lesson = {
   title: 'Liquid Clustering beats partitioning',
   summary:
     'Why Liquid Clustering replaces static partitioning and ZORDER for most tables, and how CLUSTER BY (and CLUSTER BY AUTO) simplifies layout.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

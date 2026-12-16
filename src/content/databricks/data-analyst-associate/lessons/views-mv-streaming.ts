@@ -12,7 +12,6 @@ export const viewsMvStreamingLesson: Lesson = {
   title: 'Views, materialized views & streaming tables',
   summary:
     'Four objects that look like tables: which stores rows, which stores a query, which keeps itself fresh, and which shows different data to different people.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

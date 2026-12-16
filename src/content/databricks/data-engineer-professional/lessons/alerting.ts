@@ -10,7 +10,6 @@ export const alertingLesson: Lesson = {
   title: 'Being told before users complain',
   summary:
     'SQL Alerts watch a metric and notify when it crosses a threshold; job notifications fire on failure, success, or a run running too long.',
-  estimatedMinutes: 8,
   status: 'complete',
   cards: [
     {

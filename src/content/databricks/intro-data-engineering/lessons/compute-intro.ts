@@ -11,7 +11,6 @@ export const computeIntroLesson: Lesson = {
   title: 'Where the work runs',
   summary:
     'Workspace, notebook, cluster, SQL warehouse — the vendor names for familiar things, and the unit that meters them.',
-  estimatedMinutes: 6,
   status: 'complete',
   cards: [
     {

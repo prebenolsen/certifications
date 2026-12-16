@@ -16,7 +16,6 @@ export const sqlAndPysparkTogetherLesson: Lesson = {
   title: 'SQL and PySpark, one engine',
   summary:
     'Passing data between SQL and Python, the three scopes of a view, CTEs, session variables versus Spark settings, notebook parameters, and why a Python UDF is the slowest way to write a transformation.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

@@ -10,7 +10,6 @@ export const applyChangesCdcLesson: Lesson = {
   title: 'CDC without the plumbing: APPLY CHANGES',
   summary:
     'Use APPLY CHANGES INTO to apply an out-of-order change feed to a target table as SCD Type 1 or Type 2 — no hand-written MERGE.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

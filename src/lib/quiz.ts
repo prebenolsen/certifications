@@ -2,6 +2,7 @@ import { getCertification, getModule } from '@/content/registry'
 import {
   isInteractive,
   type Card,
+  type Certification,
   type McqCard,
   type Module,
   type ReviewRef,
@@ -124,6 +125,11 @@ export function quizPoolSize(module: Module): number {
   )
   poolSizeCache.set(module, size)
   return size
+}
+
+/** Every question written for a certification: the sum of its module pools. */
+export function certificationQuestionCount(cert: Certification): number {
+  return cert.modules.reduce((total, module) => total + quizPoolSize(module), 0)
 }
 
 /** How many questions an attempt on this module would ask. */

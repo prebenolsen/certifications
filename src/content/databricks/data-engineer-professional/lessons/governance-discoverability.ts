@@ -10,7 +10,6 @@ export const governanceDiscoverabilityLesson: Lesson = {
   title: 'Making data discoverable & governed',
   summary:
     'Comments, tags, and metadata that make enterprise data findable, and the Unity Catalog permission inheritance model down the securable hierarchy.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

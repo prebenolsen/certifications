@@ -11,7 +11,6 @@ export const copilotOverviewLesson: Lesson = {
   title: 'What is GitHub Copilot?',
   summary:
     'The AI pair programmer: what it is, the two ways you work with it (inline suggestions and chat), how it actually produces code, and why you stay in charge.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

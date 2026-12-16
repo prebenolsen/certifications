@@ -12,7 +12,6 @@ export const lakehouseIntroLesson: Lesson = {
   title: 'Warehouse, lake, lakehouse',
   summary:
     'Why there used to be two separate systems, what each was good at, and what the lakehouse combines them into.',
-  estimatedMinutes: 6,
   status: 'complete',
   cards: [
     {

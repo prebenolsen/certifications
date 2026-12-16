@@ -12,7 +12,6 @@ export const monitoringJobsLesson: Lesson = {
   title: 'Monitoring jobs: catching problems before users do',
   summary:
     'The run history and matrix view for trends, run and task statuses, the DAG for upstream blockers, repair runs, and the system tables and event logs that answer questions across many jobs.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

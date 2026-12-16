@@ -16,7 +16,6 @@ export const cliAndCicdLesson: Lesson = {
   title: 'The Databricks CLI and CI/CD pipelines',
   summary:
     'Authentication, bundle commands, deployment modes, variable precedence, and the shape of an automated pipeline.',
-  estimatedMinutes: 17,
   status: 'complete',
   cards: [
     {

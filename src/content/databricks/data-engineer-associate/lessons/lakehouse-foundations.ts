@@ -17,7 +17,6 @@ export const lakehouseFoundationsLesson: Lesson = {
   title: 'Why the lakehouse exists',
   summary:
     'Warehouses vs lakes, how Delta Lake’s transaction log brings ACID to cheap files, what Unity Catalog adds, and where Databricks actually runs your work.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {
@@ -99,7 +98,7 @@ export const lakehouseFoundationsLesson: Lesson = {
       id: 'concept-acid',
       type: 'concept',
       title: 'ACID, with the classic example',
-      body: 'Move 100 from account 1 to account 2: subtract from one row, add to another. If the job crashes between the two steps, money has vanished. **ACID** is the set of guarantees that prevents this:\n\n• **Atomicity** — all of the change happens, or none of it.\n• **Consistency** — the data obeys its rules (types, constraints) after every change.\n• **Isolation** — concurrent readers and writers do not see each other’s half-finished work. Delta readers always see a complete snapshot.\n• **Durability** — once committed, it stays committed.\n\nPlain files in a lake give you none of these. Delta’s log gives you all four.',
+      body: 'Transfer $100 from account 1 to account 2: subtract $100 from account 1, then add $100 to account 2. If the job crashes between the two steps, the $100 has vanished. **ACID** is the set of guarantees that prevents this:\n\n• **Atomicity** — all of the change happens, or none of it.\n• **Consistency** — the data obeys its rules (types, constraints) after every change.\n• **Isolation** — concurrent readers and writers do not see each other’s half-finished work. Delta readers always see a complete snapshot.\n• **Durability** — once committed, it stays committed.\n\nPlain files in a lake give you none of these. Delta’s log gives you all four.',
       takeaways: [
         'A failed Delta write leaves the table exactly as it was.',
         'Readers see a consistent snapshot even while a write is running.',
@@ -110,7 +109,7 @@ export const lakehouseFoundationsLesson: Lesson = {
       id: 'concept-transaction-scope',
       type: 'concept',
       title: 'One statement, one table — unless you ask for more',
-      body: 'By default the ACID guarantee covers **one statement on one table**. An `UPDATE`, `MERGE` or `INSERT` is atomic by itself. Two statements in a row are two separate commits: if the second fails, the first has already happened.\n\nFor the bank transfer, where both updates must succeed together, Databricks now offers **multi-statement transactions**. They work on **Unity Catalog managed tables** with *catalog commits* enabled, a newer feature not every workspace has on. A workspace without it answers `BEGIN TRANSACTION` with "Multi-statement transactions are not enabled for this workspace."\n\nFor the exam: **Delta is ACID per statement, per table**; multi-statement transactions are an opt-in extension.',
+      body: 'By default the ACID guarantee covers **one statement on one table**. An `UPDATE`, `MERGE` or `INSERT` is atomic by itself. Two statements in a row are two separate commits: if the second fails, the first has already happened.\n\nFor the $100 transfer, where both updates must succeed together, Databricks now offers **multi-statement transactions**. They work on **Unity Catalog managed tables** with *catalog commits* enabled, a newer feature not every workspace has on. A workspace without it answers `BEGIN TRANSACTION` with "Multi-statement transactions are not enabled for this workspace."\n\nFor the exam: **Delta is ACID per statement, per table**; multi-statement transactions are an opt-in extension.',
       takeaways: [
         'Default: each statement on each table is its own atomic commit.',
         'Multi-statement, multi-table transactions: UC managed tables only, newer feature.',
@@ -175,7 +174,7 @@ export const lakehouseFoundationsLesson: Lesson = {
       id: 'concept-uc',
       type: 'concept',
       title: 'Unity Catalog: one place to govern everything',
-      body: '**Unity Catalog** is the platform’s **governance layer**. Every table, view, volume (a governed folder of files), function and model gets a three-part name, `catalog.schema.object`. Permissions, lineage (which table was built from which) and audit logs are kept in **one central place**.\n\nIt lives at the **account** level, not inside a workspace, so the same permissions apply in every workspace attached to it. Without it, each workspace kept its own access rules, and nobody could answer "who can read customer emails?". With it, that is one query. A full lesson on its objects comes after the next one.',
+      body: '**Unity Catalog** is the platform’s **data governance** layer: the part that controls who can access which data, and records where data came from and who used it. Every table, view, volume (a governed folder of files), function and model gets a three-part name, `catalog.schema.object`. Permissions, lineage (which table was built from which) and audit logs are kept in **one central place**.\n\nIt lives at the **account** level, not inside a workspace, so the same permissions apply in every workspace attached to it. Without it, each workspace kept its own access rules, and nobody could answer "who can read customer emails?". With it, that is one query. The Unity Catalog lesson later in this module covers the objects, and Module 7 covers the permissions.',
       takeaways: [
         'One namespace: `catalog.schema.table`.',
         'One permission model across all workspaces.',

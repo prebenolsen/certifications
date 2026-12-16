@@ -10,7 +10,6 @@ export const streamingTablesVsMvsLesson: Lesson = {
   title: 'Streaming table or materialized view?',
   summary:
     'The trade-offs between streaming tables (incremental, append-oriented) and materialized views (maintained query results) — and how to choose per dataset.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

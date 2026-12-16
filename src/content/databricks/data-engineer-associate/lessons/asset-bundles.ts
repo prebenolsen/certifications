@@ -16,7 +16,6 @@ export const assetBundlesLesson: Lesson = {
   title: 'Bundles: shipping pipelines like software',
   summary:
     'Code plus every job and pipeline it needs, declared in one versioned `databricks.yml` and promoted dev → test → prod with targets, variables and overrides.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

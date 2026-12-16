@@ -12,7 +12,6 @@ export const timeTravelLesson: Lesson = {
   title: 'Delta Lake time travel',
   summary:
     'Query a table as it was at any earlier version, audit who changed what, compare then against now — and understand the one operation that takes history away.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

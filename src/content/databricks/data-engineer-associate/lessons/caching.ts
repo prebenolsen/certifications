@@ -14,7 +14,6 @@ export const cachingLesson: Lesson = {
   title: 'Caching: disk cache vs Spark cache',
   summary:
     'The automatic disk cache, df.cache(), CACHE TABLE and REFRESH TABLE: what each caches, where, how it goes stale, and when caching hurts.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

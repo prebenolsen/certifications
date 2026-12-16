@@ -10,7 +10,6 @@ export const ragVsAlternativesLesson: Lesson = {
   title: 'RAG, fine-tuning, or just prompting?',
   summary:
     'The three ways to give a model new knowledge or new behavior, what each actually changes, and how to choose between them.',
-  estimatedMinutes: 12,
   status: 'complete',
   cards: [
     {

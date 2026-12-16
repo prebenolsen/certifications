@@ -16,7 +16,6 @@ export const jdbcRestIngestionLesson: Lesson = {
   title: 'Custom pulls: JDBC and REST',
   summary:
     'Reading databases over JDBC (secrets, parallel reads, fetchsize) and landing REST API data incrementally, scheduled with Lakeflow Jobs.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

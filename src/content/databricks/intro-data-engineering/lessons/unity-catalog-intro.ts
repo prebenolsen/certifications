@@ -12,7 +12,6 @@ export const unityCatalogIntroLesson: Lesson = {
   title: 'Unity Catalog: names, permissions, lineage',
   summary:
     'One place that names every table, controls who can read it, and records where its data came from.',
-  estimatedMinutes: 6,
   status: 'complete',
   cards: [
     {

@@ -11,7 +11,6 @@ export const pipelineConfigsLesson: Lesson = {
   title: 'Configs, environments & control flow',
   summary:
     'Branch and loop with if/else and for-each tasks, pin per-environment dependencies, size high-memory tasks, and disable retries where a rerun would double-write.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

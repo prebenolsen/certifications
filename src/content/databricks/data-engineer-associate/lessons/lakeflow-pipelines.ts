@@ -18,7 +18,6 @@ export const lakeflowPipelinesLesson: Lesson = {
   title: 'Lakeflow Pipelines: describe the table, not the steps',
   summary:
     'Declaring what each table should contain and letting the engine handle order, incremental reads, retries and quality checks; plus pipeline settings, the STREAM keyword, and legacy DLT syntax.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

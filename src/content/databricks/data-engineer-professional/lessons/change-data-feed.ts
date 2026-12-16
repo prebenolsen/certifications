@@ -10,7 +10,6 @@ export const changeDataFeedLesson: Lesson = {
   title: 'Reading only what changed: CDF',
   summary:
     'Change Data Feed exposes row-level inserts, updates, and deletes so downstream tables update incrementally instead of rescanning everything.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

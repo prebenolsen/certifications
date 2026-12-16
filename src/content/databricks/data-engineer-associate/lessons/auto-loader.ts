@@ -16,7 +16,6 @@ export const autoLoaderLesson: Lesson = {
   title: 'Auto Loader: ingestion that never forgets',
   summary:
     'How cloudFiles discovers new files at any scale, keeps exactly-once guarantees with checkpoints, infers schemas, and handles columns that appear under you.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

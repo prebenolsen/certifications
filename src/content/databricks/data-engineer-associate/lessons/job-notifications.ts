@@ -19,7 +19,6 @@ export const jobNotificationsLesson: Lesson = {
   title: 'Notifications, alerts & scheduled dashboards',
   summary:
     'Job and task notifications and their destinations, duration warnings vs timeouts, SQL alerts that watch the data, and refreshing dashboards on a schedule or at the end of a job.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

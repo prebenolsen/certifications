@@ -9,7 +9,6 @@ export const filteringSortingLesson: Lesson = {
   title: 'Filtering & sorting a table',
   summary:
     'WHERE, ORDER BY, LIMIT and DISTINCT — the clauses you write every day, plus the filter shapes that quietly make a query read the whole table.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

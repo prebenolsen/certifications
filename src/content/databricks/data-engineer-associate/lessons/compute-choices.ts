@@ -15,7 +15,6 @@ export const computeChoicesLesson: Lesson = {
   title: 'Picking the right compute (without overpaying)',
   summary:
     'All-purpose compute, job compute, SQL warehouses and serverless — what each is for, what each costs, what each cannot do, and how the exam tests the choice.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

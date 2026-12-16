@@ -12,7 +12,6 @@ export const medallionIntroLesson: Lesson = {
   title: 'Bronze, silver, gold',
   summary:
     'How raw data becomes trustworthy data in named stages, and why the convention is worth more than it looks.',
-  estimatedMinutes: 6,
   status: 'complete',
   cards: [
     {

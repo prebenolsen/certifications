@@ -10,7 +10,6 @@ export const pythonProjectStructureLesson: Lesson = {
   title: 'A Python project that scales',
   summary:
     'Move logic out of notebooks into an importable package, build it as a wheel, and let Asset Bundles deploy it — the structure that makes testing and CI/CD possible.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

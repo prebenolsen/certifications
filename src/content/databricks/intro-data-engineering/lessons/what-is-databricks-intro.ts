@@ -11,7 +11,6 @@ export const whatIsDatabricksIntroLesson: Lesson = {
   title: 'What Databricks is',
   summary:
     'A cloud platform for processing very large amounts of data, built around Apache Spark, that reads data sitting in your own cloud storage.',
-  estimatedMinutes: 6,
   status: 'complete',
   cards: [
     {

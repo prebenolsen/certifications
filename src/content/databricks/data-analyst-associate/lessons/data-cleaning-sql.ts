@@ -10,7 +10,6 @@ export const dataCleaningSqlLesson: Lesson = {
   title: 'Cleaning data in SQL',
   summary:
     'Nulls that quietly change your averages, invalid rows, duplicates, and the safest place to put the fix — with the SQL an analyst actually uses.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

@@ -10,7 +10,6 @@ export const alertsLesson: Lesson = {
   title: 'Alerts: being told, not watching',
   summary:
     'A query, a threshold, a destination, and a schedule — the four parts of an alert, and why a dashboard nobody is looking at is not monitoring.',
-  estimatedMinutes: 8,
   status: 'complete',
   cards: [
     {

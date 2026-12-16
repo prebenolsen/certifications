@@ -10,7 +10,6 @@ export const structuredStreamingTuningLesson: Lesson = {
   title: 'Keeping a stream under its SLA',
   summary:
     'The micro-batch model, trigger intervals, and why smaller, more frequent batches beat a peak-hour backlog — plus Structured Streaming vs declarative pipelines.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

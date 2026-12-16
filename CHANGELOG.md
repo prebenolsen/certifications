@@ -19,6 +19,15 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
 
 ### Changed
 
+- **Course cards show our content, not the official exam.** The home page showed
+  the exam's 45 questions and 90 minutes as if they described the course. Each
+  card now shows its modules, the number of questions written, and an estimated
+  time. The Data Engineer Associate shows 152 questions and about 9 h 46 min.
+- **Course and lesson times are calculated from the card text**
+  (`src/lib/courseTime.ts`): 180 words per minute for prose, 80 for code, plus 20
+  seconds to think per question or flashcard. The hand-typed `estimatedMinutes`
+  field is removed from all 122 lessons; its values were up to twice the calculated
+  time.
 - **Data Engineer Associate rebuilt for depth (v2): 27 → 44 lessons, 272 → 857
   cards, 40 → 152 quiz questions.** The learner's verdict on v1 was "here is a
   small piece of data, I hope it is not too much": lessons gave headlines, not
@@ -43,6 +52,21 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
   are lists and quiz options); long inline lists became bullets. No facts, code,
   card ids or quiz answers changed. The rule is now in `CLAUDE.md` and
   `docs/AUTHORING.md`.
+- **Data governance is now defined before it is used.** The Data Engineer
+  Associate mentioned governance from its first lesson and gave it Module 7, but
+  never said what it is. *What Databricks actually is* has a new card defining it
+  (857 → 858 cards), the Unity Catalog and metastore cards build on that
+  definition and point to Module 7, and the glossary has a *data governance* entry.
+- **New authoring rule: introduce early, return later.** A concept is briefly
+  explained at its first mention, with a pointer to the lesson that covers it in
+  depth. In `CLAUDE.md`, `docs/AUTHORING.md` and the `author-lesson` skill.
+- **New writing rule: be verbose, but less is more.** Name every noun and give
+  every number its unit, without adding background the reader does not need. In
+  `CLAUDE.md` and `docs/AUTHORING.md`.
+- **New writing rule: name the thing instead of writing "it".** Lessons repeat the
+  noun ("Dropping a managed table deletes the data") rather than rely on a
+  pronoun. In `CLAUDE.md` and `docs/AUTHORING.md`; existing lessons have not been
+  revised for it yet.
 - **American spelling across all content** (185 words), matching Databricks' docs
   and the exams. Card ids keep their original spelling so saved links still work.
 - Module 3 of the Data Engineer Associate is now *Transforming with PySpark &
@@ -55,6 +79,9 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
 
 ### Fixed
 
+- **The ACID example says what is being moved.** *ACID, with the classic example*
+  opened with "Move 100 from account 1 to account 2" without saying 100 of what.
+  The card now says $100.
 - **Unity Catalog has no `DENY`.** *GRANT, REVOKE, DENY & the hierarchy* taught
   `DENY` as a Unity Catalog statement; it exists only on the legacy
   `hive_metastore`. The lesson now teaches the grant-only model and how

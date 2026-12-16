@@ -176,7 +176,7 @@ Fully authored — every lesson is written, so a learner can finish the track.
 - **Exam:** 45 multiple-choice questions · 90 minutes · USD 200 · valid 2 years
 - **Source of truth:** `src_material/databricks/databricks-certified-data-engineer-associate`
 - **Modules:** 7 (mirroring the 7 official exam sections)
-- **Lessons authored:** 44 of 44 ✅ · **Cards:** 857 · all 5 official sample
+- **Lessons authored:** 44 of 44 ✅ · **Cards:** 858 · all 5 official sample
   questions woven in as MCQs
 - **v2 rebuild (depth pass):** every lesson re-checked against an ExamPro
   video-course transcript used as a coverage checklist
@@ -188,7 +188,7 @@ Fully authored — every lesson is written, so a learner can finish the track.
 
 | Lesson | Status | Cards | Checks | Diagrams | Highlights |
 |--------|:------:|:-----:|--------|----------|------------|
-| What Databricks actually is | ✅ | 19 | 1 mcq, 2 t/f, 1 flashcard | How the levels nest (layers); The shape of the platform (layers) | Before the exam topics: what the product is, who built it, how accounts and workspaces fit together, where things live in the UI, and how compute is metered and watched. |
+| What Databricks actually is | ✅ | 20 | 1 mcq, 2 t/f, 1 flashcard | How the levels nest (layers); The shape of the platform (layers) | Before the exam topics: what the product is, who built it, how accounts and workspaces fit together, where things live in the UI, and how compute is metered and watched. |
 | How Spark actually runs your code | ✅ | 18 | 1 mcq, 1 t/f, 1 flashcard | What moves and what doesn’t (compare); One action, two stages (flow) | Driver and executors, partitions, lazy evaluation, and why some operations shuffle — the mental model every tuning and troubleshooting question assumes. |
 | Why the lakehouse exists | ✅ | 21 | 2 mcq, 1 t/f, 1 flashcard | The two systems the lakehouse replaces (compare); Where things actually run (compare) | Warehouses vs lakes, how Delta Lake’s transaction log brings ACID to cheap files, what Unity Catalog adds, and where Databricks actually runs your work. |
 | Delta tables over time: history, time travel & maintenance | ✅ | 20 | 3 mcq, 1 t/f, 1 flashcard | — | Versions, DESCRIBE HISTORY, time travel and RESTORE, VACUUM and retention, OPTIMIZE and ZORDER — and the small-file problem behind them. |

@@ -11,7 +11,6 @@ export const visualizationChoiceLesson: Lesson = {
   title: 'Choosing a chart that communicates',
   summary:
     'Match the chart to the question — comparison, trend, composition, relationship, single number — and build one straight from the SQL editor or a notebook.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

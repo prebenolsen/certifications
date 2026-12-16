@@ -17,7 +17,6 @@ export const whatIsDatabricksLesson: Lesson = {
   title: 'What Databricks actually is',
   summary:
     'Before the exam topics: what the product is, who built it, how accounts and workspaces fit together, where things live in the UI, and how compute is metered and watched.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {
@@ -47,7 +46,7 @@ export const whatIsDatabricksLesson: Lesson = {
       body: 'Databricks was founded by the team that created **Apache Spark** at UC Berkeley. The company then created two more open-source projects at the center of the platform:\n\n• **Apache Spark** — the distributed processing engine.\n• **Delta Lake** — the table format that makes files in cloud storage behave like reliable tables.\n• **MLflow** — the open-source tool for tracking machine-learning experiments and models.\n\nThe core pieces are **open source**, and Databricks sells the managed platform around them. That is why data on Databricks stays in open formats other engines can read.',
       takeaways: [
         'Spark, Delta Lake, MLflow: all created by Databricks’ founders, all open source.',
-        'Databricks = managed, governed, tuned versions of open technology.',
+        'Databricks = managed, tuned versions of open technology.',
       ],
     },
     {
@@ -65,7 +64,7 @@ export const whatIsDatabricksLesson: Lesson = {
       id: 'concept-spark',
       type: 'concept',
       title: 'Its relationship with Apache Spark',
-      body: 'Spark is the engine under almost everything in this certification: notebooks, SQL queries, pipelines and jobs all end up as Spark work.\n\nSo Databricks is not an alternative to Spark, and not a wrapper you could swap out. It is the managed platform *around* Spark: compute, storage governance, orchestration, and performance work (such as the **Photon** engine) that you would otherwise assemble yourself. The next lesson shows how Spark executes your code.',
+      body: 'Spark is the engine under almost everything in this certification: notebooks, SQL queries, pipelines and jobs all end up as Spark work.\n\nSo Databricks is not an alternative to Spark, and not a wrapper you could swap out. It is the managed platform *around* Spark: compute, access control for data, orchestration, and performance work (such as the **Photon** engine) that you would otherwise assemble yourself. The next lesson shows how Spark executes your code.',
       takeaways: [
         'Databricks is **managed Spark plus a platform**, not a replacement for it.',
         'Your PySpark and SQL skills transfer directly.',
@@ -73,10 +72,21 @@ export const whatIsDatabricksLesson: Lesson = {
       ],
     },
     {
+      id: 'concept-data-governance',
+      type: 'concept',
+      title: 'Data governance: who may use which data',
+      body: '**Data governance** means controlling who can access which data, and keeping a record of where the data came from and who used it.\n\nA company needs data governance as soon as several teams share data. An analyst may need the sales table but must not see customer emails, and an auditor may ask who read those emails last month.\n\nOn Databricks, data governance is the job of **Unity Catalog**. This lesson only needs the idea. The lakehouse lesson in this module introduces Unity Catalog, and Module 7 returns to data governance in detail: granting permissions, hiding rows and columns, and reading audit logs.',
+      takeaways: [
+        'Data governance = access control plus a record of data origin and data use.',
+        'Unity Catalog is the Databricks component that handles data governance.',
+        'When these lessons call data "governed", Unity Catalog controls and records access to that data.',
+      ],
+    },
+    {
       id: 'concept-account-workspace',
       type: 'concept',
       title: 'Account and workspace: two levels',
-      body: 'A company has one Databricks **account**: the top-level container, managed in the **account console**. It holds users, groups and service principals (non-human identities used by automation), single sign-on and billing. It is also where you create workspaces and **Unity Catalog metastores** (the governance layer’s top container, taught two lessons on).\n\nA **workspace** is where the work happens: the web app where notebooks, jobs, pipelines and compute live. One account usually has **several workspaces**: one per environment (dev, test, prod), per team, or per region for data residency. Each workspace sits in one cloud region and is **attached to the metastore** for that region. That is how several workspaces share one governed set of data.',
+      body: 'A company has one Databricks **account**: the top-level container, managed in the **account console**. It holds users, groups and service principals (non-human identities used by automation), single sign-on and billing. It is also where you create workspaces and **Unity Catalog metastores**. A metastore is the top-level container that records a region’s tables and the permissions on them; a later lesson in this module covers metastores in detail.\n\nA **workspace** is where the work happens: the web app where notebooks, jobs, pipelines and compute live. One account usually has **several workspaces**: one per environment (dev, test, prod), per team, or per region for data residency. Each workspace sits in one cloud region and is **attached to the metastore** for that region. Workspaces attached to the same metastore can use the same tables, under the same permissions.',
       takeaways: [
         'Account = identities, billing, workspaces, metastores (account console).',
         'Workspace = where you build and run things; usually several per account.',

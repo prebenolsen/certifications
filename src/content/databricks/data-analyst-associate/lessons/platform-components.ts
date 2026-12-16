@@ -12,7 +12,6 @@ export const platformComponentsLesson: Lesson = {
   title: 'The pieces of the platform',
   summary:
     'Delta Lake, Databricks SQL, Lakeflow, Mosaic AI, the Data Intelligence Engine and the Marketplace — what each one is for, and which ones an analyst actually touches.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

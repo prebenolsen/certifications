@@ -12,7 +12,6 @@ export const sqlWarehousesLesson: Lesson = {
   title: 'Where your SQL actually runs',
   summary:
     'What a SQL warehouse is, how size and concurrency differ, why serverless starts in seconds — and the Assistant commands that explain and fix a query.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

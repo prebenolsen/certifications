@@ -10,7 +10,6 @@ export const managedTablesOverheadLesson: Lesson = {
   title: 'Why managed tables cost you less',
   summary:
     'Unity Catalog managed tables hand file layout, compaction, clustering, and cleanup to Databricks — cutting the maintenance jobs you’d otherwise run yourself.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

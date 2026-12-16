@@ -9,9 +9,9 @@ on its own: a term taught in one is still undefined in another.
 
 | | |
 |---|---|
-| Terms defined | 97 |
-| Term/certification pairs checked | 206 |
-| ✅ introduced before use | 154 |
+| Terms defined | 98 |
+| Term/certification pairs checked | 207 |
+| ✅ introduced before use | 155 |
 | 🔗 introduced in a prerequisite certification | 30 |
 | ⚠️ used before introduced | 16 |
 | ❌ used but never introduced | 6 |
@@ -75,6 +75,7 @@ following the intended order has already met it.
 | **pipeline expectation** | `pipeline expectations` | `bronze-to-silver`, `lakeflow-pipelines`, `declarative-pipelines` | ✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **AUTO CDC** | `APPLY CHANGES` | `apply-changes-cdc`, `pipelines-in-practice`, `delta-writes-merge` | ✅ Data Engineer Associate<br>⚠️ Data Engineer Professional |
 | **Delta Lake** | — | `delta-lake-intro`, `lakehouse-foundations`, `platform-components`, `what-is-databricks-analyst`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate |
+| **data governance** | — | `what-is-databricks` | ✅ Data Engineer Associate |
 | **Unity Catalog** | `UC` | `unity-catalog-intro`, `lakehouse-foundations`, `unity-namespace`, `mosaic-ai-stack`, `unity-catalog-explained`, `what-is-databricks-analyst`, `what-is-databricks` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional<br>✅ Generative AI Engineer Associate |
 | **Auto Loader** | — | `lakeflow-intro`, `what-is-databricks`, `auto-loader`, `ingestion-methods` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **medallion architecture** | `medallion` | `medallion-intro`, `lakehouse-foundations`, `medallion` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |

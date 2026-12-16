@@ -18,7 +18,6 @@ export const lakeflowConnectLesson: Lesson = {
   title: 'Lakeflow Connect & choosing your ingestion method',
   summary:
     'Managed connectors for databases and SaaS apps, how they capture changes and keep history, when to federate instead of ingest, and a decision guide for every ingestion option.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

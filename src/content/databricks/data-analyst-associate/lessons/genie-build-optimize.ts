@@ -15,7 +15,6 @@ export const genieBuildOptimizeLesson: Lesson = {
   title: 'Building & improving a Genie space',
   summary:
     'Curate the tables, write the instructions, vet the trusted queries, share it — then close the loop on the questions it got wrong.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

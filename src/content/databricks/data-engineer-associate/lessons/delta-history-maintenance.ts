@@ -15,7 +15,6 @@ export const deltaHistoryMaintenanceLesson: Lesson = {
   title: 'Delta tables over time: history, time travel & maintenance',
   summary:
     'Versions, DESCRIBE HISTORY, time travel and RESTORE, VACUUM and retention, OPTIMIZE and ZORDER — and the small-file problem behind them.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

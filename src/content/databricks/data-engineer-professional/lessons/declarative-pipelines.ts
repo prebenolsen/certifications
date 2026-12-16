@@ -10,7 +10,6 @@ export const declarativePipelinesLesson: Lesson = {
   title: 'Pipelines you declare, not orchestrate',
   summary:
     'Lakeflow Spark Declarative Pipelines: define tables as queries, let the engine handle dependencies, incremental processing, retries, and data-quality expectations.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

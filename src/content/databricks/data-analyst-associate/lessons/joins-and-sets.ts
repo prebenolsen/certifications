@@ -11,7 +11,6 @@ export const joinsAndSetsLesson: Lesson = {
   title: 'Joins, unions & querying across systems',
   summary:
     'Which rows survive each join type, joining on multiple keys, UNION versus UNION ALL — and joining a Delta table to a database you never ingested.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

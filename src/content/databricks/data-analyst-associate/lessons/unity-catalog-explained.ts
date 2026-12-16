@@ -15,7 +15,6 @@ export const unityCatalogExplainedLesson: Lesson = {
   title: 'Unity Catalog: the layer everything else assumes',
   summary:
     'One governance layer over every workspace: what it holds, who owns what, the three privileges it takes to read a table, and the lineage and audit you get for free.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

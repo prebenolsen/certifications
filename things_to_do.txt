@@ -1,0 +1,27 @@
+THINGS TO DO
+
+[ ] Apply the "Name the thing; don't write 'it'" rule (see CLAUDE.md, "How it
+    should read") to the existing Data Engineer Associate lessons.
+    - Start with the card "Tables: managed, external, foreign" in
+      src/content/databricks/data-engineer-associate/lessons/unity-catalog-objects.ts
+        "Dropping it deletes the data"  -> "Dropping a managed table deletes the data"
+        "Dropping it leaves the files"  -> "Dropping an external table leaves the files"
+    - Then check the rest of the Data Engineer Associate lessons for the same problem.
+    - Keep card ids unchanged. Run "npm run check" and update CHANGELOG.md when done.
+
+[ ] Apply the "Introduce early, return later" rule (see CLAUDE.md, "Defining
+    terms") to the courses where terms are used before they are introduced.
+    - Run "npm run glossary" for the current list (written to docs/GLOSSARY.md).
+      Every warning or "never introduced" line is one term to fix.
+    - Data Engineer Professional: for example Liquid Clustering, Delta Sharing,
+      Lakehouse Federation, AUTO CDC, streaming table, materialized view.
+    - Generative AI Engineer Associate: for example RAG, embedding, Mosaic AI
+      Vector Search, Foundation Model APIs. "Databricks" itself is never introduced.
+    - Data Analyst Associate (8 terms) and Intro to Data Engineering (1 term) are
+      also in the report.
+    - For each term: explain the term briefly at its first mention and point to the
+      lesson that covers it in detail, or remove the early mention.
+    - The report only knows terms in src/content/glossary.ts, so also check by hand
+      for broad concepts that are missing from the glossary.
+    - Keep card ids unchanged. Run "npm run check" and "npm run glossary", and
+      update CHANGELOG.md when done.

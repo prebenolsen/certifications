@@ -11,7 +11,6 @@ export const workspaceAclsSecretsLesson: Lesson = {
   title: 'Least privilege, and never a plaintext password',
   summary:
     'ACLs on workspace objects for least-privilege access, and the secrets module for configurable credentials that never print in plaintext.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

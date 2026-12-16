@@ -12,7 +12,6 @@ export const autoLoaderLesson: Lesson = {
   title: 'Auto Loader: files that keep arriving',
   summary:
     'Incremental file ingestion that never loads the same file twice — what the checkpoint guarantees, and the SQL that sets one up.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

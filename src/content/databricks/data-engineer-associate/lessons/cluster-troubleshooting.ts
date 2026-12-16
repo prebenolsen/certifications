@@ -12,7 +12,6 @@ export const clusterTroubleshootingLesson: Lesson = {
   title: 'Cluster triage: startup, libraries & OOM',
   summary:
     'Where compute records what went wrong, the usual reasons a cluster won’t start, how libraries are installed and why they conflict, and driver vs executor out-of-memory.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

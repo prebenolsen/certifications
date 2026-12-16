@@ -12,7 +12,6 @@ export const deltaLakeIntroLesson: Lesson = {
   title: 'Delta Lake: files that behave like a table',
   summary:
     'Data files plus a transaction log — and what that log buys you: safe concurrent writes, and the ability to read the table as it was yesterday.',
-  estimatedMinutes: 6,
   status: 'complete',
   cards: [
     {

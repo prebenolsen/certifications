@@ -13,7 +13,6 @@ export const genieIntroLesson: Lesson = {
   title: 'What is a Genie space?',
   summary:
     'Natural-language questions over a curated set of your tables — what Genie is, what it is made of, and why it is not a chatbot bolted onto a database.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

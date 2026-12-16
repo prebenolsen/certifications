@@ -48,6 +48,35 @@ This was not hypothetical. *Lakeflow* appeared **51 times across 20 files** —
 once said what **Lakeflow** is. A learner was expected to infer an entire product
 family from a prefix.
 
+### Introduce early, return later
+
+**A concept is introduced where it is first mentioned, not where it is taught in
+depth.** Detail may wait for a later module; a basic explanation may not. At the
+first mention:
+
+1. **Explain the concept briefly**: what it is and why it matters here, in one or
+   two sentences. If the concept needs more than that, give it its own card.
+2. **Say that the course returns to it**, when a later lesson does: "Module 7
+   covers data governance in detail." Name the module or lesson, and check that
+   the pointer is correct.
+3. **Otherwise, don't mention it yet.** If the early lesson works without the
+   concept, remove the mention.
+
+A pointer alone is not an introduction. "Taught in Module 7" without the brief
+explanation still leaves the learner guessing.
+
+**Broad concepts count, not only product names.** Anything that has its own
+module or exam section needs this treatment, even if the word sounds familiar.
+*Governance* was used from the first lesson of the Data Engineer Associate, was
+the title of Module 7, and was never defined anywhere. `npm run glossary` did not
+catch the gap, because the report only knows terms that are already in
+`glossary.ts`.
+
+**So check by hand for every module:** list the concepts the module mentions but
+does not teach, and confirm that each one was introduced earlier or is introduced
+at that first mention. Then add each one that qualifies to `glossary.ts`, so the
+report guards it from then on.
+
 ### Track terms literally
 
 The glossary is real data, not a convention to remember:
@@ -152,6 +181,19 @@ cases → repetition.
 - **Get to the point.** Short paragraphs, simple precise language, correct
   terminology introduced naturally and then used consistently.
 - **Explain the important *why*, not just the definition.**
+- **Name the thing; don't write "it".** Write sentences out in full and repeat
+  the noun, even when the context seems to make it obvious. Not "Dropping it
+  deletes the data" but "Dropping a managed table deletes the data". This
+  applies to "it", "this", "that", "they", and "them", and matters most in
+  bullets, takeaways, and explanations, which are often read on their own. A
+  pronoun is fine only when its noun is in the same sentence and nothing else
+  could be meant. When this rule and brevity conflict, this rule wins: the
+  extra words buy clarity, so they are not padding.
+- **Be verbose, but less is more.** Verbose means nothing is left for the reader
+  to guess: every noun named, every number with its unit. Less is more means
+  nothing is there that the reader does not need. Add the missing word, not a
+  backstory. "Move 100 from account 1 to account 2" leaves out 100 *what*; "Transfer $100
+  from account 1 to account 2" is complete. A bank customer adds nothing.
 - **Say it once.** No restating the same idea in different words, no padding to
   hit a length, no closing summary that repeats the card above it.
 - **Don't explain the obvious** — see the define/assume table above. The reader
@@ -198,6 +240,8 @@ module share vocabulary, diagrams, and a narrative arc.
    to `src_material/<provider>/<cert-id>/research/<module-id>.md` with source
    URLs, so lessons are traceable and refreshable.
 4. **Claude presents the module's card-by-card outline. The user reviews it.**
+   The outline lists every concept the module mentions but teaches in detail
+   later, and where each one is briefly introduced.
    This is the review checkpoint — it happens *before* any lesson is written.
    The user's domain experience is the check on teaching quality here.
 5. **Claude authors the whole module in one pass**, then runs `npm run check`

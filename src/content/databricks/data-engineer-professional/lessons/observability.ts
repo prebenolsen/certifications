@@ -10,7 +10,6 @@ export const observabilityLesson: Lesson = {
   title: 'Seeing what your platform is doing',
   summary:
     'System tables for cost/usage/audit, event logs for pipelines, and the Query Profiler/Spark UI for a single run — the four lenses on platform observability.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

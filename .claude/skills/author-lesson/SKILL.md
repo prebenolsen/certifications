@@ -30,6 +30,10 @@ Read these first (they are the source of truth — do not restate them from memo
 5. Every interactive check ties back to an official exam objective (`examObjective`
    on `mcq`), and where useful a real day-at-work situation (`atWork` on `scenario`).
 
+6. **Introduce early, return later.** The first mention of a concept explains it in
+   one or two sentences, even when a later module teaches it in depth, and then
+   says where the course returns to it. See that section in `CLAUDE.md`.
+
 ## The blueprint that works
 
 Hook (`scenario`, eyebrow "Why this matters") → `analogy` → `concept`(s) →
@@ -76,6 +80,9 @@ the **Writing style** section of `docs/AUTHORING.md`.
    `planned(...)` entry with the imported lesson.
 4. Run `npm run check` (typecheck + lint + validate). Fix every error **and every
    warning** — warnings are teaching-philosophy violations, which are the point.
+   Then list the concepts the lesson mentions but does not teach, confirm each was
+   introduced by this point, and run `npm run glossary`. The report only knows
+   terms already in `src/content/glossary.ts`, so add missing ones there.
 5. Sync the docs in the same change — see the `sync-content-docs` skill: update
    `CONTENT.md` (flip the row to ✅, update card/check counts and the summary line),
    `CHANGELOG.md`, and `README.md` if anything structural changed.

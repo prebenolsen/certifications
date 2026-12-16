@@ -11,7 +11,6 @@ export const llmBasicsLesson: Lesson = {
   title: 'How large language models actually work',
   summary:
     'Tokens, next-token prediction, and context windows — why an LLM is a probabilistic generator, not a database.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

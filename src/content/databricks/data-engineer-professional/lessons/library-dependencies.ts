@@ -10,7 +10,6 @@ export const libraryDependenciesLesson: Lesson = {
   title: 'Installing the right libraries, the right way',
   summary:
     'PyPI, local wheels, and source archives across notebook, cluster, and serverless scopes — and how to untangle a version conflict.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

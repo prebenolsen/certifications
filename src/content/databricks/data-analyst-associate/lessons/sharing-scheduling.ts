@@ -13,7 +13,6 @@ export const sharingSchedulingLesson: Lesson = {
   title: 'Sharing a dashboard, and keeping it fresh',
   summary:
     'Permissions for colleagues, links for people outside the workspace, dashboards embedded elsewhere — and the refresh schedule that decides whether any of it is current.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

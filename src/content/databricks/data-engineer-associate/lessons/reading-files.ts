@@ -16,7 +16,6 @@ export const readingFilesLesson: Lesson = {
   title: 'Reading files: formats, paths & first tables',
   summary:
     'spark.read, querying files directly, read_files, CTAS from files, non-Delta tables over files, and why Parquet beats CSV.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

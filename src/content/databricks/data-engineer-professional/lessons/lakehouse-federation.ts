@@ -10,7 +10,6 @@ export const lakehouseFederationLesson: Lesson = {
   title: 'Querying data you never ingested',
   summary:
     'Lakehouse Federation queries external systems (PostgreSQL, MySQL, Snowflake, Redshift, and more) in place, through Unity Catalog governance — no pipeline required.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

@@ -19,7 +19,6 @@ export const deltaWritesMergeLesson: Lesson = {
   title: 'Writing to Delta: append, overwrite, upsert',
   summary:
     'INSERT INTO vs INSERT OVERWRITE vs CREATE OR REPLACE, replacing a slice with REPLACE WHERE, MERGE for upserts and CDC, schema enforcement vs evolution, and identity, generated and default columns.',
-  estimatedMinutes: 16,
   status: 'complete',
   cards: [
     {

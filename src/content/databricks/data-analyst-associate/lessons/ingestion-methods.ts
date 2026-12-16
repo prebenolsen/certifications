@@ -11,7 +11,6 @@ export const ingestionMethodsLesson: Lesson = {
   title: 'Six ways data arrives',
   summary:
     'UI upload, cloud storage, Delta Sharing, API intake, Auto Loader, and the Marketplace — what each is for, and the two that involve no copying at all.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

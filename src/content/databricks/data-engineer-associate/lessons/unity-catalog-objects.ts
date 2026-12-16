@@ -15,7 +15,6 @@ export const unityCatalogObjectsLesson: Lesson = {
   title: "Unity Catalog's object model",
   summary:
     'Metastore, catalogs, schemas, tables, views, volumes, storage credentials and external locations — what each object is, how names resolve, and how to find where data lives.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {
@@ -47,7 +46,7 @@ export const unityCatalogObjectsLesson: Lesson = {
       id: 'concept-metastore',
       type: 'concept',
       title: 'Metastore: the top container',
-      body: 'The **metastore** is Unity Catalog’s top-level container for metadata. It records every catalog, schema, table and other object, and the **permissions** on each. It is an **account-level** object, created in the account console, with **only one per region**.\n\nA workspace must be **attached** to a metastore to use Unity Catalog. Several workspaces in the same region can attach to the same one, which is how dev, test and prod workspaces see one governed set of data. Workspaces created since late 2023 get Unity Catalog enabled automatically.\n\nTo see which metastore you are on: `SELECT current_metastore();`',
+      body: 'The **metastore** is Unity Catalog’s top-level container for metadata. It records every catalog, schema, table and other object, and the **permissions** on each. It is an **account-level** object, created in the account console, with **only one per region**.\n\nA workspace must be **attached** to a metastore to use Unity Catalog. Several workspaces in the same region can attach to the same metastore. Dev, test and prod workspaces attached to the same metastore share the same catalogs and the same permissions. Module 7 returns to how those permissions are granted. Workspaces created since late 2023 get Unity Catalog enabled automatically.\n\nTo see which metastore you are on: `SELECT current_metastore();`',
       takeaways: [
         'One metastore per region; many workspaces per metastore.',
         'Holds metadata and permissions, not the data files.',

@@ -10,7 +10,6 @@ export const cicdAssetBundlesLesson: Lesson = {
   title: 'Shipping with Asset Bundles & Git',
   summary:
     'Package a pipeline as a Databricks Asset Bundle and promote it identically across dev/staging/prod, with Git Folders and CI/CD driving the flow.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

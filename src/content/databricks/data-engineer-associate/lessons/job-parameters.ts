@@ -18,7 +18,6 @@ export const jobParametersLesson: Lesson = {
   title: 'Passing data into and between tasks',
   summary:
     'Job and task parameters, reading them with widgets, dynamic value references like {{job.start_time.iso_date}}, task values for small results — and %run vs dbutils.notebook.run.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

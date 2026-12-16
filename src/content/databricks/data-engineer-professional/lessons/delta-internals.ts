@@ -10,7 +10,6 @@ export const deltaInternalsLesson: Lesson = {
   title: 'What the transaction log actually does',
   summary:
     'Metastore operations vs data operations, the ACID guarantees of RENAME/DROP, and shallow vs deep clones — plus when a plain view beats a clone.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

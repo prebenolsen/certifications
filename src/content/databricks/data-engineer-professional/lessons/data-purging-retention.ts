@@ -10,7 +10,6 @@ export const dataPurgingRetentionLesson: Lesson = {
   title: 'Actually deleting data on request',
   summary:
     'Why a DELETE isn’t gone yet — how time travel and old files keep data recoverable, and how VACUUM plus purge patterns make deletion truly compliant.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

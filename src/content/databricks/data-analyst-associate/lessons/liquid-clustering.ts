@@ -10,7 +10,6 @@ export const liquidClusteringLesson: Lesson = {
   title: 'Liquid Clustering: making filters fast',
   summary:
     'Why a filtered query still reads the whole table, how clustering packs related rows together so most files are skipped, and how to change your mind later.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

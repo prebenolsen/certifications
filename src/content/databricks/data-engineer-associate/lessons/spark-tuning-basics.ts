@@ -16,7 +16,6 @@ export const sparkTuningBasicsLesson: Lesson = {
   title: 'The four tuning knobs, AQE, and the golden rule',
   summary:
     'shuffle.partitions, default.parallelism, executor/driver memory and the broadcast threshold; how Adaptive Query Execution adjusts them at runtime; where configs are set; and what serverless lets you change.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

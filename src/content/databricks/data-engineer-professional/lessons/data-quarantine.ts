@@ -10,7 +10,6 @@ export const dataQuarantineLesson: Lesson = {
   title: 'Quarantining bad data',
   summary:
     'Route failing rows to a quarantine table — with declarative-pipeline expectations or a split in a classic job — so bad data neither blocks the pipeline nor poisons downstream tables.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

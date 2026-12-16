@@ -18,7 +18,6 @@ export const jobsTasksDagLesson: Lesson = {
   title: 'Jobs, tasks & the DAG',
   summary:
     'How Lakeflow Jobs turns notebooks, queries, pipelines and dashboards into one orchestrated graph: task types, dependencies, compute per task, and whose identity the job runs as.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

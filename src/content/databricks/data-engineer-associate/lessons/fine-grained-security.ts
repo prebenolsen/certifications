@@ -16,7 +16,6 @@ export const fineGrainedSecurityLesson: Lesson = {
   title: 'Row filters, column masks & ABAC',
   summary:
     'When table-level access is too blunt: showing each group a different slice of the same table, with filters, masks and dynamic views — and scaling that with tag-driven ABAC policies.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

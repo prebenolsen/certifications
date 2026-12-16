@@ -16,7 +16,6 @@ export const howSparkRunsLesson: Lesson = {
   title: 'How Spark actually runs your code',
   summary:
     'Driver and executors, partitions, lazy evaluation, and why some operations shuffle — the mental model every tuning and troubleshooting question assumes.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

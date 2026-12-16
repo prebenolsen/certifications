@@ -11,7 +11,6 @@ export const piiOwnershipLesson: Lesson = {
   title: 'Ownership & protecting personal data',
   summary:
     'Who is responsible for a table, how to show different people different parts of it, and the storage habits that keep sensitive data from leaking sideways.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

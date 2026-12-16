@@ -18,7 +18,6 @@ export const accessControlLesson: Lesson = {
   title: 'GRANT, REVOKE, DENY & the privilege hierarchy',
   summary:
     'Which system governs what, who can hold and hand out privileges, how grants inherit — and why Unity Catalog has no DENY.',
-  estimatedMinutes: 16,
   status: 'complete',
   cards: [
     {

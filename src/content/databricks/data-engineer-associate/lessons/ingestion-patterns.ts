@@ -12,7 +12,6 @@ export const ingestionPatternsLesson: Lesson = {
   title: 'Batch, streaming, or incremental?',
   summary:
     'The three rhythms data arrives in, the ingestion menu Databricks offers (standard vs managed connectors), where files should land, and how local files get in.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

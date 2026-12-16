@@ -16,7 +16,6 @@ export const sparkUiBottlenecksLesson: Lesson = {
   title: 'Reading the Spark UI: skew, shuffle & spill',
   summary:
     'Where the Spark UI lives, which tab answers which question, the stage metrics that expose skew, shuffle and spill, and the query profile you use when there is no Spark UI.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

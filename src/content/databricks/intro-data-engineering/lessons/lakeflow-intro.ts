@@ -16,7 +16,6 @@ export const lakeflowIntroLesson: Lesson = {
   title: 'Lakeflow: get it in, shape it, schedule it',
   summary:
     'One umbrella over four components — Connect, Pipelines, Designer and Jobs — and which job each of them does.',
-  estimatedMinutes: 7,
   status: 'complete',
   cards: [
     {

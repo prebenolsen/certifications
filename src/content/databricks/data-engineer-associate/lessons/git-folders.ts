@@ -16,7 +16,6 @@ export const gitFoldersLesson: Lesson = {
   title: 'Git folders: version control in the workspace',
   summary:
     'Clone a repo into the workspace, branch, commit and push from the Git dialog, and know what stays in the Git provider — pull requests, reviews, forks and issues.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

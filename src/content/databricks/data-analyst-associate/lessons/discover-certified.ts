@@ -11,7 +11,6 @@ export const discoverCertifiedLesson: Lesson = {
   title: 'Finding data you can trust',
   summary:
     'Search across a governed estate, read the signals that separate an approved dataset from an abandoned one, and tag assets so the next person finds them faster.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

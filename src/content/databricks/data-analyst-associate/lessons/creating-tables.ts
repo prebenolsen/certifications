@@ -11,7 +11,6 @@ export const creatingTablesLesson: Lesson = {
   title: 'Creating tables of your own',
   summary:
     'Managed and external tables in SQL, and building one unified table from a CSV, a Parquet folder and a Delta table with CREATE TABLE AS SELECT.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

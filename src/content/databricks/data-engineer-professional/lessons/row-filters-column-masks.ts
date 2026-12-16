@@ -10,7 +10,6 @@ export const rowFiltersColumnMasksLesson: Lesson = {
   title: 'Same table, different rows per user',
   summary:
     'Enforce fine-grained access at query time with dynamic views, row filters, and column masks driven by group membership.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

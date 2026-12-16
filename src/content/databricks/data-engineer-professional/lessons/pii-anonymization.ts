@@ -10,7 +10,6 @@ export const piiAnonymizationLesson: Lesson = {
   title: 'De-identifying PII the right way',
   summary:
     'Hashing, tokenization, suppression, and generalization — what each does, when it’s reversible, and how to mask PII in a batch or streaming pipeline.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

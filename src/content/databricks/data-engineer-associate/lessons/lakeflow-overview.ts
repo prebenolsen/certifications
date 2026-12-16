@@ -14,7 +14,6 @@ export const lakeflowOverviewLesson: Lesson = {
   title: 'Lakeflow: the word in front of everything',
   summary:
     'Lakeflow is not one tool — it is the family name for how you ingest, transform, and orchestrate data on Databricks. Meet all four members before you meet them individually.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

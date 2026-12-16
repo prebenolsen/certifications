@@ -10,7 +10,6 @@ export const dataSkippingPruningLesson: Lesson = {
   title: 'The files Spark never reads',
   summary:
     'How file statistics let Delta skip data, and how to size output files — including hitting a target part-file size without shuffling.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

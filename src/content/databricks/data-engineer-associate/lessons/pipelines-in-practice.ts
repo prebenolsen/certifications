@@ -21,7 +21,6 @@ export const pipelinesInPracticeLesson: Lesson = {
   title: 'Lakeflow Pipelines in practice',
   summary:
     'Writing a pipeline in SQL and Python, AUTO CDC as SCD type 1 or 2, triggered vs continuous runs, what replaced development mode, why a full refresh is dangerous, and the event log.',
-  estimatedMinutes: 14,
   status: 'complete',
   cards: [
     {

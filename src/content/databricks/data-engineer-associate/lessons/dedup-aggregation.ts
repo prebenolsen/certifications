@@ -16,7 +16,6 @@ export const dedupAggregationLesson: Lesson = {
   title: 'Deduplication & aggregation',
   summary:
     'Choosing which duplicate survives, keep-latest with window functions, the count family, approximate distinct counts, HAVING vs WHERE, and profiling with describe() and summary().',
-  estimatedMinutes: 12,
   status: 'complete',
   cards: [
     {

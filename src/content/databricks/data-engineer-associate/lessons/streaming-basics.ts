@@ -15,7 +15,6 @@ export const streamingBasicsLesson: Lesson = {
   title: 'Structured Streaming in one lesson',
   summary:
     'The unbounded-table model, checkpoints, triggers, output modes and watermarks: the engine underneath Auto Loader and streaming tables.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

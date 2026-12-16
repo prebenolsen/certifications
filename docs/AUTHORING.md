@@ -47,9 +47,21 @@ every lesson needs every part.
   speaker: idioms and full technical vocabulary are fine; tangled sentences are
   not. One idea per sentence, at most one aside (bracket or dash) per sentence.
   If a sentence passes 30 words, split it.
+- Name the thing; don't write "it". Repeat the noun even when the context seems
+  to make it obvious: "Dropping a managed table deletes the data", not "Dropping
+  it deletes the data". The same goes for "this", "that", "they", and "them". A
+  pronoun is fine only when its noun is in the same sentence and nothing else
+  could be meant. This rule wins over "fewest words".
+- Be verbose, but less is more. Leave nothing for the reader to guess: name every
+  noun and give every number its unit ("$100", not "100"). Add the missing word,
+  not a backstory.
 - American spelling (`optimize`, `behavior`, `catalog`) — it matches the vendors'
   docs and the exams.
 - Explain the important **why**, not just the definition.
+- Introduce a concept where it is first mentioned, even when a later module
+  teaches it in depth: one or two sentences on what it is, plus a pointer such as
+  "Module 7 covers data governance in detail." A pointer alone is not enough. See
+  *Introduce early, return later* in `CLAUDE.md`.
 - Introduce terminology naturally, then use the correct term consistently.
 - Say it once — no restating the same idea in different words, and no closing
   summary that repeats the card above it (that is what `recap` is for, as a
@@ -113,9 +125,9 @@ short by leaving facts out has failed, however tidy it reads. Learner feedback
 on the first versions was exactly this: "here is a small piece of data, I hope
 it is not too much".
 
-So: a lesson's prose usually reads in **3–8 minutes** (`estimatedMinutes` is
-higher — 10–16 for a 12–20 card lesson — because it counts answering the
-checks). A big topic gets more cards, or a second lesson; never longer cards
+So: a lesson's prose usually reads in **3–8 minutes** (the time
+shown in the app is higher, because it counts answering the checks; the app
+calculates that time from the card text in `src/lib/courseTime.ts`). A big topic gets more cards, or a second lesson; never longer cards
 holding two ideas. Length still follows the concept: if 300 words explains it,
 use 300. What changes is the default direction of doubt — when unsure whether a
 fact is exam-relevant, **teach it** (briefly) rather than cut it.
@@ -280,7 +292,6 @@ export const myTopicLesson: Lesson = {
   id: 'my-topic', // unique within the certification; used in URLs + progress
   title: 'A question or promise, not a chapter heading',
   summary: 'One line shown on the module page.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

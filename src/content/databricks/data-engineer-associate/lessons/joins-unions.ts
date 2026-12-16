@@ -15,7 +15,6 @@ export const joinsUnionsLesson: Lesson = {
   title: 'Joins & unions: combining DataFrames',
   summary:
     'Which rows survive each join type, including semi and anti joins; why broadcast joins skip the shuffle; the duplicate-column trap; and how UNION and union() differ on duplicates.',
-  estimatedMinutes: 12,
   status: 'complete',
   cards: [
     {

@@ -15,7 +15,6 @@ export const managedExternalTablesLesson: Lesson = {
   title: 'Managed vs external tables',
   summary:
     'Who owns the files, what DROP really deletes (and for how long it can be undone), how each kind is created, and how to convert between them.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

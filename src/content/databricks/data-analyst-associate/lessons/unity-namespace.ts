@@ -10,7 +10,6 @@ export const unityNamespaceLesson: Lesson = {
   title: 'Where does your data live? The 3-level namespace',
   summary:
     'Catalogs, schemas, tables — and why every table has a three-part name. Plus the managed vs external distinction the exam loves to test.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

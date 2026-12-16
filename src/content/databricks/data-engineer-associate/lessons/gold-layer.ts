@@ -20,7 +20,6 @@ export const goldLayerLesson: Lesson = {
   title: 'Gold layer: tables, views, materialized views & streaming tables',
   summary:
     'Facts and dimensions, the five kinds of view, materialized views and streaming tables built straight from Databricks SQL with refresh schedules, and how to pick an object per consumer.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

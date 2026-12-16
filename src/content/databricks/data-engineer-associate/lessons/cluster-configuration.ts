@@ -14,7 +14,6 @@ export const clusterConfigurationLesson: Lesson = {
   title: 'Configuring classic compute',
   summary:
     'Runtimes, access modes, compute policies, autoscaling, auto-termination, Photon, pools and spot — every setting on the create-compute form, and why it exists.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

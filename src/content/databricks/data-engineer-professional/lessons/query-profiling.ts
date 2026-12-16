@@ -10,7 +10,6 @@ export const queryProfilingLesson: Lesson = {
   title: 'Finding the bottleneck in a query',
   summary:
     'Read the query profile to spot the three classic bottlenecks — poor data skipping, the wrong join, and heavy shuffles — and know the fix for each.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

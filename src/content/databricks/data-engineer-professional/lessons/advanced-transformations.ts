@@ -10,7 +10,6 @@ export const advancedTransformationsLesson: Lesson = {
   title: 'Windows, joins & aggregations at scale',
   summary:
     'Window functions for per-group ranking and running totals, join strategies (broadcast vs shuffle) and skew, and efficient aggregation.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

@@ -13,7 +13,6 @@ export const whatIsDatabricksAnalystLesson: Lesson = {
   title: 'What Databricks is, for an analyst',
   summary:
     'The product in one sentence, the vendor words you will meet in every later lesson, and where your SQL actually runs.',
-  estimatedMinutes: 8,
   status: 'complete',
   cards: [
     {

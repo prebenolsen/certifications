@@ -17,7 +17,6 @@ export const lineageAuditSharingLesson: Lesson = {
   title: 'Lineage, audit logs & sharing governed data',
   summary:
     'Automatic lineage, audit logs and system tables, Delta Sharing (now OpenSharing), Lakehouse Federation, and how to lay out catalogs per environment.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

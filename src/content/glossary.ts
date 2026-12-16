@@ -238,13 +238,25 @@ export const glossary: GlossaryTerm[] = [
     introducedIn: ['delta-lake-intro', 'lakehouse-foundations', 'platform-components', 'what-is-databricks-analyst', 'what-is-databricks'],
   },
   {
+    // In scope although the term is not Databricks-specific: governance is an
+    // exam section of its own, and lessons rely on the term from Module 1.
+    // No bare "governance" alias: the GitHub certs use that word differently.
+    id: 'data-governance',
+    term: 'data governance',
+    definition:
+      'Controlling **who can access which data**, and keeping a record of where the data came from and who used it.',
+    note: 'On Databricks, data governance is the job of **Unity Catalog**: permissions, lineage, and audit logs.',
+    seeAlso: ['unity-catalog'],
+    introducedIn: ['what-is-databricks'],
+  },
+  {
     id: 'unity-catalog',
     term: 'Unity Catalog',
     aliases: ['UC'],
     definition:
-      'The governance layer for the whole platform: one place that names, secures, and tracks the lineage of every table, volume, model, and function, across all workspaces.',
+      'The data governance layer for the whole platform: one place that names, secures, and tracks the lineage of every table, volume, model, and function, across all workspaces.',
     note: 'Its three-level namespace is `catalog.schema.object` — that extra top level is what lets one metastore serve many workspaces.',
-    seeAlso: ['delta-lake', 'lakehouse'],
+    seeAlso: ['data-governance', 'delta-lake', 'lakehouse'],
     introducedIn: ['unity-catalog-intro', 'lakehouse-foundations', 'unity-namespace', 'mosaic-ai-stack', 'unity-catalog-explained', 'what-is-databricks-analyst', 'what-is-databricks'],
   },
   {

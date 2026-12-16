@@ -17,7 +17,6 @@ export const liquidClusteringLesson: Lesson = {
   title: 'Liquid Clustering & predictive optimization',
   summary:
     'How Delta skips files, why layout decides how much it can skip, partitioning vs ZORDER vs Liquid Clustering, and the maintenance Databricks now runs for you.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

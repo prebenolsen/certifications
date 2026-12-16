@@ -10,7 +10,6 @@ export const appendOnlyDeltaLesson: Lesson = {
   title: 'One append-only table, batch or stream',
   summary:
     'Build a bronze table that accepts both batch backfills and continuous streams without duplicating rows — via idempotent, exactly-once appends.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

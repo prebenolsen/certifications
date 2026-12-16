@@ -16,7 +16,6 @@ export const workspaceNotebooksLesson: Lesson = {
   title: 'Working in the workspace: notebooks, magic commands & dbutils',
   summary:
     'Notebooks and their languages, magic commands, dbutils, workspace files vs volumes, the SQL editor, Genie Code (formerly Databricks Assistant), and Databricks Connect.',
-  estimatedMinutes: 12,
   status: 'complete',
   cards: [
     {

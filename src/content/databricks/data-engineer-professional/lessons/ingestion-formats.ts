@@ -10,7 +10,6 @@ export const ingestionFormatsLesson: Lesson = {
   title: 'Every format, one landing zone',
   summary:
     'Read Delta, Parquet, ORC, AVRO, JSON, CSV, XML, text, and binary from cloud storage and message buses — and land them all as Delta.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

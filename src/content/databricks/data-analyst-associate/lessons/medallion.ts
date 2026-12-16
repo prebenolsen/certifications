@@ -10,7 +10,6 @@ export const medallionLesson: Lesson = {
   title: 'Bronze, silver, gold',
   summary:
     'The three layers data passes through, what changes at each hop, which one an analyst should build on — and where a star schema belongs.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

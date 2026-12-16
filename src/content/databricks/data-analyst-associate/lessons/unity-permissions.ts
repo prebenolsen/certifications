@@ -12,7 +12,6 @@ export const unityPermissionsLesson: Lesson = {
   title: 'Roles, grants & sharing settings',
   summary:
     'Who receives access, the levels you can give on dashboards, queries and warehouses, how to take access away — and checking what you have actually granted.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

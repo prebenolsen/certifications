@@ -11,7 +11,6 @@ export const catalogExplorerLineageLesson: Lesson = {
   title: 'Catalog Explorer: your window on the data',
   summary:
     'Browse catalogs and schemas, read a table’s page, tell a view from a table, check who has access, and follow lineage upstream and downstream.',
-  estimatedMinutes: 9,
   status: 'complete',
   cards: [
     {

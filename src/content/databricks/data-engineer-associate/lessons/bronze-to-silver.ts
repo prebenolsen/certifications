@@ -18,7 +18,6 @@ export const bronzeToSilverLesson: Lesson = {
   title: 'Bronze to silver: making data trustworthy',
   summary:
     'What each medallion layer holds and why all three are stored, the cleanup toolkit for strings, dates, nulls and types, profiling bad data, and enforced vs informational constraints.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

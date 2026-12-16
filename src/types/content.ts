@@ -254,8 +254,6 @@ export interface Lesson {
   title: string
   /** One-line description shown on the module overview. */
   summary: string
-  /** Rough minutes to complete — sets learner expectations. */
-  estimatedMinutes: number
   status: ContentStatus
   cards: Card[]
 }
@@ -290,7 +288,8 @@ export interface Certification {
    */
   assumes?: string[]
   /**
-   * Facts about the exam. **Omitted for a non-exam course** — an introductory
+   * Facts about the official exam. **Never shown as course metrics**: the
+   * numbers on a course card describe our own content. **Omitted for a non-exam course** — an introductory
    * track has modules and lessons but nothing to sit, and inventing "0
    * questions" would put a meaningless number on the card.
    */

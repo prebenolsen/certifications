@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { getModule } from '@/content/registry'
 import { useLessonStats } from '@/hooks/useStats'
+import { formatMinutes, lessonMinutes } from '@/lib/courseTime'
 import { ProgressBar } from '@/components/layout/ProgressBar'
 import { StatusBadge } from '@/components/layout/StatusBadge'
 import { ModuleQuizCard } from '@/components/quiz/ModuleQuizCard'
@@ -94,7 +95,7 @@ function LessonRow({
               className="max-w-xs"
             />
             <span className="flex-none text-[11px] text-ink-faint">
-              ~{lesson.estimatedMinutes} min
+              ~{formatMinutes(lessonMinutes(lesson))}
             </span>
           </div>
         )}

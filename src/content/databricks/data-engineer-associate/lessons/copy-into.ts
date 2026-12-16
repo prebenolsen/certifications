@@ -15,7 +15,6 @@ export const copyIntoLesson: Lesson = {
   title: 'COPY INTO: incremental loading in plain SQL',
   summary:
     'One SQL command that loads only the files it has not seen before: its clauses, its options, how to force or preview a load, and when to use something else.',
-  estimatedMinutes: 12,
   status: 'complete',
   cards: [
     {

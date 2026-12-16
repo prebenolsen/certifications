@@ -10,7 +10,6 @@ export const testingEtlLesson: Lesson = {
   title: 'Testing an ETL pipeline',
   summary:
     'Write composable transforms with DataFrame.transform, then unit-test them with assertDataFrameEqual and assertSchemaEqual — plus integration tests and the debugger.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

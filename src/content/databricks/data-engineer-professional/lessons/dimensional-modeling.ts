@@ -10,7 +10,6 @@ export const dimensionalModelingLesson: Lesson = {
   title: 'Modeling for the questions you ask',
   summary:
     'Pick a partition column by cardinality and query pattern, and shape analytics data as star-schema facts and dimensions.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

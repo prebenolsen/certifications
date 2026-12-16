@@ -7,6 +7,8 @@ import {
   upcomingCertifications,
 } from '@/content/registry'
 import { useCertStats } from '@/hooks/useStats'
+import { courseMinutes, formatMinutes } from '@/lib/courseTime'
+import { certificationQuestionCount } from '@/lib/quiz'
 import { ProgressBar } from '@/components/layout/ProgressBar'
 import { StatusBadge } from '@/components/layout/StatusBadge'
 import { ExplainerCard } from '@/components/layout/ExplainerCard'
@@ -79,7 +81,6 @@ function CertificationCard({
 }) {
   const stats = useCertStats(cert)
   const content = certContentCounts(cert)
-  const lessons = cert.modules.flatMap((m) => m.lessons)
   return (
     <Link
       to={`/cert/${cert.id}`}
@@ -101,21 +102,10 @@ function CertificationCard({
           <p className="mt-2 max-w-xl text-sm text-ink-soft">{cert.summary}</p>
         </div>
         <div className="flex flex-none gap-4 text-center">
-          {cert.examFacts ? (
-            <>
-              <Fact label="Questions" value={cert.examFacts.questions} />
-              <Fact label="Minutes" value={cert.examFacts.minutes} />
-            </>
-          ) : (
-            <>
-              <Fact label="Lessons" value={lessons.length} />
-              <Fact
-                label="Minutes"
-                value={lessons.reduce((n, l) => n + l.estimatedMinutes, 0)}
-              />
-            </>
-          )}
+          {/* About our course, never about the official exam. */}
           <Fact label="Modules" value={cert.modules.length} />
+          <Fact label="Questions" value={certificationQuestionCount(cert)} />
+          <Fact label="Estimated time" value={formatMinutes(courseMinutes(cert))} />
         </div>
       </div>
       {/*
@@ -147,7 +137,7 @@ function CertificationCard({
   )
 }
 
-function Fact({ label, value }: { label: string; value: number }) {
+function Fact({ label, value }: { label: string; value: number | string }) {
   return (
     <div>
       <div className="text-2xl font-extrabold text-ink">{value}</div>

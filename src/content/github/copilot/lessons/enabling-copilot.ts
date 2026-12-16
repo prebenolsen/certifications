@@ -11,7 +11,6 @@ export const enablingCopilotLesson: Lesson = {
   title: 'Getting set up in your IDE',
   summary:
     'The three ingredients that turn Copilot on — account access, the extension, and signing in — plus supported editors and how to confirm it’s actually working.',
-  estimatedMinutes: 8,
   status: 'complete',
   cards: [
     {

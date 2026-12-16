@@ -12,7 +12,6 @@ export const endToEndIntroLesson: Lesson = {
   title: 'One pipeline, end to end',
   summary:
     'A single realistic example — files landing in storage, ending as a number on a dashboard — touching every component the course introduced.',
-  estimatedMinutes: 7,
   status: 'complete',
   cards: [
     {

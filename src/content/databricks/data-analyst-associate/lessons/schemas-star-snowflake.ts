@@ -10,7 +10,6 @@ export const schemasStarSnowflakeLesson: Lesson = {
   title: 'Star, snowflake & data vault',
   summary:
     'Facts and dimensions, the two ways to arrange them, and the third model that optimizes for auditability instead of querying.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

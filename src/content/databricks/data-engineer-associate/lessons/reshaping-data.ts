@@ -16,7 +16,6 @@ export const reshapingDataLesson: Lesson = {
   title: 'Reshaping tables: columns, rows & pivots',
   summary:
     'The everyday column and row moves, the date and string functions every job uses, explode() for arrays, and pivoting between long and wide shapes.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

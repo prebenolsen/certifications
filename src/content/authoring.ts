@@ -13,13 +13,11 @@ export function planned(
   id: string,
   title: string,
   summary: string,
-  estimatedMinutes = 8,
 ): Lesson {
   return {
     id,
     title,
     summary,
-    estimatedMinutes,
     status: 'planned',
     cards: [],
   }

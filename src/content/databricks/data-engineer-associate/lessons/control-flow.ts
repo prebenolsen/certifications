@@ -19,7 +19,6 @@ export const controlFlowLesson: Lesson = {
   title: 'Control flow: retries, conditions, branches & loops',
   summary:
     'Retries and timeouts for flaky steps, Run if conditions that react to failure, If/else branches on data, For each loops, jobs that call jobs, and repairing a failed run.',
-  estimatedMinutes: 15,
   status: 'complete',
   cards: [
     {

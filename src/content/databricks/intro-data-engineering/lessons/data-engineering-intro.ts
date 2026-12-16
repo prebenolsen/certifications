@@ -12,7 +12,6 @@ export const dataEngineeringIntroLesson: Lesson = {
   title: 'What data engineering is',
   summary:
     'The job in one sentence: get data from where it is produced to where it is useful, reliably and repeatedly — plus the words for the pieces of that.',
-  estimatedMinutes: 6,
   status: 'complete',
   cards: [
     {

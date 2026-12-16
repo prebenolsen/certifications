@@ -9,7 +9,6 @@ export const pythonSqlUdfsLesson: Lesson = {
   title: 'When you need a UDF',
   summary:
     'Row-at-a-time Python UDFs, vectorized Pandas UDFs, and SQL UDFs — the performance trade-offs, and why a built-in usually wins.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

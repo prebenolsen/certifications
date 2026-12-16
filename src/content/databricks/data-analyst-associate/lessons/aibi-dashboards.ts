@@ -11,7 +11,6 @@ export const aibiDashboardsLesson: Lesson = {
   title: 'Building an AI/BI dashboard',
   summary:
     'The two tabs every dashboard has, why datasets are defined once and reused, and how pages and widgets turn a pile of charts into something people can read.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

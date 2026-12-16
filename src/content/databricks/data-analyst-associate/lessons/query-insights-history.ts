@@ -13,7 +13,6 @@ export const queryInsightsHistoryLesson: Lesson = {
   title: 'Finding and fixing a slow query',
   summary:
     'Query history to spot which query is slow and since when, the query profile to see why, caching to avoid the work entirely — and the everyday query mistakes worth recognizing.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

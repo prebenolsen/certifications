@@ -11,7 +11,6 @@ export const analyticsAiIntroLesson: Lesson = {
   title: 'Who uses the data, and how',
   summary:
     'Databricks SQL for queries, AI/BI dashboards for reporting, Genie for plain-language questions, and Mosaic AI for models — the reason the pipeline exists.',
-  estimatedMinutes: 6,
   status: 'complete',
   cards: [
     {

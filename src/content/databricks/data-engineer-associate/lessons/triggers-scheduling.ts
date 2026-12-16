@@ -21,7 +21,6 @@ export const triggersSchedulingLesson: Lesson = {
   title: 'Triggers: when should the job run?',
   summary:
     'Cron schedules, file-arrival and table-update triggers, continuous jobs, overlapping runs, and how to choose between time-based and data-driven triggers.',
-  estimatedMinutes: 13,
   status: 'complete',
   cards: [
     {

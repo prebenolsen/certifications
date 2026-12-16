@@ -11,7 +11,6 @@ export const jobsDebuggingLesson: Lesson = {
   title: 'When a task fails at 3am',
   summary:
     'How multi-task job dependencies and partial failures behave, how to repair a run without rerunning everything, and how to schedule for SLA at the lowest cost.',
-  estimatedMinutes: 11,
   status: 'complete',
   cards: [
     {

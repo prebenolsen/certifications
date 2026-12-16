@@ -9,7 +9,6 @@ export const aggregationsGroupByLesson: Lesson = {
   title: 'Asking questions of your data: GROUP BY',
   summary:
     'Aggregate functions squash many rows into one number. GROUP BY lets you get one number per category. The #1 exam trap lives here.',
-  estimatedMinutes: 10,
   status: 'complete',
   cards: [
     {

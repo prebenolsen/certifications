@@ -11,7 +11,6 @@ export const photonLesson: Lesson = {
   title: 'Photon: the engine underneath',
   summary:
     'What Photon is, the workloads it speeds up, the ones it barely touches, and where it is already switched on for you.',
-  estimatedMinutes: 8,
   status: 'complete',
   cards: [
     {

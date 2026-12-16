@@ -150,9 +150,6 @@ function validateLesson(where: string, lesson: Lesson) {
   }
 
   checkDuplicates(where, 'card', lesson.cards.map((c) => c.id))
-  if (lesson.estimatedMinutes < 1 || lesson.estimatedMinutes > 60) {
-    warn(where, `estimatedMinutes ${lesson.estimatedMinutes} looks off`)
-  }
 
   if (lesson.status === 'complete') {
     if (!lesson.cards.some(isInteractive)) {
