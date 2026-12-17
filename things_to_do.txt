@@ -80,37 +80,27 @@ THINGS TO DO
     timer syncs between devices for signed-in users. Until then, times are saved
     only in the browser. Safe to run more than once.
 
-[ ] Fix the content problems found during the wording pass (Data Engineer
-    Associate). Check the Databricks docs before changing a fact.
-    Possible errors:
-    - control-flow / example-foreach: code reads r.table_name from SHOW TABLES;
-      the column is probably called tableName, so the code would fail.
-    - cluster-configuration / concept-photon: takeaway says Photon "costs more per
-      DBU"; the card body says Photon uses more DBUs.
-    - caching / concept-cache-table: lists MEMORY_AND_DISK as a difference from
-      df.cache(), but df.cache() has the same default.
-    - liquid-clustering / diagram-layouts: says changing ZORDER columns means
-      rewriting the table; probably true only for partition columns.
-    - dedup-aggregation: approx_count_distinct "max relative error" of 5% is
-      probably a relative standard deviation, not a maximum.
-    - lakeflow-connect / concept-db-architecture: describes CDC as the change log,
-      not as the technique of capturing changes.
-    Contradictions inside a lesson:
-    - control-flow / example-ifelse: says three conditions, the code shows four.
-    - git-folders / concept-credentials: takeaway says personal access tokens, the
-      body says Bitbucket Cloud uses an API token.
-    - lakeflow-overview / mistake-names: says four names, the myth lists three.
-    - lineage-audit-sharing / example-layout: title says three environments, the
-      SQL creates two.
-    - jdbc-rest-ingestion / hook: says thousands of round trips, a later card
-      calculates two million.
-    - ingestion-patterns lists SFTP as a standard connector, lakeflow-connect does
-      not.
-    Terms to define or spell out at first use:
-    - CDC, SCD, MV, ST, init script, Predictive I/O, Intelligent Workload
-      Management, Spark Connect, micro-batch, watermark, sink, offset, tumbling
-      window, foreachBatch, file events, instance pool, SIEM, OIDC federation.
-      Some may already be defined in an earlier lesson.
-    Small fixes:
-    - American spelling: "flavours" (jobs-tasks-dag), "go on holiday" (cli-and-cicd).
-    - asset-bundles / flash-cli: bold markers inside code may show as asterisks.
+[x] Fix the content problems found during the wording pass (Data Engineer
+    Associate): possible errors, contradictions, undefined terms, spelling.
+    Done as part of the full review of all 44 lessons.
+
+[ ] Check the claims that the full review could not confirm in the Databricks docs
+    (Data Engineer Associate):
+    - control-flow: a Run Job task waits for the job it starts (only a community
+      thread says so).
+    - delta-writes-merge: the value 'supported' for delta.feature.allowColumnDefaults.
+    - ingestion-patterns: READ FILES on a storage credential. The docs contradict
+      themselves.
+    - cluster-configuration: the docs disagree on changing a single-node cluster to
+      multi-node.
+    - lakehouse-foundations: whether multi-statement transactions are GA or Preview.
+    - pipelines-in-practice / example-event-log: run the query against a real
+      pipeline. The docs list "origin" as a JSON string.
+
+[ ] Consider splitting the lesson delta-writes-merge (24 cards) into two lessons:
+    writing and MERGE, and table definitions (identity, generated and default
+    columns, comments).
+
+[ ] Review the Data Engineer Professional course the same way. Known problem:
+    row-filters-column-masks teaches is_member() without saying that its result can
+    differ between workspaces.

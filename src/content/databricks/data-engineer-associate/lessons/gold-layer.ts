@@ -10,10 +10,11 @@ import type { Lesson } from '@/types/content'
  *
  * Verified (verify-ingestion-delta-pipelines.md §18, 2026-12-12): standalone
  * STs/MVs on Databricks SQL run on an automatically managed serverless
- * pipeline; SCHEDULE EVERY / CRON / TRIGGER ON UPDATE; MV incremental refresh
- * needs row tracking. Metric views (WITH METRICS LANGUAGE YAML, measure()) —
+ * pipeline; SCHEDULE EVERY / CRON / TRIGGER ON UPDATE (Delta sources only, not
+ * files); many incremental MV refreshes need row tracking. Metric views (WITH METRICS LANGUAGE YAML, measure()) —
  * docs.databricks.com/aws/en/metric-views/create/sql and
- * /sql/language-manual/functions/measure.
+ * /sql/language-manual/functions/measure. Where the CREATE statement can run
+ * (SQL warehouse or serverless notebook, 2026-12-16) — /sql/mv-st/compute.
  */
 export const goldLayerLesson: Lesson = {
   id: 'gold-layer',
@@ -26,41 +27,41 @@ export const goldLayerLesson: Lesson = {
       id: 'hook',
       type: 'scenario',
       eyebrow: 'Why this matters',
-      title: 'Three consumers, three demands',
-      body: 'The BI team wants a **fast, always-ready** revenue summary for their dashboard. The finance analyst wants numbers that are **always current** when she queries. The ops team wants order counts that update **as events stream in**. The CFO wants "revenue" to mean the same thing for all three teams.\n\nSame silver data, four different gold objects. Choosing between them is a design decision, not a default.',
+      title: 'Four consumers, four demands',
+      body: 'Four consumers want order data from the gold layer:\n\n• The BI team wants a revenue summary that **loads fast** in a dashboard.\n• A finance analyst wants numbers that are **current at the moment she queries**.\n• The operations team wants a table that **grows as new orders arrive**.\n• The CFO wants "revenue" to **mean the same thing** in every report.\n\nAll four demands start from the same silver data, but each one calls for a different kind of gold object. This lesson explains the kinds and how to choose between them.',
       atWork:
-        '"Just make it a table" is how you end up with either stale dashboards or a huge compute bill.',
+        'If every gold object is a plain table, a job must rebuild each one. Rebuilding too rarely gives stale dashboards. Rebuilding too often gives a high compute bill.',
     },
     {
       id: 'concept-facts-dims',
       type: 'concept',
-      title: 'What gold is shaped like',
-      body: 'Gold tables are modeled for consumption, usually as a **star schema**:\n\n• **Fact tables** hold events: one row per order line, payment or click, with numeric measures (amount, quantity) and keys to dimensions. Fact tables are long and grow constantly.\n• **Dimension tables** hold descriptive attributes: customer, product, store, date. Dimension tables are wide, comparatively small, and change slowly.\n• **Aggregate tables** pre-summarize facts for a specific dashboard (revenue per region per day).\n\nBI tools expect this shape: join a fact to its dimensions, group by attributes, sum the measures. A small dimension joined to a big fact is also the textbook broadcast join.',
+      title: 'Gold tables: facts, dimensions and aggregates',
+      body: 'Gold tables are modeled for the people and tools that read them, usually as a **star schema**:\n\n• **Fact tables** hold events: one row per order line, payment or click. Each row has numeric measures (amount, quantity) and keys that point to dimensions. Fact tables are long and grow constantly.\n• **Dimension tables** hold descriptive attributes of a customer, product, store or date. Dimension tables are wide, comparatively small, and change slowly.\n\nGold often also holds **aggregate tables**, which summarize facts in advance for one dashboard, such as revenue per region per day.\n\nBI tools expect a star schema: they join a fact table to its dimensions, group by attributes, and sum the measures. Joining a small dimension to a large fact table is also the typical case for a broadcast join.',
       takeaways: [
-        'Fact = events + measures + foreign keys.',
-        'Dimension = descriptive attributes, slowly changing.',
-        'Aggregates = pre-computed answers for one consumer.',
+        'A fact table holds events: numeric measures plus keys to dimensions.',
+        'A dimension table holds descriptive attributes that change slowly.',
+        'An aggregate table holds results computed in advance for one consumer.',
       ],
     },
     {
       id: 'concept-table-view',
       type: 'concept',
       title: 'Table vs view: stored vs computed',
-      body: 'A **table** physically stores rows. Reading a table is fast; keeping a table current needs a job or pipeline to rewrite it.\n\nA **view** stores only a **query**; creating one processes no data. Every read re-runs the query, so results are always current. But you pay the computation on every read, and a slow query makes a slow dashboard.\n\nBoth are Unity Catalog objects with three-level names, governed by the same grants.',
+      body: 'A **table** stores rows. Reading a table is fast, but a job or pipeline must update the table to keep it current.\n\nA **view** stores only a **query**, so creating a view processes no data. Every read runs the query again. The result is therefore always current, but you pay for the computation on every read, and a slow query makes a slow dashboard.\n\nTables and permanent views are both Unity Catalog objects with three-level names, and access to both is controlled with grants.',
       takeaways: [
-        'Table = precomputed rows; fast reads, needs refreshing.',
-        'View = saved query; always fresh, computed on every read.',
+        'Table: stored rows. Reads are fast, but the table must be refreshed.',
+        'View: stored query. Results are always current, but computed on every read.',
       ],
     },
     {
       id: 'concept-view-types',
       type: 'concept',
       title: 'Five kinds of view',
-      body: '• **Standard view**: `CREATE VIEW cat.sch.v AS SELECT …`. A named query in Unity Catalog.\n• **Temporary view**: session-scoped, not registered in Unity Catalog (from the SQL-and-PySpark lesson).\n• **Dynamic view**: a standard view whose result depends on **who is asking**. Functions like `current_user()` or `is_account_group_member(\'hr\')` filter rows or mask columns. A security tool; Module 7 goes deeper.\n• **Materialized view**: the query’s result is **stored** and refreshed, incrementally where possible.\n• **Metric view**: a governed definition of **business metrics**. A metric view defines measures (revenue, order count) and the dimensions they can be sliced by (called *fields* in the definition) once, so every dashboard computes "revenue" identically.',
+      body: '• **Standard view**: a named query in Unity Catalog, created with `CREATE VIEW cat.sch.v AS SELECT …`.\n• **Temporary view**: a view that exists only in your session and is not registered in Unity Catalog.\n• **Dynamic view**: a standard view whose result depends on **who runs the query**. Functions such as `current_user()` or `is_account_group_member(\'hr\')` filter rows or mask columns. Module 7 covers dynamic views in detail.\n• **Materialized view**: a view whose result is **stored** and then refreshed, incrementally where possible.\n• **Metric view**: a shared definition of **business metrics**. A metric view defines measures (revenue, order count) and the dimensions you can group them by. The definition calls these dimensions *fields*. Every dashboard that uses the metric view computes "revenue" the same way.',
       takeaways: [
-        'Standard and dynamic views compute on read.',
-        'Materialized views store results.',
-        'Metric views centralize metric definitions.',
+        'Standard, temporary, dynamic and metric views are computed when they are read.',
+        'A materialized view stores its result.',
+        'A metric view defines a business metric once for all consumers.',
       ],
     },
     {
@@ -73,17 +74,17 @@ export const goldLayerLesson: Lesson = {
           "CREATE OR REPLACE VIEW shop.gold.order_metrics\nWITH METRICS LANGUAGE YAML AS $$\n  version: 1.1\n  source: shop.silver.orders\n  fields:\n    - name: order_month\n      expr: DATE_TRUNC('MONTH', order_date)\n    - name: region\n      expr: region\n  measures:\n    - name: revenue\n      expr: SUM(amount)\n    - name: order_count\n      expr: COUNT(1)\n$$;\n\nSELECT region, measure(revenue) AS revenue\nFROM shop.gold.order_metrics\nGROUP BY ALL;",
       },
       explanation:
-        'The aggregation lives in the definition; queries call `measure(revenue)` and choose only the grouping. Change the revenue formula once, and every dashboard, notebook and alert using the view follows.',
+        'The formula for revenue is in the view’s definition. A query calls `measure(revenue)` and chooses only how to group the result. If the revenue formula changes, you edit the metric view once, and every dashboard, notebook and alert that uses the view gets the new formula.',
     },
     {
       id: 'concept-mv-st',
       type: 'concept',
-      title: 'Materialized views & streaming tables',
-      body: 'A **materialized view** stores its results like a table but is **defined by its query** and refreshed from it. Refreshes are **incremental** where possible: only what changed upstream is recomputed. Incremental refresh needs row tracking enabled on the Delta sources; otherwise the view recomputes fully. Ideal for aggregations serving BI.\n\nA **streaming table** is fed by a streaming read: each refresh **appends** only the records that arrived since the last refresh, processing each record exactly once. A streaming table is the standard object for incremental ingestion, such as files landing in a volume.',
+      title: 'Materialized views and streaming tables',
+      body: 'A **materialized view** stores rows like a table, but a query defines its content. A refresh updates the stored result to match the current source data. Databricks refreshes **incrementally**, recomputing only what changed, when the query supports it and it is cheaper than a full recompute. Many queries also need **row tracking** on the source Delta tables. Row tracking is a table property that gives every row a stable ID. Materialized views suit joins and aggregations for BI.\n\nA **streaming table** is filled by a streaming read. Each refresh processes only the records that arrived since the last refresh and **appends** the results. Each record is processed exactly once. Streaming tables suit incremental ingestion, such as loading new files from a volume.',
       takeaways: [
-        'Materialized view = stored result of a query, refreshed (incrementally if possible).',
-        'Streaming table = incremental append from a streaming source.',
-        'Materialized views and streaming tables are Unity Catalog objects governed like tables.',
+        'A materialized view stores the result of a query and is refreshed, incrementally where possible.',
+        'A streaming table processes each new source record once and appends the result.',
+        'Both are Unity Catalog objects, with access controlled like any other table.',
       ],
     },
     {
@@ -94,79 +95,80 @@ export const goldLayerLesson: Lesson = {
         kind: 'compare',
         left: {
           label: 'Computed on read',
-          sublabel: 'always fresh',
+          sublabel: 'always current, compute on every read',
           tone: 'accent',
           items: [
-            '**View** / **dynamic view**: free to define, costs at query time',
-            '**Metric view**: consistent definitions, computed per query',
-            'Risk: slow dashboards on heavy queries',
+            '**Standard and dynamic views**: need no refresh',
+            '**Metric view**: one shared definition of each metric',
+            'Risk: heavy queries make dashboards slow',
           ],
         },
         right: {
-          label: 'Precomputed',
-          sublabel: 'instant reads',
+          label: 'Stored',
+          sublabel: 'fast reads, as fresh as the last refresh',
           tone: 'good',
           items: [
-            '**Table**: you refresh it with jobs',
-            '**Materialized view**: refreshes itself, incrementally',
-            '**Streaming table**: appends new records incrementally',
+            '**Table**: your job updates it',
+            '**Materialized view**: Databricks refreshes it, incrementally where possible',
+            '**Streaming table**: each refresh appends only new records',
           ],
         },
       },
       caption:
-        'Ask per consumer: how fresh must the data be, how fast must reads be, who pays the compute?',
+        'For each consumer, ask three questions. How fresh must the data be? How fast must reads be? How often will the result be read?',
     },
     {
       id: 'concept-standalone',
       type: 'concept',
-      title: 'Materialized views and streaming tables straight from Databricks SQL',
-      body: 'Materialized views and streaming tables don’t require you to build a pipeline. One statement on a **SQL warehouse** in a Unity Catalog workspace creates either object; on other compute the statement only parses.\n\nBehind the scenes, Databricks **creates and manages a serverless pipeline for each object**. Two consequences: refresh compute is **billed as serverless Lakeflow pipelines usage**, not warehouse time (the warehouse only issues and monitors the refresh). And each object comes with a pipeline you can inspect.\n\nThe syntax: `CREATE MATERIALIZED VIEW` (or `CREATE OR REPLACE`) and `CREATE OR REFRESH STREAMING TABLE … AS SELECT * FROM STREAM read_files(…)`.',
+      title: 'Creating materialized views and streaming tables in Databricks SQL',
+      body: 'You can create a materialized view or streaming table without writing a pipeline. In a Unity Catalog workspace, one SQL statement is enough:\n\n• `CREATE OR REPLACE MATERIALIZED VIEW … AS SELECT …`\n• `CREATE OR REFRESH STREAMING TABLE … AS SELECT * FROM STREAM read_files(…)`\n\nRun the statement on a **SQL warehouse** or in a notebook on **serverless compute**. A materialized view needs a pro or serverless warehouse. A classic cluster cannot create either object outside a pipeline.\n\nDatabricks automatically **creates and manages a serverless pipeline for each object**. That pipeline does the refresh work, so refreshes are **billed as serverless Lakeflow pipelines usage**. The warehouse or notebook only starts and monitors the refresh.',
       takeaways: [
-        'One SQL statement on a SQL warehouse; no pipeline to author.',
-        'Each object gets its own managed serverless pipeline.',
-        'Refreshes are billed as serverless pipeline DBUs.',
+        'One SQL statement, on a SQL warehouse or in a serverless notebook, creates the object. You write no pipeline.',
+        'Each object gets its own serverless pipeline, managed by Databricks.',
+        'Refreshes are billed as serverless pipeline DBUs, not as warehouse time.',
       ],
     },
     {
       id: 'concept-refresh',
       type: 'concept',
       title: 'When do materialized views and streaming tables refresh?',
-      body: 'Four options, set on the object itself:\n\n• **Manually**: `REFRESH MATERIALIZED VIEW mv` or `REFRESH STREAMING TABLE st`. `REFRESH … FULL` on a streaming table reprocesses all source data from scratch.\n• **On a fixed schedule**: `SCHEDULE EVERY 1 HOUR` (hours, days or weeks).\n• **On a cron schedule**: `SCHEDULE CRON \'0 0 6 * * ?\' AT TIME ZONE \'Europe/Oslo\'` (Quartz cron: seconds first).\n• **When upstream data changes**: `TRIGGER ON UPDATE`, optionally `AT MOST EVERY INTERVAL 5 MINUTES`. Best when upstream timing is unpredictable.\n\nA Lakeflow job task can also run the refresh.',
+      body: 'You can refresh a materialized view or streaming table in four ways:\n\n• **Manually**: `REFRESH MATERIALIZED VIEW mv` or `REFRESH STREAMING TABLE st`. Adding `FULL` at the end reprocesses all source data.\n• **At a fixed interval**: `SCHEDULE EVERY 1 HOUR`. The unit can be hours, days or weeks.\n• **On a cron schedule**: `SCHEDULE CRON \'0 0 6 * * ?\' AT TIME ZONE \'Europe/Oslo\'` refreshes every day at 06:00. Databricks uses Quartz cron, where the first field is seconds.\n• **When source data changes**: `TRIGGER ON UPDATE`, optionally with `AT MOST EVERY INTERVAL 5 MINUTES`. This option suits sources that change at unpredictable times. The sources must be Delta tables or views on them, so new files do not trigger a refresh.\n\nThe last three are part of the object’s definition. A SQL task in a Lakeflow job can also run `REFRESH`.',
       takeaways: [
-        'REFRESH manually · SCHEDULE EVERY · SCHEDULE CRON · TRIGGER ON UPDATE.',
-        'Or run the refresh from a job.',
+        'The four options: `REFRESH`, `SCHEDULE EVERY`, `SCHEDULE CRON` and `TRIGGER ON UPDATE`.',
+        '`TRIGGER ON UPDATE` reacts to changes in Delta tables, not to new files.',
+        'A Lakeflow job can run `REFRESH` as one of its tasks.',
       ],
     },
     {
       id: 'example-gold',
       type: 'example',
-      title: 'Building each object in SQL',
-      intro: 'Each gold object is one statement:',
+      title: 'Creating each object in SQL',
+      intro: 'One statement creates each object. The streaming table is in bronze, because it loads raw files:',
       code: {
         language: 'sql',
         content:
-          "-- Table: you own the refresh (a job re-runs this)\nCREATE OR REPLACE TABLE shop.gold.revenue_snapshot AS\nSELECT region, SUM(amount) AS revenue FROM shop.silver.orders GROUP BY region;\n\n-- View: computed on every read\nCREATE VIEW shop.gold.active_customers AS\nSELECT * FROM shop.silver.customers WHERE status = 'active';\n\n-- Materialized view: stored, refreshed hourly\nCREATE MATERIALIZED VIEW shop.gold.daily_revenue\nSCHEDULE EVERY 1 HOUR AS\nSELECT order_date, SUM(amount) AS revenue\nFROM shop.silver.orders GROUP BY order_date;\n\n-- Streaming table: appends new files when upstream changes\nCREATE OR REFRESH STREAMING TABLE shop.bronze.order_events\nTRIGGER ON UPDATE AS\nSELECT * FROM STREAM read_files('/Volumes/shop/landing/orders/', format => 'json');",
+          "-- Table: a job must run this again to refresh it\nCREATE OR REPLACE TABLE shop.gold.revenue_snapshot AS\nSELECT region, SUM(amount) AS revenue FROM shop.silver.orders GROUP BY region;\n\n-- View: computed on every read\nCREATE VIEW shop.gold.active_customers AS\nSELECT * FROM shop.silver.customers WHERE status = 'active';\n\n-- Materialized view: stored, refreshed hourly\nCREATE MATERIALIZED VIEW shop.gold.daily_revenue\nSCHEDULE EVERY 1 HOUR AS\nSELECT order_date, SUM(amount) AS revenue\nFROM shop.silver.orders GROUP BY order_date;\n\n-- Streaming table: loads only new files, every hour\nCREATE OR REFRESH STREAMING TABLE shop.bronze.order_events\nSCHEDULE EVERY 1 HOUR AS\nSELECT * FROM STREAM read_files('/Volumes/shop/landing/orders/', format => 'json');",
       },
       explanation:
-        '`daily_revenue` stays precomputed and refreshes incrementally as `silver.orders` changes; `order_events` picks up only newly landed files on each refresh.',
+        'A job must run the first statement again whenever `revenue_snapshot` should be updated. `active_customers` needs no refresh. Databricks refreshes `daily_revenue` and `order_events` every hour, and each refresh of `order_events` loads only the files that are new.',
     },
     {
       id: 'concept-mv-vs-job',
       type: 'concept',
       title: 'Materialized view or a table refreshed by a job?',
-      body: 'A materialized view and a job-written table both give stored, fast-to-read results. The difference is who owns the refresh logic.\n\n**Materialized view**: you declare the query; Databricks works out what changed and refreshes incrementally where it can. No job, no MERGE logic, no checkpoint. Best when a query over the sources fully defines the result.\n\n**Delta table written by a job** (`CREATE OR REPLACE TABLE … AS`, `INSERT OVERWRITE`, or `MERGE`): you control every step and can run any logic, on any compute. That includes APIs, Python, complex upserts and SCD handling. Best when the result is not just a query, or you need precise control over when and how rows change.',
+      body: 'A materialized view and a table written by a job both store results that are fast to read. The difference is who handles the refresh logic.\n\n**Materialized view**: you write the query. Databricks works out what changed and refreshes incrementally where it can. You write no `MERGE` and manage no checkpoint. Choose a materialized view when one query over the sources fully defines the result.\n\n**Delta table written by a job**: your code updates the table with `CREATE OR REPLACE TABLE … AS`, `INSERT OVERWRITE` or `MERGE`. The code can run any logic on any compute, including API calls and Python libraries. Choose a job when a query alone cannot produce the result, or when you need precise control over when and how rows change.',
       takeaways: [
-        'MV = declarative, engine-managed incremental refresh.',
-        'Job-written table = full control, you maintain the logic.',
+        'Materialized view: you write the query, and Databricks manages the refresh.',
+        'Table written by a job: you control every step, and you maintain the code.',
       ],
     },
     {
       id: 'mistake-view-cheap',
       type: 'mistake',
-      title: '“Views are free”',
-      myth: '“Make everything a view: no storage cost, always up to date, what’s not to like?”',
+      title: 'A view is not free: every read costs compute',
+      myth: '"Make everything a view. Views need no storage and are always up to date, so they are the cheapest option."',
       reality:
-        'A view’s cost is **deferred, not removed**: every dashboard tile, user and auto-refresh re-runs the full query. A heavy aggregation viewed by 200 people costs far more as a view than as a materialized view computed once per refresh. Views suit cheap transformations, security filtering (dynamic views), and shared definitions.',
+        'Creating a view costs almost nothing, but **every read runs the full query**. Each dashboard tile, user and automatic refresh is a read. If 200 people open a dashboard with a heavy aggregation, a view can run that aggregation 200 times. A materialized view computes the aggregation once per refresh.\n\nViews suit cheap transformations, row and column security (dynamic views), and definitions that several teams share.',
     },
     {
       id: 'mcq-gold',
@@ -181,13 +183,13 @@ export const goldLayerLesson: Lesson = {
       ],
       correct: ['b'],
       optionFeedback: {
-        a: 'A view re-runs the heavy aggregation for every one of those hundreds of reads.',
-        b: 'Precomputed for instant reads, refreshed (incrementally where possible) within the freshness window: the textbook case.',
-        c: 'Streaming tables append new records from an append-only source; they can’t keep a re-aggregated total correct.',
-        d: 'A global temp view is still computed on read, disappears when the cluster restarts, and isn’t a Unity Catalog object.',
+        a: 'A view runs the heavy aggregation again for each of the hundreds of users.',
+        b: 'The result is stored, so reads are fast. The hourly refresh meets the freshness requirement.',
+        c: 'A streaming table processes each new record once and appends the result. It does not suit a total that must be recomputed when new orders arrive.',
+        d: 'A global temporary view is also computed on every read. It disappears when the cluster restarts, and it is not a Unity Catalog object.',
       },
       explanation:
-        'Heavy aggregation + many readers + relaxed freshness = **materialized view**. The compute happens once per refresh instead of once per reader, and a schedule keeps it within the freshness requirement.',
+        'A **materialized view** fits a heavy aggregation with many readers and a relaxed freshness requirement. The aggregation runs once per refresh instead of once per reader, and an hourly schedule keeps the result fresh enough.',
       examObjective:
         'Understand the difference between, and how to build, Gold layer objects such as materialized views, views, streaming tables, and tables for BI and analytics teams in Unity Catalog.',
     },
@@ -197,20 +199,20 @@ export const goldLayerLesson: Lesson = {
       question:
         'Finance and marketing dashboards report different "net revenue" figures because each team wrote its own SUM over `silver.orders`. Leadership wants one governed definition that every dashboard, notebook and alert reuses, sliceable by region and month. Which object is designed for this?',
       options: [
-        { id: 'a', text: 'A metric view defining `net_revenue` as a measure with region and month as dimensions.' },
+        { id: 'a', text: 'A metric view that defines `net_revenue` as a measure.' },
         { id: 'b', text: 'A dynamic view using `is_account_group_member()`.' },
         { id: 'c', text: 'A temporary view created at the start of each dashboard query.' },
         { id: 'd', text: 'A streaming table that appends each order’s revenue.' },
       ],
       correct: ['a'],
       optionFeedback: {
-        a: 'Metric views define measures once in Unity Catalog; consumers pick the dimensions and call `measure()`, so the calculation can’t drift.',
-        b: 'Dynamic views control **who** sees which rows or columns, not how a metric is calculated.',
-        c: 'Temp views are session-scoped copies of logic, which is the duplication problem itself.',
-        d: 'A streaming table stores rows; it doesn’t define how a metric aggregates across dimensions.',
+        a: 'A metric view defines a measure once in Unity Catalog. Each consumer chooses the dimensions and calls `measure()`, so all consumers use the same calculation.',
+        b: 'A dynamic view controls **who** sees which rows or columns. It does not standardize how a metric is calculated.',
+        c: 'A temporary view exists only in one session, so each dashboard would still have its own copy of the formula.',
+        d: 'A streaming table stores rows. It does not define how a metric is aggregated across dimensions.',
       },
       explanation:
-        'A **metric view** is a Unity Catalog view that defines business measures and their dimensions once (in YAML). Queries choose the grouping and call `measure(name)`, so every consumer computes the metric identically.',
+        'A **metric view** is a Unity Catalog view that defines business measures, and the dimensions they can be grouped by, once in YAML. Queries choose the grouping and call `measure(name)`, so every consumer computes the metric the same way.',
       examObjective:
         'Understand the difference between, and how to build, Gold layer objects such as materialized views, views, streaming tables, and tables for BI and analytics teams in Unity Catalog.',
     },
@@ -221,7 +223,7 @@ export const goldLayerLesson: Lesson = {
         'A materialized view must fully recompute all its data on every refresh.',
       answer: false,
       explanation:
-        'Where the engine can, materialized view refreshes are **incremental**: only data affected by upstream changes is recomputed (the Delta sources need row tracking enabled). Incremental refresh is a key reason to prefer materialized views over hand-written full-rebuild jobs.',
+        'Databricks can refresh a materialized view **incrementally**: it recomputes only the data affected by changes in the sources. Databricks does this when the query supports incremental refresh and it is cheaper than a full recompute. Many queries also need row tracking enabled on the source Delta tables. Otherwise, the refresh recomputes the full result.',
     },
     {
       id: 'tf-billing',
@@ -230,27 +232,27 @@ export const goldLayerLesson: Lesson = {
         'Refreshing a materialized view created on a SQL warehouse runs on, and is billed as, that SQL warehouse’s compute.',
       answer: false,
       explanation:
-        'Databricks automatically creates a **serverless pipeline** for each materialized view or streaming table created in Databricks SQL. The refresh runs on that pipeline and is billed as serverless Lakeflow pipelines usage; the warehouse only coordinates and monitors it.',
+        'Databricks automatically creates a **serverless pipeline** for each materialized view or streaming table created in Databricks SQL. The refresh runs on that pipeline and is billed as serverless Lakeflow pipelines usage. The SQL warehouse only coordinates and monitors the refresh.',
     },
     {
       id: 'flash-gold',
       type: 'flashcard',
-      front: 'Row-level security filter · heavy BI aggregation · consistent KPI definitions · incremental file ingest: which gold object for each?',
-      back: 'Security → **dynamic view** · BI aggregation → **materialized view** · KPI definitions → **metric view** · incremental ingest → **streaming table**.',
+      front: 'Which object fits each need?\n• Show each user only the rows they may see\n• Serve a heavy aggregation to a BI dashboard\n• Define a KPI once for all teams\n• Load new files incrementally',
+      back: '• Rows per user: **dynamic view**\n• Heavy BI aggregation: **materialized view**\n• Shared KPI definition: **metric view**\n• Incremental file loading: **streaming table**',
     },
     {
       id: 'recap',
       type: 'recap',
-      title: 'You now design the serving layer',
+      title: 'You can now choose the right gold object',
       points: [
-        'Gold = facts (events + measures), dimensions (attributes), and aggregates.',
-        'Table: stored rows, you own the refresh. View: stored query, fresh but paid per read.',
-        'View kinds: standard, temporary, dynamic (who is asking), materialized (stored), metric (governed measures, `measure()`).',
-        'MVs and streaming tables can be created from Databricks SQL; each runs on a managed serverless pipeline.',
-        'Refresh: REFRESH, SCHEDULE EVERY, SCHEDULE CRON, TRIGGER ON UPDATE, or a job.',
-        'Pick per consumer: freshness × read volume × compute cost.',
+        'Gold tables are facts (events with measures), dimensions (descriptive attributes) and aggregates (results computed in advance).',
+        'A table stores rows and must be refreshed. A view stores a query, so it is always current but computed on every read.',
+        'The five kinds of view are standard, temporary, dynamic (depends on who runs the query), materialized (stored result) and metric (shared measures, queried with `measure()`).',
+        'Materialized views and streaming tables can be created in Databricks SQL. Each one runs on its own serverless pipeline, managed by Databricks.',
+        'The refresh options are `REFRESH`, `SCHEDULE EVERY`, `SCHEDULE CRON` and `TRIGGER ON UPDATE`. A job can also run `REFRESH`.',
+        'Choose an object by how fresh the data must be, how often it is read, and what the compute costs.',
       ],
-      closing: 'Each standalone MV and streaming table is a tiny pipeline. Next: Lakeflow pipelines, where many are declared together and the engine wires them up. ♻️',
+      closing: 'Next: Lakeflow pipelines, where you define many streaming tables and materialized views together and the engine runs them in the right order. ♻️',
     },
   ],
 }

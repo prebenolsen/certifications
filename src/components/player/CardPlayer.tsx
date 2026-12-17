@@ -40,9 +40,11 @@ export function CardPlayer({
   /** This visit is the one that completed the lesson. */
   const [completedHere, setCompletedHere] = useState(false)
   const [resultOpen, setResultOpen] = useState(false)
-  // Only the first time through is timed. Completion fires on *reaching* the
+  /** The learner reset the time of a lesson completed earlier, to time it again. */
+  const [timedAgain, setTimedAgain] = useState(false)
+  // Only the first time through is timed, unless the learner resets the time. Completion fires on *reaching* the
   // last card, so the visit that completes the lesson keeps counting there.
-  const timed = !completed || completedHere
+  const timed = !completed || completedHere || timedAgain
   const scrollerRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
@@ -189,6 +191,7 @@ export function CardPlayer({
         lesson={lesson}
         timed={timed}
         paused={resultOpen}
+        onReset={() => setTimedAgain(true)}
       />
 
       {resultOpen && (

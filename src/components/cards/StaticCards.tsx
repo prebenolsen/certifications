@@ -52,11 +52,11 @@ export function AnalogyRenderer({ card }: CardRendererProps<AnalogyCard>) {
               key={i}
               className="flex items-center gap-3 rounded-xl border border-slate-200 bg-surface-sunken px-4 py-2 text-sm"
             >
-              <span className="font-medium text-brand-strong">{m.from}</span>
+              <span className="font-medium text-brand-strong"><RichText value={m.from} /></span>
               <span aria-hidden className="text-ink-faint">
                 →
               </span>
-              <span className="text-ink">{m.to}</span>
+              <span className="text-ink"><RichText value={m.to} /></span>
             </div>
           ))}
         </div>

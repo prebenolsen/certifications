@@ -39,34 +39,55 @@ function withGlossary(text: string, seen: Set<string> | undefined, keyPrefix: st
   )
 }
 
+function Code({ children }: { children: string }) {
+  return (
+    <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-brand-strong [overflow-wrap:anywhere]">
+      {children}
+    </code>
+  )
+}
+
+/** The inside of **bold** or *italic*, which may itself contain `code`. */
+function renderEmphasized(
+  text: string,
+  seen: Set<string> | undefined,
+  keyPrefix: string,
+): ReactNode[] {
+  return text.split(/(`[^`]+`)/g).map((part, i) =>
+    part.length > 2 && part.startsWith('`') && part.endsWith('`') ? (
+      <Code key={`${keyPrefix}-${i}`}>{part.slice(1, -1)}</Code>
+    ) : (
+      <Fragment key={`${keyPrefix}-${i}`}>
+        {withGlossary(part, seen, `${keyPrefix}-${i}`)}
+      </Fragment>
+    ),
+  )
+}
+
 function renderInline(text: string, seen: Set<string> | undefined): ReactNode[] {
   // Split on **bold**, *italic* and `code` while keeping the delimiters.
   // The **bold** alternative is listed first so it wins over *italic*.
-  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g)
+  // `code` inside either may contain an asterisk, as in **`SELECT *`**.
+  const tokens = text.split(
+    /(\*\*(?:`[^`]+`|[^*])+\*\*|\*(?:`[^`]+`|[^*])+\*|`[^`]+`)/g,
+  )
   return tokens.map((tok, i) => {
     if (tok.startsWith('**') && tok.endsWith('**')) {
       return (
         <strong key={i} className="font-semibold text-ink">
-          {withGlossary(tok.slice(2, -2), seen, `b${i}`)}
+          {renderEmphasized(tok.slice(2, -2), seen, `b${i}`)}
         </strong>
       )
     }
     if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
       return (
         <em key={i} className="italic">
-          {tok.slice(1, -1)}
+          {renderEmphasized(tok.slice(1, -1), undefined, `i${i}`)}
         </em>
       )
     }
     if (tok.startsWith('`') && tok.endsWith('`')) {
-      return (
-        <code
-          key={i}
-          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-brand-strong"
-        >
-          {tok.slice(1, -1)}
-        </code>
-      )
+      return <Code key={i}>{tok.slice(1, -1)}</Code>
     }
     return <Fragment key={i}>{withGlossary(tok, seen, `t${i}`)}</Fragment>
   })

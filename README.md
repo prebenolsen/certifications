@@ -142,7 +142,7 @@ for the full picture. In short:
 | Progress | `src/context/ProgressContext.tsx` | Lesson progress and quiz knowledge — localStorage (guest) or Supabase (signed in) |
 | Quizzes | `src/lib/quiz.ts`, `src/pages/Quiz*.tsx` | Pool assembly from lesson checks, seeded shuffle, scoring, and targeted review |
 | Course time | `src/lib/courseTime.ts` | Lesson, module and course times, calculated from the words on the cards |
-| Module timer | `src/components/player/ModuleTimer.tsx`, `src/hooks/useActiveSeconds.ts` | Time spent compared with the estimate; pauses when the learner is away, can be hidden |
+| Module timer | `src/components/player/ModuleTimer.tsx`, `src/hooks/useActiveSeconds.ts` | Time spent compared with the estimate; pauses when the learner is away, can be hidden or reset per lesson |
 | Auth | `src/context/AuthContext.tsx`, `src/lib/supabase.ts` | Optional magic-link sign-in; guest by default |
 | Glossary | `src/content/glossary.ts`, `src/lib/glossary.ts` | Terms defined once; matched and underlined at render time |
 | Visual explainers | `src/content/explainers.ts` | Interactive pages linked from the home page and track pages |

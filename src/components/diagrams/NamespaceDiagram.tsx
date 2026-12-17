@@ -8,7 +8,7 @@ export function NamespaceDiagram() {
       viewBox="0 0 520 260"
       className="h-auto w-full"
       role="img"
-      aria-label="Unity Catalog three level namespace: catalog contains schemas, schemas contain tables and volumes"
+      aria-label="Unity Catalog three-level namespace: the catalog main contains the schemas sales and marketing, and the schemas contain tables, views and volumes"
     >
       {/* Catalog */}
       <rect x="20" y="20" width="480" height="220" rx="14" fill="#fce8e4" stroke="#e2492e" strokeWidth="2" />
@@ -39,8 +39,9 @@ export function NamespaceDiagram() {
       <text x="296" y="162" fontSize="12" fill="#0f172a">▧ View · active_leads</text>
 
       {/* Path label */}
-      <text x="284" y="204" fontSize="12" fontFamily="monospace" fill="#334155">
-        main.sales.orders
+      <text x="284" y="192" fontSize="11" fill="#64748b">Full name of the campaigns table:</text>
+      <text x="284" y="208" fontSize="12" fontFamily="monospace" fill="#334155">
+        main.marketing.campaigns
       </text>
     </svg>
   )

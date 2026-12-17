@@ -92,7 +92,7 @@ export const dataEngineerAssociate: Certification = {
       order: 2,
       title: 'Ingesting Data',
       summary:
-        'Batch, streaming and incremental patterns: reading files, COPY INTO, Structured Streaming basics, Auto Loader, Lakeflow Connect, and custom JDBC/REST pulls.',
+        'Batch, streaming and incremental patterns: reading files, COPY INTO, Structured Streaming basics, Auto Loader, Lakeflow Connect, and custom code that pulls data over JDBC or from REST APIs.',
       examSections: ['Section 2'],
       icon: '📥',
       lessons: [
@@ -110,7 +110,7 @@ export const dataEngineerAssociate: Certification = {
       order: 3,
       title: 'Transforming with PySpark & SQL',
       summary:
-        'Bronze to silver to gold: cleaning, SQL and PySpark side by side, joins, reshaping and nested data, deduplication and aggregation, Delta writes and MERGE, the objects that serve BI, and Lakeflow pipelines from declaration to running in production.',
+        'Bronze to silver to gold: cleaning, SQL and PySpark side by side, joins, reshaping and nested data, deduplication and aggregation, Delta writes and MERGE, the gold tables and views that serve BI, and building and running Lakeflow pipelines.',
       examSections: ['Section 3'],
       icon: '🔄',
       lessons: [
@@ -147,7 +147,7 @@ export const dataEngineerAssociate: Certification = {
       order: 5,
       title: 'CI/CD & Asset Bundles',
       summary:
-        'Git folders for versioned notebooks, bundles to package and promote whole pipelines across dev, test and prod, and the Databricks CLI that automates it in CI/CD.',
+        'Git folders for versioned notebooks, bundles to package and promote whole pipelines across dev, test and prod, and the Databricks CLI, which deploys bundles from a CI/CD pipeline.',
       examSections: ['Section 5'],
       icon: '🚀',
       lessons: [
@@ -161,7 +161,7 @@ export const dataEngineerAssociate: Certification = {
       order: 6,
       title: 'Optimization & Troubleshooting',
       summary:
-        'Reading the Spark UI and query profile, tuning knobs and AQE, caching, monitoring job health, data layout with Liquid Clustering, and cluster triage.',
+        'Finding bottlenecks in the Spark UI and query profile, the main Spark settings and Adaptive Query Execution, caching, monitoring jobs, data layout with Liquid Clustering, and fixing clusters that fail to start, have library conflicts or run out of memory.',
       examSections: ['Section 3', 'Section 6'],
       icon: '🔬',
       lessons: [
@@ -178,7 +178,7 @@ export const dataEngineerAssociate: Certification = {
       order: 7,
       title: 'Governance & Security',
       summary:
-        'Managed vs external tables, the grant-only privilege hierarchy, fine-grained control with row filters, masks and ABAC, and lineage, audit logs and sharing.',
+        'Managed and external tables, granting privileges and how objects inherit them, limiting access to rows and columns with row filters, column masks and tag-based policies (ABAC), and lineage, audit logs and data sharing.',
       examSections: ['Section 7'],
       icon: '🔐',
       lessons: [

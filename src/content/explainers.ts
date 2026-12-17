@@ -18,12 +18,12 @@ export const explainers: Explainer[] = [
     id: 'catalog-and-stacks',
     title: 'The Catalog and the Stacks',
     summary:
-      'Where your data physically sits in Azure, what Unity Catalog actually stores, and why a catalog is **not** a folder and a table is **not** a file.',
+      'Where your data physically sits in Azure, what Unity Catalog stores, and why a catalog is **not** a folder and a table is **not** a file.',
     url: 'https://claude.ai/code/artifact/203123f1-8213-4e34-8c47-e4e295124af9',
     minutes: 20,
     answers: [
-      'Where are my actual files, and what is a storage account and a container?',
-      'What is a Delta table physically made of — and why is it never a single file?',
+      'Where are my data files, and what are a storage account and a container?',
+      'Which files make up a Delta table, and why is a Delta table never a single file?',
       'What does Unity Catalog store, if it stores no data?',
       'How does a table name relate to a path in Azure Storage?',
       'What is the difference between a managed and an external table?',
@@ -32,15 +32,15 @@ export const explainers: Explainer[] = [
     modes: [
       {
         label: 'Guided story',
-        note: 'Starts on an empty screen and builds the whole architecture in 16 steps, in the order you would really build it — cloud, then storage, then files, then names, then permissions.',
+        note: 'Starts on an empty screen and builds the whole architecture in 16 steps, in the order you would build it yourself: cloud, storage, files, names, permissions.',
       },
       {
         label: 'Full picture',
-        note: 'The finished architecture, pan-and-zoom, with a detail panel behind every object.',
+        note: 'The finished architecture, which you can pan and zoom, with a detail panel for every object.',
       },
       {
         label: 'Library analogy',
-        note: 'The same diagram with every label swapped for its equivalent in a physical library. The boxes never move, so each concept maps one-to-one.',
+        note: 'The same diagram with every label replaced by its equivalent in a physical library. Every box stays in the same place, so you can match each library term to its technical term.',
       },
     ],
     /*

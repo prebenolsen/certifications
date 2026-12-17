@@ -124,7 +124,7 @@ lesson progress:
 |-----|-----|-------|---------|
 | `quizzes` | `certId/moduleId` | Attempt history (capped at 10), the one unsubmitted `draft`, `bestScore` | **No** — local only |
 | `knowledge` | `certId/moduleId/questionId` | What the learner got wrong: provenance, a text snapshot, `failedCount`, `needsReview` | Yes, `certifications_quiz_knowledge` |
-| `times` | `certId/lessonId` | Active seconds spent the first time through a lesson, for the module timer | Yes, `certifications_lesson_time` (optional table: without it, times stay local) |
+| `times` | `certId/lessonId` | Active seconds spent the first time through a lesson (or since the learner reset the time), for the module timer | Yes, `certifications_lesson_time` (optional table: without it, times stay local) |
 
 Drafts and attempt history stay local on purpose: a half-finished exam should not
 surface on another device, and a per-selection cloud write would be chatty. What

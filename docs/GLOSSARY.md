@@ -9,9 +9,9 @@ on its own: a term taught in one is still undefined in another.
 
 | | |
 |---|---|
-| Terms defined | 98 |
-| Term/certification pairs checked | 210 |
-| ✅ introduced before use | 180 |
+| Terms defined | 104 |
+| Term/certification pairs checked | 216 |
+| ✅ introduced before use | 186 |
 | 🔗 introduced in a prerequisite certification | 30 |
 | ⚠️ used before introduced | 0 |
 | ❌ used but never introduced | 0 |
@@ -57,6 +57,12 @@ on its own: a term taught in one is still undefined in another.
 | **Catalog Explorer** | — | `catalog-explorer-lineage`, `access-control`, `governance-discoverability`, `what-is-databricks` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **data lineage** | — | `unity-catalog-intro`, `catalog-explorer-lineage`, `governance-discoverability`, `lineage-audit-sharing` | ✅ Introduction to Data Engineering with Databricks<br>✅ Data Engineer Associate |
 | **dynamic view** | `dynamic views` | `row-filters-column-masks`, `views-mv-streaming`, `unity-catalog-objects`, `fine-grained-security` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
+| **Predictive I/O** | — | `compute-choices` | ✅ Data Engineer Associate |
+| **Intelligent Workload Management** | `IWM` | `compute-choices` | ✅ Data Engineer Associate |
+| **Spark Connect** | — | `compute-choices` | ✅ Data Engineer Associate |
+| **init script** | `init scripts`, `cluster-scoped init script`, `global init script` | `compute-choices`, `cluster-troubleshooting` | ✅ Data Engineer Associate |
+| **workload identity federation** | — | `cli-and-cicd` | ✅ Data Engineer Associate |
+| **session variable** | `session variables` | `sql-and-pyspark-together` | ✅ Data Engineer Associate |
 | **query profile** | `Query Profiler`, `query profiler` | `query-profiling`, `query-insights-history`, `spark-ui-bottlenecks`, `compute-choices`, `photon` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **Delta Sharing** | `OpenSharing` | `delta-sharing`, `ingestion-methods`, `unity-catalog-explained`, `lineage-audit-sharing`, `unity-catalog-objects`, `managed-tables-overhead` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **Databricks Marketplace** | `Marketplace` | `platform-components` | ✅ Data Analyst Associate |
@@ -75,7 +81,7 @@ on its own: a term taught in one is still undefined in another.
 | **data skipping** | — | `liquid-clustering`, `delta-history-maintenance`, `query-insights-history`, `ingestion-formats` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **Z-ordering** | `ZORDER BY`, `Z-order`, `ZORDER` | `delta-history-maintenance`, `liquid-clustering` | ✅ Data Engineer Associate<br>✅ Data Engineer Professional |
 | **control plane** | `compute plane`, `classic compute plane`, `serverless compute plane` | `lakehouse-foundations` | ✅ Data Engineer Associate |
-| **Databricks Runtime** | `DBR` | `cluster-configuration` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
+| **Databricks Runtime** | `DBR` | `delta-history-maintenance`, `cluster-configuration` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **access mode** | `access modes` | `cluster-configuration`, `how-spark-runs` | ✅ Data Engineer Associate |
 | **compute policy** | `compute policies`, `cluster policy`, `cluster policies` | `cluster-configuration`, `what-is-databricks` | ✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **instance pool** | `instance pools` | `cluster-configuration`, `compute-choices` | ✅ Data Engineer Associate |
@@ -89,7 +95,7 @@ on its own: a term taught in one is still undefined in another.
 | **storage credential** | `storage credentials` | `unity-catalog-objects` | ✅ Data Engineer Associate |
 | **external location** | `external locations` | `ingestion-methods`, `unity-catalog-objects` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **hive_metastore** | `Hive metastore` | `unity-catalog-objects`, `access-control`, `unity-namespace` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate |
-| **UNDROP** | — | `managed-external-tables` | ✅ Data Engineer Associate |
+| **UNDROP** | — | `unity-catalog-objects`, `managed-external-tables` | ✅ Data Engineer Associate |
 | **service principal** | `service principals` | `jobs-tasks-dag`, `access-control`, `cli-and-cicd`, `what-is-databricks`, `sharing-scheduling` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **metastore admin** | — | `access-control` | ✅ Data Engineer Associate |
 | **ABAC** | `attribute-based access control` | `fine-grained-security`, `access-control` | ✅ Data Engineer Associate |
@@ -102,7 +108,7 @@ on its own: a term taught in one is still undefined in another.
 | **read_files** | — | `ingestion-methods`, `reading-files`, `ingestion-patterns` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
 | **COPY INTO** | — | `copy-into`, `lakeflow-overview` | ✅ Data Engineer Associate |
 | **rescued data column** | `_rescued_data` | `reading-files`, `auto-loader` | ✅ Data Analyst Associate<br>✅ Data Engineer Associate<br>🔗 Data Engineer Professional |
-| **file events** | `managed file events` | `auto-loader`, `ingestion-patterns` | ✅ Data Engineer Associate |
+| **file events** | `managed file events` | `auto-loader` | ✅ Data Engineer Associate |
 | **managed connector** | `managed connectors` | `ingestion-patterns`, `lakeflow-connect`, `lakeflow-overview` | ✅ Data Engineer Associate |
 | **standard connector** | `standard connectors` | `ingestion-patterns`, `lakeflow-connect`, `lakeflow-overview` | ✅ Data Engineer Associate |
 | **ingestion gateway** | — | `lakeflow-connect` | ✅ Data Engineer Associate |

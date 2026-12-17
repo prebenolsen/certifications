@@ -24,6 +24,10 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
   pauses when the tab is hidden or after two minutes without input, and counts
   only the first time through a lesson. The learner can hide the timer; the time
   is still measured.
+- **Reset for the module timer.** "Reset" sets the time of the current lesson to
+  0:00, for example after leaving the page open without reading. On a completed
+  lesson, "Time again" does the same and times this visit. Progress and answers
+  are not affected.
 - **Result card at the end of a module:** total time spent, total estimated time,
   and both times per lesson. Also shown on the module page. Lessons completed
   before the timer existed are left out of the comparison.
@@ -33,6 +37,25 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
 
 ### Changed
 
+- **Full review of the Data Engineer Associate: all 44 lessons, every card.** Two
+  independent passes: first card by card, then each module read from start to
+  finish. 841 of 858 cards were edited and 15 added, mostly splits of cards that
+  held two ideas (858 → 873). No card was removed and no answer key changed.
+  Clever lines, symbol shorthand and arguments against things nobody thinks were
+  replaced with plain sentences.
+  - **Facts corrected against the Databricks docs**, for example: Lakeflow
+    Designer saves a notebook, not a pipeline; `UNDROP` works for 7 to 30 days;
+    `MODIFY` also needs `SELECT`; new columns from Auto Loader need `mergeSchema`
+    on the write; partitioning is worth considering only from 100 TB.
+  - **Code samples corrected**, for example `tableName` in the For each example
+    and a `CHECK` constraint that cannot be part of `CREATE TABLE`.
+  - **Quiz options evened out** where the correct option stood out by its length.
+  - New topics: workload identity federation, `cloudFiles.allowOverwrites`, SQL
+    warehouse types, default compute policies, job permissions.
+- **Glossary reviewed:** definitions corrected, and six terms added (Predictive
+  I/O, Intelligent Workload Management, Spark Connect, init script, workload
+  identity federation, session variable).
+- **Introduction course:** the Lakeflow Designer claims are corrected too.
 - **Module labels no longer show exam sections.** "Module 6 · Section 3 ·
   Section 6" read as parts of our own course. `examSections` stays in the data
   for authors.
@@ -103,6 +126,10 @@ project adheres to [Semantic Versioning](https://semver.org/) (`Major.Minor.Patc
 
 ### Fixed
 
+- **Stray backticks and asterisks on cards.** Code inside bold text (about 550
+  places) and markup in analogy mappings were shown as raw characters.
+- **Cards wider than a phone screen.** Long code words now wrap; about 25 cards in
+  the Data Engineer Associate were cut off at the edge.
 - **The ACID example says what is being moved.** *ACID, with the classic example*
   opened with "Move 100 from account 1 to account 2" without saying 100 of what.
   The card now says $100.

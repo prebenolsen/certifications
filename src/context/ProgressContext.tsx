@@ -126,6 +126,8 @@ interface ProgressContextValue {
   /** Active seconds spent on a lesson, or undefined if it was never timed. */
   getLessonSeconds: (certId: string, lessonId: string) => number | undefined
   addLessonSeconds: (certId: string, lessonId: string, seconds: number) => void
+  /** Forgets the time spent on a lesson. Cards, answers and completion stay. */
+  resetLessonSeconds: (certId: string, lessonId: string) => void
   startQuizAttempt: (
     certId: string,
     moduleId: string,
@@ -642,6 +644,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const resetLessonSeconds = useCallback((certId: string, lessonId: string) => {
+    setState((prev) => {
+      const times = { ...prev.times }
+      delete times[progressKey(certId, lessonId)]
+      return { ...prev, times }
+    })
+  }, [])
+
   const startQuizAttempt = useCallback(
     (certId: string, moduleId: string, input: { mode: QuizMode; seed: number; questionIds: string[] }) => {
       const key = quizKey(certId, moduleId)
@@ -843,6 +853,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       markCompleted,
       getLessonSeconds,
       addLessonSeconds,
+      resetLessonSeconds,
       startQuizAttempt,
       recordQuizResponse,
       finishQuizAttempt,
@@ -860,6 +871,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       markCompleted,
       getLessonSeconds,
       addLessonSeconds,
+      resetLessonSeconds,
       startQuizAttempt,
       recordQuizResponse,
       finishQuizAttempt,

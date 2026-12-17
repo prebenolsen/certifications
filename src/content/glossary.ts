@@ -45,8 +45,8 @@ export const glossary: GlossaryTerm[] = [
     id: 'databricks',
     term: 'Databricks',
     definition:
-      'A **cloud platform** for storing and processing very large amounts of data, and for building analytics and AI on top of it. It runs on AWS, Azure, or Google Cloud and rents you compute by the second.',
-    note: 'You never load data *into* Databricks — your data stays in **your** cloud storage in open formats, and Databricks reads it where it lies.',
+      'A **cloud platform** for storing and processing very large amounts of data, and for building analytics and AI on top of that data. Databricks runs on AWS, Azure, or Google Cloud, and bills compute by the second.',
+    note: 'Data on Databricks is stored as open-format files in cloud storage, normally in your own cloud account. Databricks reads and writes those files in place.',
     seeAlso: ['lakehouse', 'apache-spark', 'data-intelligence-platform'],
     introducedIn: [
       'what-is-databricks-intro',
@@ -58,7 +58,8 @@ export const glossary: GlossaryTerm[] = [
     id: 'data-intelligence-platform',
     term: 'Data Intelligence Platform',
     definition:
-      "Databricks' name for the product as a whole. The claim behind the name: data engineering, analytics, and AI belong on **one** platform over **one** copy of the data.",
+      'Databricks’ name for the whole product. The name stands for one idea: data engineering, analytics, and AI share **one** platform and **one** copy of the data.',
+    note: 'The newest Databricks docs say **Data + AI Platform**. Both names mean the same product.',
     seeAlso: ['databricks', 'lakehouse'],
     introducedIn: [
       'what-is-databricks-intro',
@@ -71,8 +72,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'Apache Spark',
     aliases: ['Spark'],
     definition:
-      'The open-source engine that does the processing. Its trick is **splitting one big job across many machines**: the work is broken into pieces, the pieces run in parallel, and the results are combined.',
-    note: 'Databricks was founded by Spark’s creators. You write Spark code in Python (**PySpark**) or SQL; Databricks runs it.',
+      'The open-source engine that processes data on Databricks. Spark splits one large job into pieces, runs the pieces **in parallel on many machines**, and combines the results.',
+    note: 'Databricks was founded by the creators of Spark. You write Spark code mainly in Python (**PySpark**) or SQL.',
     seeAlso: ['databricks', 'data-intelligence-platform'],
     introducedIn: ['what-is-databricks-intro', 'what-is-databricks', 'photon', 'platform-components'],
   },
@@ -80,8 +81,8 @@ export const glossary: GlossaryTerm[] = [
     id: 'lakehouse',
     term: 'lakehouse',
     definition:
-      'Cheap, open, hold-anything cloud storage **plus** the discipline that made data warehouses trustworthy — transactions, quality rules, governance, and a full record of what changed.',
-    note: 'The point is **one copy of the data** serving BI and AI alike, instead of a warehouse and a lake with jobs copying between them and drifting apart.',
+      'A data architecture that keeps data in cheap, open cloud storage and adds what makes data warehouses reliable: transactions, quality rules, data governance, and a history of every change.',
+    note: '**One copy of the data** serves both BI and AI. The older setup needs a data lake and a data warehouse, with jobs copying data between them, and the two copies drift apart.',
     seeAlso: ['delta-lake', 'unity-catalog', 'data-intelligence-platform'],
     introducedIn: [
       'lakehouse-intro',
@@ -95,8 +96,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'DBU',
     aliases: ['Databricks Unit', 'DBUs'],
     definition:
-      'A **Databricks Unit** — the unit compute is billed in, roughly "how much processing did that consume". Bigger or longer-running clusters burn more.',
-    note: 'Every cluster decision is therefore a cost decision.',
+      'A **Databricks Unit**: the unit in which Databricks measures and bills compute. A larger cluster uses more DBUs per hour, and a longer run uses more DBUs in total.',
+    note: 'The price per DBU depends on the type of work: scheduled jobs pay less per DBU than interactive all-purpose compute. On classic compute, the cloud provider also bills you for the virtual machines.',
     seeAlso: ['databricks'],
     introducedIn: [
       'compute-intro',
@@ -112,8 +113,8 @@ export const glossary: GlossaryTerm[] = [
     id: 'lakeflow',
     term: 'Lakeflow',
     definition:
-      "Databricks' unified data engineering solution — one product family covering **ingestion**, **transformation**, and **orchestration**. It is an umbrella name, not a single tool.",
-    note: 'Four components sit under it: **Lakeflow Connect** (get data in), **Lakeflow Pipelines** (transform it), **Lakeflow Designer** (build visually), and **Lakeflow Jobs** (schedule and orchestrate). Whenever you see "Lakeflow *something*", it is one of these four.',
+      'Databricks’ product family for data engineering, covering **ingestion**, **transformation**, and **orchestration**. Lakeflow is an umbrella name, not a single tool.',
+    note: 'The four components are **Lakeflow Connect** (brings data in), **Lakeflow Pipelines** (transforms data), **Lakeflow Designer** (prepares data visually), and **Lakeflow Jobs** (schedules and runs the work).',
     seeAlso: [
       'lakeflow-connect',
       'lakeflow-pipelines',
@@ -133,7 +134,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'Lakeflow Connect',
     definition:
       'The **ingestion** component of Lakeflow: built-in connectors that pull data in from databases, enterprise SaaS applications, files, and streaming sources.',
-    note: '**Managed connectors** are fully hosted — point one at Salesforce or SQL Server and it ingests, including incremental change capture. **Standard connectors** cover files and message buses, where you configure more yourself.',
+    note: '**Managed connectors** are run by Databricks. You choose a source such as Salesforce or SQL Server, and the connector loads the data once, then keeps loading only the changes. **Standard connectors** cover files and message buses such as Kafka, and you configure more yourself.',
     seeAlso: ['lakeflow', 'auto-loader'],
     introducedIn: ['lakeflow-intro', 'lakeflow-overview', 'lakeflow-connect'],
     source: 'https://docs.databricks.com/aws/en/data-engineering/',
@@ -151,8 +152,8 @@ export const glossary: GlossaryTerm[] = [
       'declarative pipeline',
     ],
     definition:
-      'The **transformation** component of Lakeflow. You declare *what each table should contain* as a query; the engine derives the dependency graph, runs it incrementally, retries failures, and enforces data-quality rules.',
-    note: 'Built on **Apache Spark Declarative Pipelines**. Formerly **Delta Live Tables (DLT)**, then **Lakeflow Spark Declarative Pipelines** — the exam guide still uses the longer name; the product now says *Lakeflow pipelines*.',
+      'The **transformation** component of Lakeflow. You write a query that declares *what each table should contain*. The pipeline works out the order of the steps, processes only new or changed data where possible, retries failures, and applies data-quality rules.',
+    note: 'Built on the open-source **Apache Spark Declarative Pipelines**. Earlier names are **Delta Live Tables (DLT)** and **Lakeflow Spark Declarative Pipelines**. Exam guides may use an earlier name; current docs say *Lakeflow pipelines*.',
     seeAlso: ['lakeflow', 'streaming-table', 'materialized-view', 'lakeflow-jobs'],
     introducedIn: ['lakeflow-intro', 'lakeflow-overview', 'lakeflow-pipelines', 'declarative-pipelines', 'platform-components', 'what-is-databricks'],
     source: 'https://docs.databricks.com/aws/en/ldp/concepts',
@@ -161,19 +162,19 @@ export const glossary: GlossaryTerm[] = [
     id: 'lakeflow-designer',
     term: 'Lakeflow Designer',
     definition:
-      'The **visual** component of Lakeflow: a drag-and-drop (or natural-language) surface for building data preparation flows, which generates production-grade pipeline code governed by Unity Catalog.',
-    note: 'It is a front end onto Lakeflow Pipelines, not a separate engine — the output is a real pipeline.',
+      'The **visual** component of Lakeflow: a drag-and-drop canvas for preparing data, which also accepts instructions in plain language. Designer generates the code behind the canvas, and Unity Catalog governs the data.',
+    note: 'A workflow built in Designer is called a *visual data prep*. Databricks stores it as a notebook, and **Lakeflow Jobs** can run it on a schedule.',
     seeAlso: ['lakeflow', 'lakeflow-pipelines'],
     introducedIn: ['lakeflow-intro', 'lakeflow-overview'],
-    source: 'https://docs.databricks.com/aws/en/data-engineering/',
+    source: 'https://docs.databricks.com/aws/en/designer/production',
   },
   {
     id: 'lakeflow-jobs',
     term: 'Lakeflow Jobs',
     aliases: ['Lakeflow Job'],
     definition:
-      'The **orchestration** component of Lakeflow: runs your work on a schedule or a trigger, respects dependencies between tasks, retries failures, and keeps the run history.',
-    note: 'A job is a graph (DAG) of **tasks** — notebook, SQL, dashboard, pipeline, plus control-flow tasks. Formerly called **Databricks Workflows**.',
+      'The **orchestration** component of Lakeflow. Lakeflow Jobs runs your work on a schedule or a trigger, follows the dependencies between tasks, can retry failed tasks, and keeps the run history.',
+    note: 'A job is a graph (DAG) of **tasks**. A task can run a notebook, a SQL query, or a pipeline, refresh a dashboard, or control the flow of the job. Formerly called **Databricks Workflows**.',
     seeAlso: ['lakeflow', 'lakeflow-pipelines'],
     introducedIn: ['lakeflow-intro', 'lakeflow-overview', 'jobs-tasks-dag', 'platform-components', 'what-is-databricks'],
     source: 'https://docs.databricks.com/aws/en/data-engineering/',
@@ -187,7 +188,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'streaming table',
     aliases: ['streaming tables'],
     definition:
-      'A managed table fed by an append-only source, where **each incoming record is processed exactly once**. Use it when new rows arrive and old rows never change.',
+      'A managed table that is filled from a source where rows are only added. **Each incoming row is processed exactly once**. Use a streaming table when new rows arrive and old rows never change.',
     seeAlso: ['materialized-view', 'lakeflow-pipelines'],
     introducedIn: ['gold-layer', 'lakeflow-pipelines', 'streaming-tables-vs-mvs', 'auto-loader', 'unity-catalog-objects', 'declarative-pipelines'],
     source: 'https://docs.databricks.com/aws/en/ldp/concepts',
@@ -197,8 +198,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'materialized view',
     aliases: ['materialized views'],
     definition:
-      'A managed table whose contents are defined by a query and **recomputed as needed** so they reflect the current state of the source data. Use it when upstream rows can change.',
-    note: 'The trade-off against a **streaming table**: a materialized view can absorb updates and deletes, but may have to recompute rather than just append.',
+      'A managed table whose contents are defined by a query. Each refresh updates the stored result to match the current source data. Use a materialized view when source rows can change.',
+    note: 'A materialized view handles updates and deletes in its source, but a refresh may have to recompute old results. A **streaming table** only processes the new rows.',
     seeAlso: ['streaming-table', 'lakeflow-pipelines'],
     introducedIn: ['gold-layer', 'lakeflow-pipelines', 'streaming-tables-vs-mvs', 'views-mv-streaming', 'unity-catalog-objects', 'declarative-pipelines'],
     source: 'https://docs.databricks.com/aws/en/ldp/concepts',
@@ -208,8 +209,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'pipeline expectation',
     aliases: ['pipeline expectations'],
     definition:
-      'A declarative data-quality rule attached to a dataset in a Lakeflow pipeline: a SQL boolean condition plus what to do when a row fails it — **warn** (count it), **drop** it, or **fail** the run.',
-    note: 'The point is that quality becomes *measurable per run*, not just enforced. Table `CHECK` constraints reject bad writes; expectations report on them.',
+      'A data-quality rule on a dataset in a Lakeflow pipeline: a SQL condition, plus what to do when a row fails it. **Warn** keeps the row and counts it, **drop** removes the row, and **fail** stops the run.',
+    note: 'With warn and drop, each run records how many rows passed and failed. A `CHECK` constraint on a Delta table is different: one bad row makes the whole write fail.',
     seeAlso: ['lakeflow-pipelines'],
     introducedIn: ['bronze-to-silver', 'lakeflow-pipelines', 'declarative-pipelines'],
     source: 'https://docs.databricks.com/aws/en/ldp/concepts',
@@ -219,8 +220,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'AUTO CDC',
     aliases: ['APPLY CHANGES'],
     definition:
-      'A pipeline flow that applies **change data capture** feeds to a target table: it handles out-of-order events and supports both **SCD Type 1** (overwrite) and **SCD Type 2** (keep history).',
-    note: 'Formerly written as `APPLY CHANGES INTO`.',
+      'A flow in a Lakeflow pipeline that applies **change data capture (CDC)** data, meaning the inserts, updates, and deletes from a source, to a target table. AUTO CDC handles changes that arrive out of order, and supports **SCD type 1** (overwrite the old value) and **SCD type 2** (keep history).',
+    note: 'Replaces the `APPLY CHANGES` syntax, which still works.',
     seeAlso: ['lakeflow-pipelines'],
     introducedIn: ['apply-changes-cdc', 'pipelines-in-practice', 'delta-writes-merge', 'streaming-tables-vs-mvs'],
     source: 'https://docs.databricks.com/aws/en/ldp/concepts',
@@ -233,7 +234,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'delta-lake',
     term: 'Delta Lake',
     definition:
-      'The open storage format underneath every Databricks table: Parquet data files plus a **transaction log** that gives them ACID transactions, versioning (time travel), and safe concurrent reads and writes.',
+      'The open table format that Databricks uses by default: Parquet data files plus a **transaction log**. The log gives a table ACID transactions, a version history (time travel), and safe concurrent reads and writes.',
     seeAlso: ['unity-catalog'],
     introducedIn: ['delta-lake-intro', 'lakehouse-foundations', 'platform-components', 'what-is-databricks-analyst', 'what-is-databricks'],
   },
@@ -254,8 +255,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'Unity Catalog',
     aliases: ['UC'],
     definition:
-      'The data governance layer for the whole platform: one place that names, secures, and tracks the lineage of every table, volume, model, and function, across all workspaces.',
-    note: 'Its three-level namespace is `catalog.schema.object` — that extra top level is what lets one metastore serve many workspaces.',
+      'The data governance layer for the whole platform. Unity Catalog names tables, volumes, models, and functions, controls who can use them, and records their lineage, for every workspace attached to the same metastore.',
+    note: 'Every object has a three-level name: `catalog.schema.object`. The catalog level often separates environments (dev, test, prod) or business units.',
     seeAlso: ['data-governance', 'delta-lake', 'lakehouse'],
     introducedIn: ['unity-catalog-intro', 'lakehouse-foundations', 'unity-namespace', 'mosaic-ai-stack', 'unity-catalog-explained', 'what-is-databricks-analyst', 'what-is-databricks'],
   },
@@ -263,8 +264,8 @@ export const glossary: GlossaryTerm[] = [
     id: 'auto-loader',
     term: 'Auto Loader',
     definition:
-      'Incremental file ingestion at scale: it discovers new files as they land in cloud storage and loads only those, tracking what it has already seen so re-runs never double-load.',
-    note: 'Invoked as `cloudFiles` in Spark. Reach for it over `COPY INTO` when files arrive continuously or number in the millions.',
+      'A Databricks feature that loads files incrementally. Auto Loader finds new files as they arrive in cloud storage and loads only those. It records which files it has processed, so a restart never loads a file twice.',
+    note: 'In Spark code, Auto Loader is the `cloudFiles` source. Choose Auto Loader over `COPY INTO` when files arrive continuously or in very large numbers.',
     seeAlso: ['lakeflow-connect'],
     introducedIn: [
       'lakeflow-intro',
@@ -279,7 +280,7 @@ export const glossary: GlossaryTerm[] = [
     aliases: ['medallion'],
     definition:
       'The convention of refining data through named layers: **bronze** (raw, as ingested), **silver** (cleaned and conformed), **gold** (aggregated and business-ready).',
-    note: 'It is a naming discipline, not a feature — nothing enforces it. Its value is that anyone can tell how trustworthy a table is from where it sits.',
+    note: 'The layers are a convention: Databricks does not enforce them. The layer tells a reader how far the data in a table has been cleaned.',
     introducedIn: ['medallion-intro', 'lakehouse-foundations', 'medallion'],
   },
   {
@@ -294,8 +295,8 @@ export const glossary: GlossaryTerm[] = [
       'DAB',
     ],
     definition:
-      'A project folder that describes your Databricks resources as code — a `databricks.yml` manifest naming the jobs, pipelines and dashboards, plus the notebooks and source files themselves — so a workspace becomes the *product of a deployment* rather than something hand-edited.',
-    note: 'Renamed **Declarative Automation Bundles** in current docs; the exam guide uses both names, and the CLI command is still `databricks bundle`.',
+      'A project folder that describes Databricks resources as code. Its `databricks.yml` file declares the jobs, pipelines, and dashboards, and the folder also holds their notebooks and source files. One command deploys everything to a workspace.',
+    note: 'Renamed **Declarative Automation Bundles** in current docs. Exam guides may use either name, and the CLI command is still `databricks bundle`.',
     seeAlso: ['lakeflow-jobs', 'git-folder'],
     introducedIn: ['lakeflow-pipelines', 'asset-bundles', 'cicd-asset-bundles', 'lakeflow-connect', 'python-project-structure'],
   },
@@ -304,7 +305,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'Git folder',
     aliases: ['Git folders', 'Databricks Repos'],
     definition:
-      'A workspace folder backed by a real Git repository, so notebooks can be branched, committed, and pushed from inside Databricks.',
+      'A workspace folder connected to a Git repository, so notebooks and files can be branched, committed, and pushed from inside Databricks.',
     note: 'Formerly **Databricks Repos**.',
     seeAlso: ['asset-bundle'],
     introducedIn: ['git-folders', 'what-is-databricks'],
@@ -313,7 +314,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'liquid-clustering',
     term: 'Liquid Clustering',
     definition:
-      'A Delta table layout that keeps related rows physically close so queries can skip files, and which you can **re-key without rewriting the table** — unlike partitioning, whose layout is fixed at creation.',
+      'A layout for Delta tables that stores rows with similar key values in the same files, so queries can skip files. You can change the clustering keys **without rewriting existing data**. Changing a partition column means rewriting the table.',
     seeAlso: ['delta-lake'],
     introducedIn: ['liquid-clustering', 'delta-history-maintenance', 'dimensional-modeling'],
   },
@@ -321,7 +322,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'predictive-optimization',
     term: 'predictive optimization',
     definition:
-      'A Unity Catalog feature that decides for itself when to run maintenance on your tables — compaction, statistics, vacuum — based on how they are actually queried, instead of you scheduling it.',
+      'A Unity Catalog feature that maintains managed tables automatically. Databricks decides from each table’s usage when to compact files (`OPTIMIZE`), delete unused files (`VACUUM`), and update statistics (`ANALYZE`).',
     seeAlso: ['liquid-clustering', 'unity-catalog'],
     introducedIn: ['liquid-clustering', 'delta-history-maintenance'],
   },
@@ -335,7 +336,7 @@ export const glossary: GlossaryTerm[] = [
     aliases: ['Databricks AI Search', 'Vector Search'],
     definition:
       'The managed vector database on Databricks: it indexes embeddings and answers **nearest-neighbor** queries — "which chunks are closest in meaning to this question?"',
-    note: 'Renamed **Databricks AI Search** in current docs; the exam guide still says *Mosaic AI Vector Search*. It uses **HNSW with L2 distance**, so cosine behavior requires normalizing embeddings first.',
+    note: 'Renamed **Databricks AI Search** in current docs; the exam guide still says *Mosaic AI Vector Search*. The index uses **HNSW**, an approximate nearest-neighbor algorithm, with **L2 distance**. To rank by cosine similarity, normalize the embeddings first.',
     seeAlso: ['embedding', 'rag'],
     introducedIn: ['mosaic-ai-stack', 'embeddings-vectors'],
     source:
@@ -356,7 +357,7 @@ export const glossary: GlossaryTerm[] = [
     aliases: ['Retrieval-Augmented Generation', 'retrieval-augmented generation'],
     definition:
       '**R**etrieval-**A**ugmented **G**eneration: before answering, retrieve the relevant documents and paste them into the prompt, so the model answers from supplied facts rather than memory.',
-    note: 'The fix for *missing knowledge*. It does not change how the model behaves or writes — that is what fine-tuning and system prompts are for.',
+    note: 'RAG solves *missing knowledge*. RAG does not change how the model behaves or writes; fine-tuning and system prompts do that.',
     seeAlso: ['embedding', 'vector-search'],
     introducedIn: ['rag-vs-alternatives', 'llm-basics'],
   },
@@ -364,7 +365,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'foundation-model-apis',
     term: 'Foundation Model APIs',
     definition:
-      'Pay-per-token access to hosted foundation models on Databricks, with no endpoint to provision. Three modes: **pay-per-token**, **provisioned throughput**, and **AI Functions optimized models** for batch inference.',
+      'APIs for calling foundation models that Databricks hosts. There are three modes: **pay-per-token** (ready-made endpoints, the easiest start), **provisioned throughput** (dedicated capacity for production), and **AI Functions optimized models** (batch inference).',
     seeAlso: ['model-serving'],
     introducedIn: ['mosaic-ai-stack', 'embeddings-vectors'],
     source:
@@ -375,7 +376,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'Mosaic AI Model Serving',
     aliases: ['Model Serving'],
     definition:
-      'The service that puts a model or a chain behind a REST endpoint — handling scaling, versioning, and request logging so an application can just call it.',
+      'The service that puts a model, or a chain of model steps, behind a REST endpoint so that an application can call it. Model Serving handles scaling, versioning, and request logging.',
     seeAlso: ['foundation-model-apis', 'mlflow'],
     introducedIn: ['analytics-ai-intro', 'mosaic-ai-stack'],
   },
@@ -383,7 +384,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'mlflow',
     term: 'MLflow',
     definition:
-      'The tracking and packaging layer for models: it records experiments, versions models in Unity Catalog, and wraps a model plus its dependencies into something deployable.',
+      'An open-source tool for managing machine-learning models. MLflow records experiments, keeps model versions in Unity Catalog, and packages a model with its dependencies so that the model can be deployed.',
     seeAlso: ['model-serving', 'unity-catalog'],
     introducedIn: ['analytics-ai-intro', 'mosaic-ai-stack', 'what-is-databricks'],
   },
@@ -394,7 +395,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'databricks-sql',
     term: 'Databricks SQL',
     definition:
-      'The analyst-facing half of the platform: the SQL editor, the SQL warehouses that run queries, AI/BI dashboards, alerts, and query history.',
+      'The part of the platform for SQL analytics: the SQL editor, the SQL warehouses that run queries, AI/BI dashboards, alerts, and query history.',
     seeAlso: ['sql-warehouse', 'aibi-dashboard'],
     introducedIn: ['analytics-ai-intro', 'platform-components', 'query-profiling', 'what-is-databricks', 'what-is-databricks-analyst'],
   },
@@ -403,8 +404,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'SQL warehouse',
     aliases: ['SQL warehouses', 'SQL Warehouse', 'SQL Warehouses'],
     definition:
-      'The compute that executes SQL queries. It stores nothing — tables live in cloud storage under Unity Catalog — so the warehouse affects only speed, concurrency, and cost.',
-    note: 'Size makes one heavy query faster; scaling out serves more concurrent users. **Serverless** warehouses start in seconds; **auto-stop** prevents idle billing.',
+      'The compute that runs SQL queries in Databricks. A SQL warehouse stores no data, because tables live in cloud storage. The choice of warehouse affects only speed, concurrency, and cost.',
+    note: 'A larger size makes a heavy query faster. More clusters serve more queries at the same time. **Serverless** warehouses start in seconds, and **auto-stop** shuts down an idle warehouse so that it stops costing money.',
     seeAlso: ['databricks-sql', 'dbu', 'photon'],
     introducedIn: ['compute-intro', 'compute-choices', 'sql-warehouses', 'what-is-databricks-analyst', 'what-is-databricks'],
   },
@@ -412,8 +413,8 @@ export const glossary: GlossaryTerm[] = [
     id: 'photon',
     term: 'Photon',
     definition:
-      'Databricks’ native query engine, written in C++, that executes queries on columnar batches instead of row by row. It is API-compatible with Apache Spark, so the same SQL returns the same results — faster.',
-    note: 'On by default for SQL warehouses and serverless compute; a checkbox on classic compute. Queries already finishing in under ~2 seconds gain little, and Photon compute consumes DBUs at a different rate.',
+      'Databricks’ query engine, written in C++, which processes data in batches of column values instead of row by row. Photon runs the same SQL and DataFrame code as Apache Spark and returns the same results, usually faster.',
+    note: 'On by default on SQL warehouses, on serverless compute, and on classic compute created in the UI, where a checkbox turns Photon off. Queries that already finish in under two seconds gain little. Photon uses DBUs at a different, usually higher, rate.',
     seeAlso: ['sql-warehouse', 'apache-spark'],
     introducedIn: ['photon', 'what-is-databricks', 'cluster-configuration'],
     source: 'https://docs.databricks.com/aws/en/compute/photon',
@@ -431,7 +432,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'data lineage',
     definition:
       'The automatically captured graph of where a table’s data came from and what is built on it — down to column level, and including dashboards, notebooks, and jobs.',
-    note: 'Captured from queries as they run; nobody maintains it by hand. Upstream answers "where did this come from?"; downstream answers "what breaks if I change it?".',
+    note: 'Databricks captures lineage from queries as they run. Upstream lineage shows where a table’s data came from. Downstream lineage shows what a change to the table could break.',
     seeAlso: ['unity-catalog', 'catalog-explorer'],
     introducedIn: [
       'unity-catalog-intro',
@@ -452,14 +453,64 @@ export const glossary: GlossaryTerm[] = [
     source: 'https://docs.databricks.com/aws/en/views/dynamic',
   },
   {
+    id: 'predictive-io',
+    term: 'Predictive I/O',
+    definition:
+      'A Photon feature that uses machine learning to read less data and to speed up updates. Predictive I/O is available on serverless and pro SQL warehouses.',
+    seeAlso: ['photon', 'sql-warehouse'],
+    introducedIn: ['compute-choices'],
+  },
+  {
+    id: 'intelligent-workload-management',
+    term: 'Intelligent Workload Management',
+    aliases: ['IWM'],
+    definition:
+      'The feature of serverless SQL warehouses that predicts how much compute the incoming queries need and adds or removes clusters to match.',
+    seeAlso: ['sql-warehouse'],
+    introducedIn: ['compute-choices'],
+  },
+  {
+    id: 'spark-connect',
+    term: 'Spark Connect',
+    definition:
+      'The way a client program sends DataFrame and SQL operations to a remote Spark cluster over the network. The client does not run Spark itself, so low-level APIs such as RDDs are not available.',
+    introducedIn: ['compute-choices'],
+  },
+  {
+    id: 'init-script',
+    term: 'init script',
+    aliases: ['init scripts', 'cluster-scoped init script', 'global init script'],
+    definition:
+      'A shell script that runs on every node of a cluster while the cluster starts, before Spark starts. Teams use init scripts to install software or change system settings.',
+    introducedIn: ['compute-choices', 'cluster-troubleshooting'],
+    source: 'https://docs.databricks.com/aws/en/init-scripts/',
+  },
+  {
+    id: 'workload-identity-federation',
+    term: 'workload identity federation',
+    definition:
+      'A way for an automated pipeline to sign in to Databricks as a service principal without a stored secret. The CI system issues a short-lived token, which is exchanged for a Databricks token.',
+    introducedIn: ['cli-and-cicd'],
+    source: 'https://docs.databricks.com/aws/en/dev-tools/auth/oauth-federation',
+  },
+  {
+    id: 'session-variable',
+    term: 'session variable',
+    aliases: ['session variables'],
+    definition:
+      'A typed SQL variable that exists until the session ends. `DECLARE VARIABLE` creates a session variable, and `SET VAR` changes its value.',
+    introducedIn: ['sql-and-pyspark-together'],
+  },
+  {
     id: 'query-profile',
     term: 'query profile',
     aliases: ['Query Profiler', 'query profiler'],
     definition:
-      'The per-stage breakdown of one executed query: bytes and rows read, the join strategy chosen, data shuffled, and any spill to disk.',
+      'The breakdown of one executed query, operator by operator (scan, join, shuffle, and so on), with the time, rows, and memory each one used. The profile shows which step made the query slow.',
     note: 'Query **history** finds which query was slow and since when; the **profile** explains why that execution was slow.',
     seeAlso: ['sql-warehouse'],
     introducedIn: ['query-profiling', 'query-insights-history', 'spark-ui-bottlenecks', 'compute-choices', 'photon'],
+    source: 'https://docs.databricks.com/aws/en/sql/user/queries/query-profile',
   },
   /* ---------------------------------------------------------------- */
   /* Sharing, discovery and the AI surfaces                            */
@@ -470,7 +521,7 @@ export const glossary: GlossaryTerm[] = [
     aliases: ['OpenSharing'],
     definition:
       'An open protocol for sharing live tables with another organization without copying them: a provider grants a **share**, and the recipient queries the provider’s current data.',
-    note: 'Databricks-to-Databricks recipients see the share as a catalog; anyone else uses the open protocol with a credential file. Renamed **OpenSharing** in 2026 docs; the exam guide says Delta Sharing.',
+    note: 'A recipient on Databricks sees the share as a catalog. A recipient on another platform connects with a credential file. Renamed **OpenSharing** in 2026 docs; exam guides say Delta Sharing.',
     seeAlso: ['marketplace', 'unity-catalog'],
     introducedIn: ['delta-sharing', 'ingestion-methods', 'unity-catalog-explained', 'lineage-audit-sharing', 'unity-catalog-objects', 'managed-tables-overhead'],
   },
@@ -479,8 +530,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'Databricks Marketplace',
     aliases: ['Marketplace'],
     definition:
-      'An open exchange where providers publish data products — datasets, notebooks, models — that you browse from your workspace and receive as a catalog you query live.',
-    note: 'Built on the open sharing protocol, so nothing is copied. Public listings can grant instant access.',
+      'An open exchange where providers publish data products such as datasets, notebooks, and models. You browse the listings from your workspace, and a shared dataset appears as a catalog that you query live.',
+    note: 'Built on **Delta Sharing** (now OpenSharing), so shared datasets are not copied. Some listings give access immediately; others need the provider’s approval.',
     seeAlso: ['delta-sharing'],
     introducedIn: ['platform-components'],
     source: 'https://docs.databricks.com/aws/en/marketplace/',
@@ -490,8 +541,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'Lakehouse Federation',
     aliases: ['foreign catalog'],
     definition:
-      'Querying an external database (PostgreSQL, Snowflake, BigQuery and others) **in place** by registering it as a foreign catalog in Unity Catalog — no ingestion, no copy.',
-    note: 'Best for small, occasionally-queried reference data: every query hits the source system, and Unity Catalog governance still applies.',
+      'Querying an external database (PostgreSQL, Snowflake, BigQuery, and others) **in place**, without copying its data. The database is registered in Unity Catalog as a *foreign catalog*, and access is read-only.',
+    note: 'Best for occasional queries on modest amounts of data, because every query reads from the source system. Unity Catalog permissions still apply.',
     seeAlso: ['unity-catalog'],
     introducedIn: ['lakehouse-federation', 'joins-and-sets', 'lakeflow-connect', 'lineage-audit-sharing', 'unity-catalog-objects', 'delta-sharing'],
   },
@@ -500,8 +551,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'AI/BI dashboard',
     aliases: ['AI/BI dashboards', 'AI/BI Dashboards'],
     definition:
-      'The dashboard product: a **Data tab** holding datasets (tables, views, or SQL) and a **Canvas tab** holding the widgets — visualizations, text, and images — arranged on pages.',
-    note: 'Viewers see the **published** version; it refreshes on a schedule, and runs either with the publisher’s credentials or with each viewer’s own permissions.',
+      'Databricks’ built-in dashboard product. A dashboard has a **Data tab** for its datasets (tables, views, or SQL queries) and a **Canvas tab**, where visualizations, text, and images are arranged on pages.',
+    note: 'Viewers see the **published** version, which can refresh on a schedule. Its queries run either with the publisher’s credentials or with each viewer’s own permissions.',
     seeAlso: ['databricks-sql', 'genie-space'],
     introducedIn: ['analytics-ai-intro', 'aibi-dashboards', 'what-is-databricks'],
   },
@@ -521,7 +572,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'trusted asset',
     aliases: ['trusted assets', 'Trusted Assets'],
     definition:
-      'A SQL query reviewed and approved by a human that a Genie space uses for known questions instead of generating its own — so important metrics are always computed the agreed way.',
+      'A SQL query or SQL function, reviewed and approved by a person, that a Genie space uses to answer known questions. Genie then does not write its own SQL, so important metrics are always calculated the agreed way.',
     seeAlso: ['genie-space'],
     introducedIn: ['genie-build-optimize', 'genie-intro'],
   },
@@ -539,7 +590,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'data-intelligence-engine',
     term: 'Data Intelligence Engine',
     definition:
-      'The layer that learns the semantics of your organization’s data — what your table and column names actually mean — so the platform can answer natural-language questions about it.',
+      'The layer that learns what your organization’s data means, including its table and column names, so that the platform can answer questions asked in plain language.',
     seeAlso: ['data-intelligence-platform', 'genie-space'],
     introducedIn: ['platform-components'],
   },
@@ -559,8 +610,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'Catalyst',
     aliases: ['Catalyst optimizer'],
     definition:
-      'Spark’s query optimizer. Because transformations are lazy, it sees the whole plan before anything runs and rewrites it: pushing filters down to the scan, pruning columns, choosing join strategies.',
-    note: '`df.explain()` prints the plan it chose. Applies to DataFrames and SQL, not to hand-written RDD code.',
+      'Spark’s query optimizer. Transformations are lazy, so Catalyst sees the whole plan before anything runs. Catalyst then improves the plan: it filters rows as early as possible, reads only the needed columns, and chooses join strategies.',
+    note: '`df.explain()` prints the plan Catalyst chose. Catalyst optimizes DataFrame and SQL code, but not RDD code.',
     seeAlso: ['apache-spark', 'aqe'],
     introducedIn: ['how-spark-runs'],
   },
@@ -569,8 +620,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'Adaptive Query Execution',
     aliases: ['AQE'],
     definition:
-      'Spark’s runtime re-optimizer: at each shuffle boundary it looks at the real data sizes and re-plans — coalescing small partitions, switching to a broadcast join, splitting skewed partitions.',
-    note: 'On by default on Databricks. It fixes many problems the static plan could not foresee.',
+      'A Spark feature that improves the query plan while the query runs. After each shuffle, AQE checks the real data sizes and adjusts the rest of the plan: merging small partitions, switching to a broadcast join, or splitting skewed partitions.',
+    note: 'On by default on Databricks. The plan made before the query starts relies on estimates, and AQE corrects that plan with measured sizes.',
     seeAlso: ['catalyst', 'spark-ui'],
     introducedIn: ['spark-tuning-basics', 'how-spark-runs'],
     source: 'https://docs.databricks.com/aws/en/optimizations/aqe',
@@ -589,7 +640,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'time travel',
     definition:
       'Querying or restoring a Delta table as it was at an earlier version, with `VERSION AS OF n` or `TIMESTAMP AS OF` (and `RESTORE TABLE` to roll back).',
-    note: 'Limited by retention: once `VACUUM` has removed a version’s data files (7 days by default), that version can no longer be read.',
+    note: 'Limited by retention. By default, the data files of old versions are kept for 7 days. After that, `VACUUM` can delete the files, and those versions can no longer be read.',
     seeAlso: ['delta-lake'],
     introducedIn: ['delta-lake-intro', 'lakehouse-foundations', 'delta-history-maintenance', 'platform-components', 'time-travel'],
   },
@@ -619,7 +670,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'Z-ordering',
     aliases: ['ZORDER BY', 'Z-order', 'ZORDER'],
     definition:
-      'The legacy way to co-locate related values across several columns, applied with `OPTIMIZE table ZORDER BY (cols)`; best on high-cardinality filter columns.',
+      'The older way to store rows with similar values in the same files, applied with `OPTIMIZE table ZORDER BY (cols)`. Z-ordering works best on filter columns with many distinct values (high cardinality).',
     note: 'Not compatible with Liquid Clustering, which Databricks recommends for new tables instead of partitioning plus Z-ordering.',
     seeAlso: ['liquid-clustering', 'data-skipping'],
     introducedIn: ['delta-history-maintenance', 'liquid-clustering'],
@@ -642,15 +693,15 @@ export const glossary: GlossaryTerm[] = [
       'The versioned software image on classic compute: a specific Spark version plus Databricks’ libraries and optimizations. **LTS** versions get long-term support; **ML** variants add machine-learning libraries.',
     note: 'Serverless compute is versionless: you pick an *environment version* instead.',
     seeAlso: ['photon'],
-    introducedIn: ['cluster-configuration'],
+    introducedIn: ['delta-history-maintenance', 'cluster-configuration'],
   },
   {
     id: 'access-mode',
     term: 'access mode',
     aliases: ['access modes'],
     definition:
-      'The compute setting that decides who may share a cluster and which APIs it allows: **Standard** (formerly Shared — many users, isolated from each other) or **Dedicated** (formerly Single user — one user or group).',
-    note: 'Both work with Unity Catalog. Standard mode restricts some low-level APIs such as RDDs.',
+      'The compute setting that decides who may share a cluster and what code may run on it. **Standard** (formerly Shared) serves many users, isolated from each other. **Dedicated** (formerly Single user) serves one user or one group. **Auto**, the default, chooses between the two.',
+    note: 'Both modes work with Unity Catalog. Standard mode does not support RDD APIs, R, or the machine-learning runtime.',
     seeAlso: ['unity-catalog'],
     introducedIn: ['cluster-configuration', 'how-spark-runs'],
     source: 'https://docs.databricks.com/aws/en/compute/access-mode-limitations',
@@ -660,7 +711,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'compute policy',
     aliases: ['compute policies', 'cluster policy', 'cluster policies'],
     definition:
-      'An admin-defined rule set that fixes, limits or hides fields on the create-compute form — instance types, worker counts, runtime, auto-termination — and controls who may use it.',
+      'A set of rules that admins define for creating compute. A policy can fix, limit, or hide settings such as instance type, number of workers, runtime, and auto-termination. Only users who are granted the policy can use it.',
     note: 'Built-in families include **Personal Compute**, **Power User Compute** and **Shared Compute**; *Unrestricted* means no policy.',
     introducedIn: ['cluster-configuration', 'what-is-databricks'],
   },
@@ -670,15 +721,15 @@ export const glossary: GlossaryTerm[] = [
     aliases: ['instance pools'],
     definition:
       'A set of idle, ready-to-start cloud instances that classic clusters draw from, cutting cluster start and autoscaling time.',
-    note: 'Idle pool instances cost cloud-provider VM charges but **no DBUs**.',
+    note: 'For idle instances in a pool, you pay the cloud provider for the virtual machines, but **no DBUs**.',
     introducedIn: ['cluster-configuration', 'compute-choices'],
   },
   {
     id: 'serverless-compute',
     term: 'serverless compute',
     definition:
-      'Compute that Databricks runs and scales in its own account for notebooks, jobs and pipelines: starts in seconds, needs no configuration, and is billed in DBUs only.',
-    note: 'Limits worth knowing: Python and SQL only (no Scala or R), no RDD APIs, a small allow-list of Spark configs, and no Spark UI.',
+      'Compute that Databricks runs and scales in its own account, for notebooks, jobs, and pipelines. Serverless compute starts quickly, needs no cluster configuration, and is billed in DBUs only.',
+    note: 'Limits: notebooks support only Python and SQL, RDD APIs are not available, only a few Spark settings can be changed, and there is no Spark UI.',
     seeAlso: ['sql-warehouse', 'control-plane'],
     introducedIn: ['compute-choices', 'what-is-databricks', 'auto-loader'],
   },
@@ -724,7 +775,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'metastore',
     aliases: ['Unity Catalog metastore'],
     definition:
-      'Unity Catalog’s top-level container for metadata and permissions. An account-level object, one per region; workspaces attach to it, and everything they govern lives inside it.',
+      'Unity Catalog’s top-level container for metadata and permissions. An account has one metastore per region, and the workspaces in that region attach to it. Every catalog belongs to a metastore.',
     seeAlso: ['unity-catalog'],
     introducedIn: ['unity-catalog-intro', 'unity-catalog-explained', 'unity-catalog-objects', 'what-is-databricks'],
   },
@@ -733,8 +784,8 @@ export const glossary: GlossaryTerm[] = [
     term: 'Unity Catalog volume',
     aliases: ['managed volume', 'external volume', 'managed volumes', 'external volumes'],
     definition:
-      'A governed folder for **files** (not rows), addressed as `/Volumes/<catalog>/<schema>/<volume>/<path>` and secured with `READ VOLUME` / `WRITE VOLUME`. Managed volumes’ files are deleted on `DROP`; external volumes’ are not.',
-    note: 'The replacement for the legacy DBFS root and mounts.',
+      'A governed folder for **files** (not rows), addressed as `/Volumes/<catalog>/<schema>/<volume>/<path>` and secured with `READ VOLUME` and `WRITE VOLUME`. Dropping a managed volume deletes its files; dropping an external volume keeps them.',
+    note: 'Volumes replace the legacy DBFS root and DBFS mounts.',
     seeAlso: ['unity-catalog', 'external-location'],
     introducedIn: ['unity-catalog-objects'],
     source: 'https://docs.databricks.com/aws/en/volumes/',
@@ -745,7 +796,7 @@ export const glossary: GlossaryTerm[] = [
     aliases: ['storage credentials'],
     definition:
       'A Unity Catalog object wrapping a cloud identity (an AWS IAM role, an Azure managed identity) that Databricks uses to reach cloud storage.',
-    note: 'On its own it is not used to read data: pair it with a path as an **external location**.',
+    note: 'Users do not read files through a storage credential directly. An **external location** combines the credential with a storage path, and users get privileges on that location.',
     seeAlso: ['external-location'],
     introducedIn: ['unity-catalog-objects'],
   },
@@ -754,7 +805,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'external location',
     aliases: ['external locations'],
     definition:
-      'A Unity Catalog object pairing a cloud storage path with a storage credential. Privileges such as `READ FILES` and `CREATE EXTERNAL TABLE` are granted on it. Locations may not overlap.',
+      'A Unity Catalog object that combines a cloud storage path with a storage credential. Privileges such as `READ FILES` and `CREATE EXTERNAL TABLE` are granted on the external location. The paths of two external locations cannot overlap.',
     seeAlso: ['storage-credential', 'uc-volume'],
     introducedIn: ['ingestion-methods', 'unity-catalog-objects'],
   },
@@ -763,7 +814,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'hive_metastore',
     aliases: ['Hive metastore'],
     definition:
-      'The legacy, per-workspace catalog that held tables before Unity Catalog. Deprecated; its privilege model (legacy table access control) is the only place the SQL `DENY` statement applies.',
+      'The legacy catalog, one per workspace, that held tables before Unity Catalog. `hive_metastore` is deprecated. The SQL `DENY` statement works only there, as part of the old table access control.',
     seeAlso: ['unity-catalog'],
     introducedIn: ['unity-catalog-objects', 'access-control', 'unity-namespace'],
   },
@@ -771,8 +822,8 @@ export const glossary: GlossaryTerm[] = [
     id: 'undrop',
     term: 'UNDROP',
     definition:
-      'Restores a dropped Unity Catalog managed table — data, history and grants — within its retention window (7 days by default).',
-    introducedIn: ['managed-external-tables'],
+      'A SQL command, `UNDROP TABLE`, that restores a dropped Unity Catalog table with its data, history, and grants. The command works within a retention window, 7 days by default.',
+    introducedIn: ['unity-catalog-objects', 'managed-external-tables'],
   },
   {
     id: 'service-principal',
@@ -780,14 +831,14 @@ export const glossary: GlossaryTerm[] = [
     aliases: ['service principals'],
     definition:
       'A non-human Databricks identity for automation — jobs, CI/CD, external tools. It holds privileges and credentials like a user but belongs to no person.',
-    note: 'Production jobs should *run as* one, and CI/CD should deploy as one (OAuth machine-to-machine). Users need the **Service Principal User** role to run jobs as it.',
+    note: 'Production jobs should run as a service principal, and CI/CD should deploy as one, signing in with OAuth machine-to-machine. To make a job run as a service principal, a user needs the **Service Principal User** role on it.',
     introducedIn: ['jobs-tasks-dag', 'access-control', 'cli-and-cicd', 'what-is-databricks', 'sharing-scheduling'],
   },
   {
     id: 'metastore-admin',
     term: 'metastore admin',
     definition:
-      'An optional Unity Catalog role that can manage privileges and ownership on every securable in the metastore.',
+      'An optional Unity Catalog role that can manage privileges and ownership on every object in the metastore.',
     seeAlso: ['metastore'],
     introducedIn: ['access-control'],
   },
@@ -796,7 +847,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'ABAC',
     aliases: ['attribute-based access control'],
     definition:
-      'Unity Catalog policies, attached to a catalog, schema or table, that apply row filters or column masks to every column carrying a matching **governed tag** — including tables created later.',
+      'Access control in Unity Catalog based on tags. A policy attached to a catalog, schema, or table applies a row filter or column mask wherever the matching **governed tag** is set, including on tables created later.',
     seeAlso: ['governed-tag', 'dynamic-view'],
     introducedIn: ['fine-grained-security', 'access-control'],
   },
@@ -842,7 +893,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'checkpoint location',
     aliases: ['checkpointLocation'],
     definition:
-      'The directory where a streaming query (Auto Loader included) records what it has processed and its state. A restart resumes from it; deleting it makes the query start over.',
+      'The directory where a streaming query (Auto Loader included) records its state and what it has processed. A restarted query continues from the checkpoint. Deleting the checkpoint makes the query start again from the beginning.',
     seeAlso: ['structured-streaming'],
     introducedIn: ['streaming-basics', 'auto-loader'],
   },
@@ -885,9 +936,9 @@ export const glossary: GlossaryTerm[] = [
     term: 'file events',
     aliases: ['managed file events'],
     definition:
-      'File notification set up once on a Unity Catalog external location, so Auto Loader learns about new files from storage events instead of listing directories. The recommended discovery mode.',
+      'A Unity Catalog setting, turned on once per external location, that lets Auto Loader learn about new files from cloud storage notifications instead of listing directories. Databricks recommends file events for most workloads.',
     seeAlso: ['auto-loader', 'external-location'],
-    introducedIn: ['auto-loader', 'ingestion-patterns'],
+    introducedIn: ['auto-loader'],
     source: 'https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-notification-mode',
   },
   {
@@ -920,7 +971,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'partner-connect',
     term: 'Partner Connect',
     definition:
-      'A workspace feature that sets up a technology partner (for example an ingestion vendor such as Fivetran) and connects it to Databricks in a few clicks.',
+      'A workspace feature that creates a trial account with a technology partner (for example, the ingestion vendor Fivetran) and connects the partner’s tool to Databricks.',
     introducedIn: ['lakeflow-connect'],
   },
 
@@ -941,7 +992,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'task values',
     aliases: ['task value', 'dbutils.jobs.taskValues'],
     definition:
-      'Small values one job task sets (`dbutils.jobs.taskValues.set`) for downstream tasks to read — a row count, a status flag — never datasets, which go through tables.',
+      'Small values, such as a row count or a status flag, that one job task sets with `dbutils.jobs.taskValues.set` and later tasks read. A task value can hold at most 48 KiB; pass datasets through tables instead.',
     seeAlso: ['dynamic-value-reference'],
     introducedIn: ['job-parameters', 'workspace-notebooks'],
     source: 'https://docs.databricks.com/aws/en/jobs/task-values',
@@ -961,7 +1012,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'repair run',
     aliases: ['repair runs'],
     definition:
-      'Re-running only the unsuccessful tasks of a job run (and what depends on them), keeping the successful tasks’ work.',
+      'Rerunning only the unsuccessful tasks of a job run and the tasks that depend on them. Successful tasks keep their results.',
     seeAlso: ['lakeflow-jobs'],
     introducedIn: ['control-flow', 'monitoring-jobs', 'jobs-tasks-dag'],
   },
@@ -970,7 +1021,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'file arrival trigger',
     aliases: ['file arrival triggers'],
     definition:
-      'A job trigger that starts a run when new files land in a Unity Catalog volume or external location — data-driven instead of clock-driven.',
+      'A job trigger that starts a run when new files land in a Unity Catalog volume or external location.',
     seeAlso: ['table-update-trigger'],
     introducedIn: ['triggers-scheduling'],
     source: 'https://docs.databricks.com/aws/en/jobs/file-arrival-triggers',
@@ -980,7 +1031,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'table update trigger',
     aliases: ['table update triggers'],
     definition:
-      'A job trigger that starts a run when any, or all, of a set of watched Unity Catalog tables receive new commits.',
+      'A job trigger that starts a run when the Unity Catalog tables it watches are updated. You choose whether one updated table is enough or all of them must be updated.',
     seeAlso: ['file-arrival-trigger'],
     introducedIn: ['triggers-scheduling'],
     source: 'https://docs.databricks.com/aws/en/jobs/trigger-table-update',
@@ -989,7 +1040,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'quartz-cron',
     term: 'Quartz cron',
     definition:
-      'The cron dialect used by Databricks job, alert and dashboard schedules: it starts with a **seconds** field and uses `?` for "no specific value", e.g. `0 30 2 * * ?` = 02:30 daily.',
+      'The cron format used by Databricks job, alert, and dashboard schedules. It starts with a **seconds** field and uses `?` for "no specific value". For example, `0 30 2 * * ?` means 02:30 every day.',
     introducedIn: ['triggers-scheduling', 'gold-layer'],
     source: 'https://docs.databricks.com/aws/en/jobs/scheduled',
   },
@@ -998,7 +1049,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'SQL alert',
     aliases: ['SQL alerts', 'Databricks SQL alert'],
     definition:
-      'A scheduled query plus a condition: when the condition is met, Databricks notifies recipients (email, Slack, webhook…), and can notify again when it returns to normal.',
+      'A scheduled SQL query with a condition. When the query result meets the condition, Databricks notifies the recipients (by email, Slack, or webhook). It can notify them again when the result returns to normal.',
     introducedIn: ['alerts', 'job-notifications', 'jobs-tasks-dag'],
     source: 'https://docs.databricks.com/aws/en/sql/user/alerts/',
   },
@@ -1018,7 +1069,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'databricks-cli',
     term: 'Databricks CLI',
     definition:
-      'The `databricks` command-line tool wrapping the Databricks REST API — including `databricks bundle validate`, `deploy` and `run` for bundles, the core of CI/CD automation.',
+      'The command-line tool `databricks`, which calls the Databricks REST API. CI/CD pipelines use its bundle commands, `databricks bundle validate`, `deploy`, and `run`, to check, deploy, and run a project.',
     seeAlso: ['asset-bundle'],
     introducedIn: ['cli-and-cicd', 'asset-bundles'],
     source: 'https://docs.databricks.com/aws/en/dev-tools/cli/',
@@ -1027,7 +1078,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'deployment-mode',
     term: 'deployment mode',
     definition:
-      'A bundle target setting. `mode: development` prefixes resource names with `[dev <user>]` and pauses schedules; `mode: production` adds safety checks for real deployments.',
+      'A setting on a bundle target. `mode: development` adds `[dev <user>]` to resource names and pauses schedules and triggers. `mode: production` adds checks, for example that the deployment comes from the configured Git branch.',
     seeAlso: ['asset-bundle'],
     introducedIn: ['cli-and-cicd'],
     source: 'https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes',
@@ -1037,7 +1088,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'disk cache',
     aliases: ['Delta cache'],
     definition:
-      'Databricks’ automatic cache of remote Parquet/Delta data on the workers’ local SSDs. It needs no code and stays consistent because it notices when source files change.',
+      'An automatic cache on Databricks that keeps copies of remote Parquet files, including Delta data, on the workers’ local SSDs. The disk cache needs no code and never returns outdated data, because it detects changed source files.',
     seeAlso: ['spark-cache'],
     introducedIn: ['query-insights-history', 'caching'],
     source: 'https://docs.databricks.com/aws/en/optimizations/disk-cache',
@@ -1046,7 +1097,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'spark-cache',
     term: 'Spark cache',
     definition:
-      'An explicit cache of a DataFrame or query result (`df.cache()`, `persist()`, `CACHE TABLE`) in executor memory or disk. Filled lazily, and it does not track changes to the source.',
+      'A DataFrame or query result that you choose to keep in executor memory or on disk, with `df.cache()`, `persist()`, or `CACHE TABLE`. The DataFrame methods fill the cache when an action first runs. The Spark cache does not update when the source data changes.',
     seeAlso: ['disk-cache'],
     introducedIn: ['caching'],
   },

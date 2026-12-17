@@ -38,26 +38,42 @@ export function ModuleTimer({
   lesson,
   timed,
   paused,
+  onReset,
 }: {
   certId: string
   module: Module
   lesson: Lesson
-  /** False when the lesson was completed on an earlier visit. */
+  /** False when the lesson was completed on an earlier visit and not reset since. */
   timed: boolean
   paused: boolean
+  /** The lesson's time was set to zero, so the lesson is timed from here. */
+  onReset: () => void
 }) {
-  const { getLessonSeconds, addLessonSeconds } = useProgress()
+  const { getLessonSeconds, addLessonSeconds, resetLessonSeconds } = useProgress()
   const [hidden, setHidden] = useState(loadHidden)
   const onSave = useCallback(
     (seconds: number) => addLessonSeconds(certId, lesson.id, seconds),
     [addLessonSeconds, certId, lesson.id],
   )
-  const unsaved = useActiveSeconds(timed && !paused, onSave)
+  const { unsaved, discard } = useActiveSeconds(timed && !paused, onSave)
   const moduleTime = useModuleTime(certId, module)
 
   const toggle = () => {
     setHidden(!hidden)
     saveHidden(!hidden)
+  }
+
+  const saved = getLessonSeconds(certId, lesson.id)
+  const spent = (saved ?? 0) + unsaved
+
+  const reset = () => {
+    const message =
+      `Reset the time for "${lesson.title}" to 0:00? ` +
+      'Your progress and answers are not affected.'
+    if (spent > 0 && !window.confirm(message)) return
+    discard()
+    resetLessonSeconds(certId, lesson.id)
+    onReset()
   }
 
   const count = moduleTime.lessons.length
@@ -69,17 +85,25 @@ export function ModuleTimer({
       ) : (
         <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
           <span>
-            {timed ? (
+            {timed || saved !== undefined ? (
               <>
                 This lesson:{' '}
                 <span className="font-semibold text-ink-soft">
-                  {clock((getLessonSeconds(certId, lesson.id) ?? 0) + unsaved)}
+                  {clock(spent)}
                 </span>{' '}
                 spent, {formatMinutes(lessonMinutes(lesson))} estimated
+                {!timed && ' (completed, timer stopped)'}
               </>
             ) : (
-              'This lesson is already completed, so it is not timed again'
-            )}
+              'This lesson was completed without a timer'
+            )}{' '}
+            <button
+              type="button"
+              onClick={reset}
+              className="rounded px-1 font-medium text-ink-soft underline hover:bg-slate-100"
+            >
+              {timed ? 'Reset' : 'Time again'}
+            </button>
           </span>
           {count > 0 && (
             <span>

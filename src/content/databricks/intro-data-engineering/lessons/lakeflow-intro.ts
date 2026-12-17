@@ -31,7 +31,7 @@ export const lakeflowIntroLesson: Lesson = {
       id: 'concept-umbrella',
       type: 'concept',
       title: 'Lakeflow is an umbrella, not a tool',
-      body: '**Lakeflow** is the name for Databricks\' data engineering product family — everything to do with getting data in, shaping it, and running that on a schedule. It is not one thing you open.\n\nFour components sit under the name:\n\n**Lakeflow Connect** — get the data in.\n**Lakeflow Pipelines** — shape it.\n**Lakeflow Jobs** — schedule and orchestrate it.\n**Lakeflow Designer** — build the above visually instead of in code.\n\nWhenever you meet "Lakeflow *something*" in documentation, it is one of those four. That single sentence saves a lot of confusion.',
+      body: '**Lakeflow** is the name for Databricks\' data engineering product family — everything to do with getting data in, shaping it, and running that on a schedule. It is not one thing you open.\n\nFour components sit under the name:\n\n**Lakeflow Connect** — get the data in.\n**Lakeflow Pipelines** — shape it.\n**Lakeflow Jobs** — schedule and orchestrate it.\n**Lakeflow Designer** — prepare data visually instead of in code.\n\nWhenever you meet "Lakeflow *something*" in documentation, it is one of those four. That single sentence saves a lot of confusion.',
       takeaways: [
         'One family, four components, three jobs: ingest, transform, orchestrate.',
         'The names moved around: **Lakeflow Jobs** was called *Workflows*, and **Lakeflow Pipelines** was called *Delta Live Tables*.',
@@ -63,7 +63,7 @@ export const lakeflowIntroLesson: Lesson = {
         arrows: ['raw data lands', 'business-ready tables'],
       },
       caption:
-        '**Lakeflow Designer** is not a fourth stage — it is a drag-and-drop way to build the middle one, for people who would rather not write the code.',
+        '**Lakeflow Designer** is missing from the picture because Designer is not a separate step. Designer is a drag-and-drop tool for transforming data, the same kind of work as the middle step.',
     },
     {
       id: 'concept-connect',
@@ -110,11 +110,11 @@ export const lakeflowIntroLesson: Lesson = {
     {
       id: 'concept-designer',
       type: 'concept',
-      title: 'Lakeflow Designer — the visual door in',
-      body: '**Lakeflow Designer** is a drag-and-drop surface — you can also describe what you want in plain language — for building data preparation flows without writing code.\n\nThe important part is what comes out of it: a real pipeline, governed by Unity Catalog like any other, not a private tool that has to be rebuilt properly later. It is a different front door to the same engine.',
+      title: 'Lakeflow Designer — preparing data visually',
+      body: '**Lakeflow Designer** is a drag-and-drop canvas for cleaning and combining data without writing code. You can also describe what you want in plain language.\n\nWhat you build in Designer is called a **visual data prep**. Databricks saves it as a notebook with the generated code, and Unity Catalog controls access to the data. Lakeflow Jobs can run the visual data prep on a schedule, so the work does not have to be rebuilt in code before it goes to production.',
       takeaways: [
         'Built for analysts and domain experts rather than engineers.',
-        'The output is production pipeline code, not a separate parallel system.',
+        'The result is saved as a notebook that Lakeflow Jobs can schedule.',
       ],
     },
     {
@@ -153,7 +153,7 @@ export const lakeflowIntroLesson: Lesson = {
         a: 'Ingest, transform, orchestrate — one component each, which is the whole point of the family.',
         b: 'Reversed: Connect ingests, Jobs orchestrates. Designer is an authoring surface, not a scheduler.',
         c: 'Pipelines transforms. Its runs are still triggered by Jobs.',
-        d: 'Designer is a way to author a pipeline, and pipelines do not schedule themselves.',
+        d: 'Designer is a visual tool for transforming data. Lakeflow Jobs is still needed to run the work every hour, retry it and send the alert.',
       },
       explanation:
         'Mapping a requirement onto the right component is the practical skill here: **Connect** gets it in, **Pipelines** shapes it, **Jobs** runs it on time and tells you what happened.',
@@ -162,7 +162,7 @@ export const lakeflowIntroLesson: Lesson = {
       id: 'flash-four',
       type: 'flashcard',
       front: 'Name the four components of **Lakeflow** and what each does.',
-      back: '**Connect** — ingestion. **Pipelines** — transformation. **Jobs** — orchestration and scheduling. **Designer** — visual authoring that produces a real pipeline.',
+      back: '**Connect** — ingestion. **Pipelines** — transformation. **Jobs** — orchestration and scheduling. **Designer** — visual data preparation without code.',
     },
     {
       id: 'recap',
@@ -173,7 +173,7 @@ export const lakeflowIntroLesson: Lesson = {
         '**Lakeflow Connect** ingests from applications and databases; **Auto Loader** ingests files incrementally.',
         '**Lakeflow Pipelines** is declarative: state what each table should contain, and the engine derives the order and the incremental runs.',
         '**Lakeflow Jobs** schedules the work, respects dependencies, retries, alerts, and keeps run history.',
-        '**Lakeflow Designer** builds pipelines visually, and the output is a real pipeline.',
+        '**Lakeflow Designer** prepares data visually. The result is a notebook that Lakeflow Jobs can run on a schedule.',
       ],
       closing:
         'You can move data now. Next: the convention that decides which tables anyone should trust. 🥇',
